@@ -1,16 +1,86 @@
 ﻿@page "/docs/plugins/charts"
 
 <Page>
+    <PageTitle>Charts</PageTitle>
+
     <DocsExample Title="Charts">
 
-        <div class="mb-2">
-            More samples at <a href="https://apexcharts.github.io/Blazor-ApexCharts/" target="_blank">Blazor-ApexCharts</a>
+        <div class="mb-4">
+            TabBlazor ships no chart component. These examples use
+            <a href="https://riocharts.com/" target="_blank">RioCharts</a>, which renders its charts as SVG
+            from .NET and takes its colours from CSS variables &mdash; so it follows a Tabler theme, including
+            the dark one, without any chart-specific code.
         </div>
+
+        <CodeSnippet Title="Install" Source="@InstallCode" SourceLanguage="shell">
+            <Description>
+                Add the package, then add <code>@("@using RioCharts.Blazor")</code> and
+                <code>@("@using RioCharts.Core")</code> to <code>_Imports.razor</code>. There are no services to
+                register and no script or stylesheet tags: the styles come with your app's
+                <code>{AssemblyName}.styles.css</code> bundle and the JS module loads itself.
+            </Description>
+        </CodeSnippet>
+
         <CodeSnippet Component="@typeof(ChartsPie)" Title="Pie chart"/>
 
         <CodeSnippet Component="@typeof(ChartsBar)" Title="Bar chart"/>
 
-        <CodeSnippet Component="@typeof(ChartsDatetime)" Title="Datetime"/>
+        <CodeSnippet Component="@typeof(ChartsDatetime)" Title="Datetime">
+            <Description>
+                <code>Bucket</code> groups a time axis per day, month or year, so there is nothing to group in
+                the query. <code>Color</code> takes any CSS colour, a Tabler variable included.
+            </Description>
+        </CodeSnippet>
+
+        <CodeSnippet Title="Dark mode" Source="@ThemeCode" SourceLanguage="html" ShowExample="false">
+            <Description>
+                Nothing to do. TabBlazor's theme switch writes <code>data-bs-theme</code> on
+                <code>&lt;body&gt;</code>, and RioCharts already follows <code>data-bs-theme</code>,
+                <code>data-theme</code> and a <code>dark</code> class on any ancestor. Switch the theme in the
+                top bar and the charts on this page follow.
+            </Description>
+        </CodeSnippet>
+
+        <CodeSnippet Title="Tabler colours" Source="@StylingCode" SourceLanguage="css" ShowExample="false">
+            <Description>
+                This is the CSS these docs use, and it is all of it. RioCharts reads its colours from CSS
+                variables, so Tabler's own variables can be handed straight to it. Every
+                <code>--tblr-*</code> variable is re-resolved per theme, so one block covers light and dark.
+                Paste it into your site stylesheet.
+                <div class="mt-2">
+                    The ten series colours are left alone on purpose: RioCharts ships a colourblind-aware
+                    palette whose neighbours stay apart, while Tabler's is a design palette &mdash; blue, azure
+                    and indigo sit next to each other and collapse in a stacked bar. For a chart that is one
+                    series and should read as Tabler blue, set
+                    <code>Color="var(--tblr-primary)"</code> on that series instead, as the datetime example above does.
+                </div>
+            </Description>
+        </CodeSnippet>
 
     </DocsExample>
 </Page>
+
+@code {
+
+    private const string InstallCode = "dotnet add package RioCharts.Blazor --prerelease";
+
+    private const string ThemeCode = """
+                                     <body data-bs-theme="dark">
+                                         <!-- charts inside follow the theme, no parameters needed -->
+                                     </body>
+                                     """;
+
+    private const string StylingCode = """
+                                       .rio-chart {
+                                           --rio-text: var(--tblr-body-color, #1f2328);
+                                           --rio-text-muted: var(--tblr-secondary, #6b7280);
+                                           --rio-grid: var(--tblr-border-color, #e9ebef);
+                                           --rio-axis: var(--tblr-border-color-active, var(--tblr-border-color, #c3c8d0));
+                                           --rio-surface: var(--tblr-bg-surface, #ffffff);
+                                           --rio-focus: var(--tblr-primary, #2f6fde);
+                                           --rio-positive: var(--tblr-green, #2fb344);
+                                           --rio-negative: var(--tblr-red, #d63939);
+                                       }
+                                       """;
+
+}

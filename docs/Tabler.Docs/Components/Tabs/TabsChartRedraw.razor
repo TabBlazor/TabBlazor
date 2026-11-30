@@ -1,29 +1,26 @@
-<Tabs Preload="TabPreload.Hover">
+﻿<Tabs Preload="TabPreload.Hover">
     <Tab Title="Summary">
         <h3>Summary</h3>
         <p class="text-secondary">Hover the chart tab to render it in the background.</p>
     </Tab>
-    <Tab Title="Net value chart" OnActivated="RedrawChart">
-        <ApexChart @ref="chart" TItem="Order" XAxisType="XAxisType.Category" Height="300">
-            <ApexPointSeries TItem="Order"
-                             Items="SampleData.GetOrders()"
-                             SeriesType="SeriesType.Bar"
-                             Name="Net Value"
-                             XValue="@(e => e.OrderType)"
-                             YAggregate="@(e => e.Sum(e => e.NetValue))"
-                             OrderBy="e => e.X" />
-        </ApexChart>
+    <Tab Title="Net value chart" OnActivated="OnChartShown">
+        <RioChart TItem="Order" Height="300">
+            <BarSeries Items="orders"
+                       Name="Net value"
+                       XValue="@(e => e.OrderType.ToString())"
+                       YValue="@(e => (double)e.NetValue)"
+                       Aggregate="Aggregate.Sum" />
+        </RioChart>
+        <p class="text-secondary mt-2">Shown @shownCount time(s).</p>
     </Tab>
 </Tabs>
 
 @code {
-    private ApexChart<Order> chart;
+    private readonly List<Order> orders = SampleData.GetOrders();
 
-    private async Task RedrawChart()
-    {
-        if (chart != null)
-        {
-            await chart.RenderAsync();
-        }
-    }
+    private int shownCount;
+
+    // RioCharts measures its own container, so the chart needs no redraw here.
+    // OnActivated is where content that cannot measure itself would be told.
+    private void OnChartShown() => shownCount++;
 }

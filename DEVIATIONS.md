@@ -49,7 +49,7 @@ Running list of places where the implementation differs from, or fills a gap in,
   with a fixed `SourceTestItem` type and is not shipped in a package yet.
 - **Errors at load** (two columns with the same Id) are thrown as `InvalidOperationException`
   while rendering.
-- `Align` (TabBlazor) clashes with `ApexCharts.Align` in apps that import both; the docs examples
+- `Align` (TabBlazor) clashes with an `Align` from another library imported in the same file; the docs examples
   use `@using Align = TabBlazor.Align`, as the Table docs already do.
 
 ## Phase 2: list view

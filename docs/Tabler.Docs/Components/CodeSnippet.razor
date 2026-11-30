@@ -12,7 +12,7 @@
         <div class="mb-3">@Description</div>
     }
 
-    @if (ShowExample)
+    @if (ShowExample && Component != null)
     {
         <div class="mb-3 @ExampleBackground()">
             @if (Component != null)
