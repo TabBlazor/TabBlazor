@@ -1,7 +1,7 @@
 ﻿@using System.IO
 @using ClosedXML.Excel
 @using TabBlazor.Dashboards
-<Dashboard TItem="Order" Items="orders" OnUpdate="DashboardUpdated" Debug>
+<Dashboard TItem="Order" Items="orders" Debug>
     <h2 class="page-title mb-2">
         Dashboard
     </h2>
@@ -152,18 +152,12 @@
 
                                 <RowCol Lg="5" Xs="12">
                                     <div>
-                                        <ApexChart TItem="Order"
-                                                   Options="orderTypeChartOptions"
-                                                   @ref="orderTypeChart">
-
-                                            <ApexPointSeries TItem="Order"
-                                                             Items="context.FilteredItems"
-                                                             Name="Order Type"
-                                                             SeriesType="SeriesType.Pie"
-                                                             XValue="@(e => e.OrderType)"
-                                                             YAggregate="@(e => e.Sum(e => e.NetValue))"
-                                                             OrderByDescending="e=>e.Y"/>
-                                        </ApexChart>
+                                        <RioChart TItem="Order" Height="120" Compact="true">
+                                            <PieSeries Items="context.FilteredItems"
+                                                       XValue="@(e => e.OrderType.ToString())"
+                                                       YValue="@(e => (double)e.NetValue)"
+                                                       Aggregate="Aggregate.Sum" />
+                                        </RioChart>
                                     </div>
                                 </RowCol>
 
@@ -212,20 +206,14 @@
 
 
                             <div class="justify-content-end">
-                                <ApexChart TItem="Order"
-                                           Options="orderDiscountChartOptions"
-                                           @ref="orderDiscountChart"
-                                           Height="60"
-                                           XAxisType="@XAxisType.Datetime">
-
-                                    <ApexPointSeries TItem="Order"
-                                                     Items="context.FilteredItems"
-                                                     Name="Discount"
-                                                     SeriesType="SeriesType.Bar"
-                                                     XValue="@(e => e.OrderDate.FirstDayOfMonth())"
-                                                     YAggregate="@(e => CalculateDiscount(e.Sum(f => f.GrossValue), e.Sum(f => f.NetValue)))"
-                                                     OrderByDescending="e=>e.X"/>
-                                </ApexChart>
+                                <RioChart TItem="Order" Height="60" Compact="true">
+                                    <BarSeries Items="context.FilteredItems"
+                                               Name="Discount"
+                                               XValue="@(e => e.OrderDate)"
+                                               YAggregate="@(g => (double?)CalculateDiscount(g.Sum(f => f.GrossValue), g.Sum(f => f.NetValue)))"
+                                               Bucket="TimeBucket.Month"
+                                               Color="var(--tblr-primary)" />
+                                </RioChart>
                             </div>
 
 
@@ -269,18 +257,13 @@
                                     <RowCol Lg="5" Xs="12">
                                         <div>
 
-                                            <ApexChart TItem="TopCustomer"
-                                                       Options="topCustomerChartOptions"
-                                                       @ref=topCustomerChart>
-
-                                                <ApexPointSeries TItem="TopCustomer"
-                                                                 Items="@topCustomers"
-                                                                 Name="Customer"
-                                                                 SeriesType="SeriesType.Bar"
-                                                                 XValue="@(e => e.Customer.CustomerName)"
-                                                                 YValue="@(e => e.NetValue)"
-                                                                 OrderByDescending="e=>e.Y"/>
-                                            </ApexChart>
+                                            <RioChart TItem="TopCustomer" Height="120" Compact="true" Horizontal="true">
+                                                <BarSeries Items="@topCustomers"
+                                                           Name="Customer"
+                                                           XValue="@(e => e.Customer.CustomerName)"
+                                                           YValue="@(e => (double)e.NetValue)"
+                                                           Sort="ChartSort.Descending" />
+                                            </RioChart>
 
                                         </div>
                                     </RowCol>
@@ -299,26 +282,21 @@
 
                         <CardBody>
                             <h3 class="card-title">Orders Value</h3>
-                            <ApexChart @ref="chart" TItem="Order"
-                                       XAxisType="XAxisType.Datetime" Height="200" Options="chartOptions">
+                            <RioChart TItem="Order" Height="200" YAxis="@(new AxisOptions { Format = "#,0" })">
+                                <BarSeries Items="context.FilteredItems"
+                                           Name="Gross value"
+                                           XValue="@(e => e.OrderDate)"
+                                           YValue="@(e => (double)e.GrossValue)"
+                                           Bucket="TimeBucket.Month"
+                                           Aggregate="Aggregate.Sum" />
 
-                                <ApexPointSeries TItem="Order"
-                                                 Items="context.FilteredItems"
-                                                 Name="Gross Value"
-                                                 SeriesType="SeriesType.Bar"
-                                                 XValue="@(e => e.OrderDate.FirstDayOfMonth())"
-                                                 YAggregate="@(e => e.Sum(e => e.GrossValue))"
-                                                 OrderBy="e=>e.X"/>
-
-                                <ApexPointSeries TItem="Order"
-                                                 Items="context.FilteredItems"
-                                                 Name="Net Value"
-                                                 SeriesType="SeriesType.Bar"
-                                                 XValue="@(e => e.OrderDate.FirstDayOfMonth())"
-                                                 YAggregate="@(e => e.Sum(e => e.NetValue))"
-                                                 OrderBy="e=>e.X"/>
-
-                            </ApexChart>
+                                <BarSeries Items="context.FilteredItems"
+                                           Name="Net value"
+                                           XValue="@(e => e.OrderDate)"
+                                           YValue="@(e => (double)e.NetValue)"
+                                           Bucket="TimeBucket.Month"
+                                           Aggregate="Aggregate.Sum" />
+                            </RioChart>
                         </CardBody>
 
                     </Card>
@@ -363,48 +341,9 @@
     [Inject] public TablerService TablerService { get; set; }
     private readonly List<Order> orders = SampleData.GetOrders(); // SampleData.GeneratedOrders(500000); // SampleData.GetOrders();
 
-    private ApexChart<Order> chart;
-    private readonly ApexChartOptions<Order> chartOptions = new();
-
-    private ApexChart<Order> orderTypeChart;
-    private readonly ApexChartOptions<Order> orderTypeChartOptions = new();
-
-    private ApexChart<Order> orderDiscountChart;
-    private readonly ApexChartOptions<Order> orderDiscountChartOptions = new();
-
-    private ApexChart<TopCustomer> topCustomerChart;
-    private readonly ApexChartOptions<TopCustomer> topCustomerChartOptions = new();
-
-    protected override void OnInitialized()
-    {
-        chartOptions.Theme = new() { Palette = PaletteType.Palette6 };
-        chartOptions.Chart.Toolbar = new() { Show = false };
-        chartOptions.Yaxis = new() { new() { DecimalsInFloat = 0 } };
-
-        orderTypeChartOptions.Theme = new() { Palette = PaletteType.Palette6 };
-        orderTypeChartOptions.Chart = new() { Sparkline = new() { Enabled = true } };
-
-        orderDiscountChartOptions.Theme = new() { Palette = PaletteType.Palette6 };
-        orderDiscountChartOptions.Chart = new() { Sparkline = new() { Enabled = true } };
-
-
-        topCustomerChartOptions.Theme = new() { Palette = PaletteType.Palette6 };
-        topCustomerChartOptions.PlotOptions = new() { Bar = new() { Horizontal = true, Distributed = true } };
-        topCustomerChartOptions.Chart = new() { Sparkline = new() { Enabled = true } };
-    }
-
     private string GetFilterLabel(FacetFilter<Order> facetFilter)
     {
         return $"{facetFilter.Filter.Name} - {facetFilter.FilteredItems.Sum(e => e.NetValue).ToString("N0")} ({facetFilter.Items.Sum(e => e.NetValue).ToString("N0")})";
-    }
-
-    private async Task DashboardUpdated()
-    {
-        await Task.Yield();
-        await chart?.UpdateSeriesAsync();
-        await orderTypeChart?.UpdateOptionsAsync(true, true, true);
-        await orderDiscountChart?.UpdateSeriesAsync();
-        await topCustomerChart?.UpdateSeriesAsync();
     }
 
     private decimal? CalculateDiscount(decimal gross, decimal net)

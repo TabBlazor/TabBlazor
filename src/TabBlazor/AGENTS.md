@@ -389,7 +389,7 @@ stacking. `IPopperService` is registered only when Popper is enabled.
 - **Missing layout hosts** — modal/offcanvas/toast service calls do nothing without
   `ModalContainer`, `OffcanvasContainer`, `ToastContainer`.
 - **Missing `YourApp.styles.css`** — components look partly unstyled.
-- **`Align` is ambiguous** when another library also has one (e.g. ApexCharts). Add
+- **`Align` is ambiguous** when another library also has one. Add
   `@using Align = TabBlazor.Align`.
 - **bUnit tests:** TabBlazor has a `RenderComponent<T>` type. Use bUnit's `Render<T>(…)`.
 - **Tabler CSS version:** link the Tabler version this package targets (1.7.x), not an older one.

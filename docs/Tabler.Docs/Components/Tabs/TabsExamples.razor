@@ -39,10 +39,12 @@
                 </Description>
             </CodeSnippet>
 
-            <CodeSnippet Component="@typeof(TabsChartRedraw)" Title="Redraw preloaded content">
+            <CodeSnippet Component="@typeof(TabsChartRedraw)" Title="Preloaded content that has no size">
                 <Description>
-                    Content preloaded while hidden has no size. Use <code>OnActivated</code> to redraw it once the tab is shown.
-                    Content components can instead read <code>[CascadingParameter(Name = "IsActiveTab")] bool IsActiveTab</code>.
+                    Content preloaded while hidden has no size. Components that measure their own container recover
+                    when the tab is shown &mdash; the chart below is a <code>RioChart</code>, which watches its container
+                    and lays out again on its own. Content that cannot do that is told with <code>OnActivated</code>,
+                    or reads <code>[CascadingParameter(Name = "IsActiveTab")] bool IsActiveTab</code> for itself.
                 </Description>
             </CodeSnippet>
 

@@ -116,3 +116,15 @@ pre.highlight,
 .docs-heading .docs-anchor:focus-visible {
   opacity: 1;
 }
+
+/* RioCharts in Tabler colours. See Styles/_charts.scss for why the series palette is left alone. */
+.rio-chart {
+  --rio-text: var(--tblr-body-color, #1f2328);
+  --rio-text-muted: var(--tblr-secondary, #6b7280);
+  --rio-grid: var(--tblr-border-color, #e9ebef);
+  --rio-axis: var(--tblr-border-color-active, var(--tblr-border-color, #c3c8d0));
+  --rio-surface: var(--tblr-bg-surface, #ffffff);
+  --rio-focus: var(--tblr-primary, #2f6fde);
+  --rio-positive: var(--tblr-green, #2fb344);
+  --rio-negative: var(--tblr-red, #d63939);
+}
