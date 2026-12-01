@@ -288,14 +288,16 @@
                                            XValue="@(e => e.OrderDate)"
                                            YValue="@(e => (double)e.GrossValue)"
                                            Bucket="TimeBucket.Month"
-                                           Aggregate="Aggregate.Sum" />
+                                           Aggregate="Aggregate.Sum"
+                                           MaxBarWidth="32" />
 
                                 <BarSeries Items="context.FilteredItems"
                                            Name="Net value"
                                            XValue="@(e => e.OrderDate)"
                                            YValue="@(e => (double)e.NetValue)"
                                            Bucket="TimeBucket.Month"
-                                           Aggregate="Aggregate.Sum" />
+                                           Aggregate="Aggregate.Sum"
+                                           MaxBarWidth="32" />
                             </RioChart>
                         </CardBody>
 

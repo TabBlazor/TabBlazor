@@ -43,7 +43,13 @@
 
         <CodeSnippet Component="@typeof(ChartsPie)" Title="Pie chart"/>
 
-        <CodeSnippet Component="@typeof(ChartsBar)" Title="Bar chart"/>
+        <CodeSnippet Component="@typeof(ChartsBar)" Title="Bar chart">
+            <Description>
+                <code>MaxBarWidth</code> caps a bar's width in pixels. Without it a bar is as wide as its band
+                allows &mdash; with a handful of categories on a wide card, that reads as blocks of colour rather
+                than as a chart. Bars stay centred on their band, so the chart keeps its shape as the card resizes.
+            </Description>
+        </CodeSnippet>
 
         <CodeSnippet Component="@typeof(ChartsDatetime)" Title="Datetime">
             <Description>

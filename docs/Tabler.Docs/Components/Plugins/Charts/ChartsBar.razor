@@ -4,7 +4,8 @@
                XValue="@(e => e.OrderType.ToString())"
                YValue="@(e => (double)e.NetValue)"
                Aggregate="Aggregate.Sum"
-               Sort="ChartSort.Descending" />
+               Sort="ChartSort.Descending"
+               MaxBarWidth="48" />
 </RioChart>
 
 @code {
