@@ -5,11 +5,31 @@
 
     <DocsExample Title="Charts">
 
-        <div class="mb-4">
-            TabBlazor ships no chart component. These examples use
-            <a href="https://riocharts.com/" target="_blank">RioCharts</a>, which renders its charts as SVG
-            from .NET and takes its colours from CSS variables &mdash; so it follows a Tabler theme, including
-            the dark one, without any chart-specific code.
+        <div class="card mb-4 rio-promo">
+            <div class="card-body d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+                <RioLogo Size="64"/>
+                <div class="flex-fill">
+                    <h3 class="mb-1">Charts by RioCharts</h3>
+                    <p class="text-secondary mb-2">
+                        TabBlazor ships no chart component. These examples use
+                        <a href="https://riocharts.com/" target="_blank" rel="noopener">RioCharts</a>: one chart model
+                        drawn as SVG from .NET, interactive in Blazor and as PNG or SVG on the server. C# does the
+                        maths and the layout, so there is no JavaScript chart config to keep in step, and the colours
+                        come from CSS variables &mdash; which is why these charts follow a Tabler theme, dark one
+                        included, with no chart-specific code.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <Button Type="ButtonType.Link" LinkTo="https://riocharts.com/" target="_blank" rel="noopener"
+                                BackgroundColor="TablerColor.Primary" Text="Live examples"/>
+                        <Button Type="ButtonType.Link" LinkTo="https://www.nuget.org/packages/RioCharts.Blazor"
+                                target="_blank" rel="noopener" BackgroundColor="TablerColor.Primary"
+                                BackgroundColorType="ColorType.Outline" Text="NuGet"/>
+                        <Button Type="ButtonType.Link" LinkTo="https://github.com/joadan/RioCharts"
+                                target="_blank" rel="noopener" BackgroundColor="TablerColor.Primary"
+                                BackgroundColorType="ColorType.Outline" Text="GitHub"/>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <CodeSnippet Title="Install" Source="@InstallCode" SourceLanguage="shell">
@@ -23,7 +43,13 @@
 
         <CodeSnippet Component="@typeof(ChartsPie)" Title="Pie chart"/>
 
-        <CodeSnippet Component="@typeof(ChartsBar)" Title="Bar chart"/>
+        <CodeSnippet Component="@typeof(ChartsBar)" Title="Bar chart">
+            <Description>
+                <code>MaxBarWidth</code> caps a bar's width in pixels. Without it a bar is as wide as its band
+                allows &mdash; with a handful of categories on a wide card, that reads as blocks of colour rather
+                than as a chart. Bars stay centred on their band, so the chart keeps its shape as the card resizes.
+            </Description>
+        </CodeSnippet>
 
         <CodeSnippet Component="@typeof(ChartsDatetime)" Title="Datetime">
             <Description>
