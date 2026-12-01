@@ -20,3 +20,33 @@
     --rio-positive: var(--tblr-green, #2fb344);
     --rio-negative: var(--tblr-red, #d63939);
 }
+
+/*
+  The RioCharts mark on the Charts page. The eye blinks: a short squeeze every few seconds,
+  the rest of the bird still. transform-box: fill-box makes transform-origin resolve against
+  the eye's own box rather than the SVG viewport, so it closes on itself.
+*/
+.rio-logo {
+    flex: none;
+}
+
+.rio-logo-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: rio-logo-blink 6s ease-in-out infinite;
+}
+
+@keyframes rio-logo-blink {
+    0%, 88%, 100% { transform: scaleY(1); }
+    91% { transform: scaleY(0.08); }
+    94% { transform: scaleY(1); }
+    96% { transform: scaleY(0.08); }
+    98% { transform: scaleY(1); }
+}
+
+/* A decorative blink is exactly what this setting is for. */
+@media (prefers-reduced-motion: reduce) {
+    .rio-logo-eye {
+        animation: none;
+    }
+}
