@@ -13,7 +13,7 @@ A Blazor component library and admin template built on the [Tabler](https://prev
 
 ## Features
 
-- 90+ Razor components on Tabler 1.7: forms, cards, modals, offcanvas, navigation, dashboards
+- 90+ Razor components on Tabler 1.8: forms, cards, modals, offcanvas, navigation, dashboards
 - **DataView** (preview): one data component for tables and lists, with sorting, search, column filters, editing, selection, row actions, detail rows, virtualization and URL state. It reads from any `IDataViewSource<T>`, such as an in-memory list or your own EF Core or API query.
 - **QuickTable** and **Table** for existing screens; optional EF Core adapter for QuickTable
 - **Tabs** with deep links, preloading, keep-alive and a bottom tab bar on phones
@@ -50,7 +50,7 @@ Add to `_Imports.razor`:
 Reference styles and scripts in `App.razor` (or `index.html` for WebAssembly):
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@tabler/core@1.7.0/dist/css/tabler.min.css" />
+<link rel="stylesheet" href="https://unpkg.com/@tabler/core@1.8.1/dist/css/tabler.min.css" />
 <link rel="stylesheet" href="_content/TabBlazor/css/tabblazor.min.css" />
 <link rel="stylesheet" href="YourApp.styles.css" />
 <script src="_content/TabBlazor/js/tabblazor.js"></script>

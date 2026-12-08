@@ -1,0 +1,21 @@
+@page "/docs/banners"
+
+<div class="page">
+    <DocsExample Title="Banner" ComponentType="typeof(Banner)">
+        <Description>
+            A banner is a full-width strip above the navbar for announcements, such as planned maintenance or a new
+            release. Put it as the first child of the page, before the navbar.
+        </Description>
+        <ChildContent>
+            <CodeSnippet Component="@typeof(BannersBasic)" Title="Colors">
+                <Description>Set BackgroundColor for the color. The default is dark. Set Lite for a light tint.</Description>
+            </CodeSnippet>
+            <CodeSnippet Component="@typeof(BannersDismissible)" Title="Dismissible">
+                <Description>
+                    Set Dismissible to show a close button. Store the choice in OnDismissed to keep the banner closed
+                    on later visits.
+                </Description>
+            </CodeSnippet>
+        </ChildContent>
+    </DocsExample>
+</div>

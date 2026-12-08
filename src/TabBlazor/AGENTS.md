@@ -18,7 +18,7 @@ together, and the traps.
   `TabBlazor.Markdown` (Markdig renderer for `MarkdownEditor`), `TabBlazor.TipTap` (`RichTextEditor`, WYSIWYG)
 - Root namespace: `TabBlazor`
 - Target: .NET 10, Blazor Server and WebAssembly
-- UI base: [Tabler](https://preview.tabler.io/) 1.7 (Bootstrap-based). Minimal JS interop.
+- UI base: [Tabler](https://preview.tabler.io/) 1.8 (Bootstrap-based). Minimal JS interop.
 - Live examples with source: https://tabblazor.com
 
 ## Setup (required)
@@ -40,7 +40,7 @@ together, and the traps.
 
 3. Reference styles and script in `App.razor` (Server) or `index.html` (WebAssembly):
    ```html
-   <link rel="stylesheet" href="https://unpkg.com/@tabler/core@1.7.0/dist/css/tabler.min.css" />
+   <link rel="stylesheet" href="https://unpkg.com/@tabler/core@1.8.1/dist/css/tabler.min.css" />
    <link rel="stylesheet" href="_content/TabBlazor/css/tabblazor.min.css" />
    <link rel="stylesheet" href="YourApp.styles.css" />
    <script src="_content/TabBlazor/js/tabblazor.js"></script>
@@ -72,6 +72,8 @@ together, and the traps.
 | Yes/no confirm | `IModalService.ShowDialogAsync` |
 | Side panel | `<Offcanvas>` (declarative) or `IOffcanvasService` |
 | Notification | `ToastService` |
+| File selection by drag and drop | `Dropzone` (`@bind-Files`; the app reads and uploads each `IBrowserFile`) |
+| Announcement strip above the navbar | `Banner` |
 | Admin layout | `Page`, `Navbar`, `Card` — see the demo site's layout |
 
 ## Component conventions
@@ -250,8 +252,8 @@ Failures: `EditResult.Failed("message")`.
 - Text fields use Blazor's own `InputText`/`InputNumber`/`InputTextArea` with Bootstrap classes.
   There is no `TextInput` component.
 - TabBlazor inputs: `Select`, `ItemSelect` (single or multi), `Typeahead`, `Autocomplete`,
-  `Datepicker`, `NumberInput`, `ValueInput`, `Checkbox`, `RangeSlider`. Binding names differ per
-  input (`@bind-Value`, `@bind-SelectedValue`, `@bind-SelectedValues`, `@bind-SelectedDate`) —
+  `Datepicker`, `NumberInput`, `ValueInput`, `Checkbox`, `RangeSlider`, `Dropzone`. Binding names differ per
+  input (`@bind-Value`, `@bind-SelectedValue`, `@bind-SelectedValues`, `@bind-SelectedDate`, `@bind-Files`) —
   check the manifest. `Select`/`ItemSelect` need `ConvertExpression` when the bound value is not
   the item itself.
 
@@ -392,7 +394,7 @@ stacking. `IPopperService` is registered only when Popper is enabled.
 - **`Align` is ambiguous** when another library also has one. Add
   `@using Align = TabBlazor.Align`.
 - **bUnit tests:** TabBlazor has a `RenderComponent<T>` type. Use bUnit's `Render<T>(…)`.
-- **Tabler CSS version:** link the Tabler version this package targets (1.7.x), not an older one.
+- **Tabler CSS version:** link the Tabler version this package targets (1.8.x), not an older one.
 - **Long text on Blazor Server**: a text field sends its whole value in one SignalR message, and
   the default limit is 32 KB. Raise it for `MarkdownEditor` (and `InputTextArea`) with
   `.AddInteractiveServerComponents().AddHubOptions(o => o.MaximumReceiveMessageSize = 1024 * 1024)`.
@@ -403,7 +405,7 @@ stacking. `IPopperService` is registered only when Popper is enabled.
 
 - `componentapi.json` and `TabBlazor.xml` in the package; Source Link for exact source.
 - https://tabblazor.com — every component with live examples and their source.
-- Component folders in the repo (`src/TabBlazor/Components/`): Accordions, Alerts, Avatars,
+- Component folders in the repo (`src/TabBlazor/Components/`): Accordions, Alerts, Avatars, Banners,
   Badges, Buttons, Cards, Carousel, Confetti, Dashboards, DataGrid, DataViews, Dimmers,
   Dropdowns, Flags, Forms, Icons, Inputs, Layouts, Modals, Navbars, Navigation, ObjectBrowser,
   Offcanvas, Pages, Popovers, Progresses, QuickTables, RangeSliders, Signals, Sparklines,

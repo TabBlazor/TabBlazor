@@ -1,0 +1,13 @@
+@inherits TablerBaseComponent
+@namespace TabBlazor
+
+@if (!dismissed)
+{
+    <div class="@ClassNames" @onclick="OnClick" @attributes="UnmatchedParameters">
+        @ChildContent
+        @if (Dismissible)
+        {
+            <button type="button" class="btn-close" aria-label="@CloseLabel" @onclick="Dismiss" @onclick:stopPropagation></button>
+        }
+    </div>
+}

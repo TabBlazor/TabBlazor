@@ -1,0 +1,6 @@
+<div class="d-flex flex-wrap gap-3">
+    @foreach (var type in new[] { "pdf", "docx", "xlsx", "csv", "pptx", "zip", "png", "mp4", "json" })
+    {
+        <FileIcon Type="@type" />
+    }
+</div>

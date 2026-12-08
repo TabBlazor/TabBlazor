@@ -1,0 +1,24 @@
+@page "/docs/forms/dropzones"
+
+<div class="page">
+    <DocsExample Title="Dropzone" ComponentType="typeof(Dropzone)">
+        <Description>
+            A drop area for files, with a list of the selected files. The user drops files on the area or clicks it to
+            select them. The component does not upload: read each IBrowserFile and send it to your server.
+        </Description>
+        <ChildContent>
+            <CodeSnippet Component="@typeof(DropzonesBasic)" Title="Basic">
+                <Description>
+                    Use @@bind-Files to get the selected files. A new selection replaces the list, because the browser
+                    releases the earlier files.
+                </Description>
+            </CodeSnippet>
+            <CodeSnippet Component="@typeof(DropzonesUpload)" Title="Upload">
+                <Description>
+                    Read the files with OpenReadStream, then set the list to empty to clear it. Set
+                    maxAllowedSize: the default is 500 KB.
+                </Description>
+            </CodeSnippet>
+        </ChildContent>
+    </DocsExample>
+</div>

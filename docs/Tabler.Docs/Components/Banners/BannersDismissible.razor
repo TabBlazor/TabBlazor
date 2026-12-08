@@ -1,0 +1,14 @@
+@if (dismissed)
+{
+    <Button OnClick="() => dismissed = false">Show the banner again</Button>
+}
+else
+{
+    <Banner BackgroundColor="TablerColor.Azure" Dismissible OnDismissed="() => dismissed = true">
+        We use cookies to keep you signed in. <a href="#">Read more</a>
+    </Banner>
+}
+
+@code {
+    private bool dismissed;
+}
