@@ -76,3 +76,53 @@ export async function create(reference, popper, options, scriptUrl) {
         destroy: () => instance.destroy()
     };
 }
+
+// Fixed positioning without the Popper library, so menus inside a scroll box are not clipped.
+export function createAnchored(reference, popper, options) {
+    const [side, align] = options.placement.split('-');
+    const offset = options.offset || 0;
+    const padding = 8;
+
+    const place = () => {
+        const anchor = reference.getBoundingClientRect();
+        const menu = popper.getBoundingClientRect();
+        const viewportWidth = document.documentElement.clientWidth;
+        const viewportHeight = document.documentElement.clientHeight;
+
+        const below = anchor.bottom + offset;
+        const above = anchor.top - offset - menu.height;
+        const fitsBelow = below + menu.height <= viewportHeight - padding;
+        const fitsAbove = above >= padding;
+        const top = side === 'top' ? (fitsAbove || !fitsBelow ? above : below) : (fitsBelow || !fitsAbove ? below : above);
+
+        const left = align === 'end' ? anchor.right - menu.width
+            : align === 'start' ? anchor.left
+            : anchor.left + (anchor.width - menu.width) / 2;
+
+        popper.style.position = 'fixed';
+        popper.style.top = `${Math.max(padding, top)}px`;
+        popper.style.left = `${Math.max(padding, Math.min(left, viewportWidth - menu.width - padding))}px`;
+    };
+
+    popper.style.zIndex = popper.style.zIndex || '1080';
+    const resizeObserver = new ResizeObserver(place);
+    resizeObserver.observe(popper);
+    window.addEventListener('scroll', place, true);
+    window.addEventListener('resize', place);
+
+    return {
+        update: place,
+        forceUpdate: place,
+        show: () => {
+            place();
+            popper.setAttribute('data-show', '');
+        },
+        hide: () => popper.removeAttribute('data-show'),
+        setPlacement: () => place(),
+        destroy: () => {
+            resizeObserver.disconnect();
+            window.removeEventListener('scroll', place, true);
+            window.removeEventListener('resize', place);
+        }
+    };
+}

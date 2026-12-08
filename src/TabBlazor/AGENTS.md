@@ -371,7 +371,9 @@ Set in `AddTabBlazor(options => …)`:
 
 - `EnablePopper` — load Popper (from `PopperScriptUrl`) for positioning. Also turned on by a
   non-default `DefaultPositioning`.
-- `DefaultPositioning` — default for every component with a `Positioning` parameter.
+- `DefaultPositioning` — default for every component with a `Positioning` parameter. A `Dropdown`
+  with `Positioning="Positioning.Fixed"` also works without Popper; DataView's table menus use it
+  so a scroll box does not clip them.
 - `Tabs` — app-wide `Preload`, `PreloadDelay`, `KeepAlive`, `UrlHistory` for Tabs.
 - `DataViewText` — app-wide DataView UI strings.
 - `DataViewTextResource` — a resource marker type to translate DataView strings through

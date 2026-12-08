@@ -33,6 +33,7 @@ namespace TabBlazor
                 .AddScoped<TableFilterService>()
                 .AddScoped<TabsUrlParameterRegistry>()
                 .AddScoped<DataViewUrlRegistry>()
+                .AddScoped<AnchoredPositionService>()
                 .AddScoped<IFormValidator, TablerDataAnnotationsValidator>()
                 .AddSingleton<FlagService>();
 
