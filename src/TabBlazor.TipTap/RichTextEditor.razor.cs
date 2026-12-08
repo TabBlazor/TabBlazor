@@ -230,11 +230,11 @@ public partial class RichTextEditor : TablerBaseComponent, IAsyncDisposable
         MaxHeight is null ? null : $"--rt-max-height: {MaxHeight};");
 
     // Options the browser editor can change in place; anything else in the setup key recreates the editor.
-    private string ClientOptions => string.Join('|', DebounceMs ?? 0, Locked, Placeholder, AriaInvalid, SetupKey);
+    private string ClientOptions => string.Join('|', DebounceMs ?? 0, Locked, UploadsEnabled, Placeholder, AriaInvalid, SetupKey);
 
     private string SetupKey => string.Join('|', Format, (int)Extensions, MentionsEnabled, MaxLength,
         string.Join(',', CustomExtensions ?? []), System.Text.Json.JsonSerializer.Serialize(ExtensionOptions),
-        MentionTrigger, MentionMinChars, MentionDebounceMs, UploadsEnabled);
+        MentionTrigger, MentionMinChars, MentionDebounceMs);
 
     protected override void OnParametersSet()
     {

@@ -427,6 +427,21 @@ namespace TabBlazor.Tests.Components
         }
 
         [Fact]
+        public void Keeps_setup_key_when_read_only_turns_off_uploads()
+        {
+            var module = JSInterop.SetupModule(ModulePath);
+            var cut = RenderEditor(null, p => p
+                .Add(e => e.UploadFile, (_, _) => Task.FromResult(new EditorUploadResult("/x"))));
+
+            cut.Render(p => p.Add(e => e.ReadOnly, true));
+
+            var attach = Json(module.Invocations.Single(i => i.Identifier == "attach").Arguments[1]);
+            var update = Json(Assert.Single(module.Invocations, i => i.Identifier == "update").Arguments[1]);
+            Assert.False(update.GetProperty("uploads").GetBoolean());
+            Assert.Equal(attach.GetProperty("setupKey").GetString(), update.GetProperty("setupKey").GetString());
+        }
+
+        [Fact]
         public async Task Search_mentions_calls_callback_and_cancels_the_previous_search()
         {
             var tokens = new List<CancellationToken>();
@@ -475,6 +490,24 @@ namespace TabBlazor.Tests.Components
             Assert.Equal("/files/photo.png", content.GetProperty("url").GetString());
             Assert.Equal("photo", content.GetProperty("text").GetString());
             Assert.True(content.GetProperty("embed").GetBoolean());
+        }
+
+        [Fact]
+        public void Keeps_file_input_while_an_upload_runs_after_read_only_turns_on()
+        {
+            var module = JSInterop.SetupModule(ModulePath);
+            module.Setup<bool>("finishUpload", _ => true).SetResult(true);
+            var release = new TaskCompletionSource<EditorUploadResult>();
+
+            var cut = RenderEditor(null, p => p
+                .Add(e => e.UploadFile, (_, _) => release.Task));
+
+            cut.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromBinary(new byte[1], "a.png", contentType: "image/png"));
+            cut.Render(p => p.Add(e => e.ReadOnly, true));
+
+            Assert.Single(cut.FindComponents<InputFile>());
+            release.SetResult(new EditorUploadResult("/a.png"));
+            cut.WaitForAssertion(() => Assert.Empty(cut.FindComponents<InputFile>()));
         }
 
         [Fact]
