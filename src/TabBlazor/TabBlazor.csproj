@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
 
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFrameworks>net10.0;net11.0</TargetFrameworks>
 		<PackageId>TabBlazor</PackageId>
 		<Description>Blazor dashboard admin theme based on Tabler UI. Minimal Javascript</Description>
 		<Authors>Joakim Dangården</Authors>
@@ -54,7 +54,7 @@
 		<Exec Command="dotnet run --project &quot;$(ComponentApiGeneratorProject)&quot; -c $(Configuration) -- --assembly &quot;$(TargetPath)&quot; --xmldoc &quot;$(TargetDir)$(TargetName).xml&quot; --output &quot;$(ComponentApiManifest)&quot;" />
 	</Target>
 
-	<Target Name="AddComponentApiToPackage" DependsOnTargets="GenerateComponentApi">
+	<Target Name="AddComponentApiToPackage" DependsOnTargets="GenerateComponentApi" Condition="'$(TargetFramework)' == 'net10.0'">
 		<ItemGroup>
 			<TfmSpecificPackageFile Include="$(ComponentApiManifest)">
 				<PackagePath>/</PackagePath>

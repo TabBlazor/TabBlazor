@@ -25,7 +25,7 @@ A Blazor component library and admin template built on the [Tabler](https://prev
 
 ## Install
 
-Requires .NET 10.
+Requires .NET 10 or .NET 11.
 
 ```bash
 dotnet add package TabBlazor

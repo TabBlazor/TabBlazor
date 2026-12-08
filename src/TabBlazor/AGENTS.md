@@ -17,7 +17,7 @@ together, and the traps.
 - Packages: `TabBlazor` (components), `TabBlazor.QuickTable.EntityFramework` (optional EF Core adapter for `QuickTable` only),
   `TabBlazor.Markdown` (Markdig renderer for `MarkdownEditor`), `TabBlazor.TipTap` (`RichTextEditor`, WYSIWYG)
 - Root namespace: `TabBlazor`
-- Target: .NET 10, Blazor Server and WebAssembly
+- Target: .NET 10 and .NET 11, Blazor Server and WebAssembly
 - UI base: [Tabler](https://preview.tabler.io/) 1.8 (Bootstrap-based). Minimal JS interop.
 - Live examples with source: https://tabblazor.com
 
