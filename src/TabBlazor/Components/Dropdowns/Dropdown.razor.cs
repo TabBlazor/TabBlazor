@@ -9,6 +9,7 @@ namespace TabBlazor
     /// <summary>
     /// A toggleable dropdown menu. Place the trigger in child content and the menu in <see cref="DropdownTemplate"/>.
     /// When <see cref="Positioning"/> requires it, uses Popper (enable via <c>TablerOptions.EnablePopper</c>).
+    /// <see cref="TabBlazor.Positioning.Fixed"/> falls back to built-in fixed positioning when Popper is not enabled.
     /// </summary>
     public partial class Dropdown : TablerBaseComponent, IAsyncDisposable
     {
@@ -23,7 +24,10 @@ namespace TabBlazor
         /// <summary>Raised when the dropdown opens or closes.</summary>
         [Parameter] public EventCallback<bool> OnExpanded { get; set; }
 
-        /// <summary>Positioning strategy. When null, uses the configured default.</summary>
+        /// <summary>
+        /// Positioning strategy. When null, uses the configured default. <see cref="TabBlazor.Positioning.Fixed"/> also
+        /// works without Popper and keeps the menu visible inside a scroll box.
+        /// </summary>
         [Parameter] public Positioning? Positioning { get; set; }
         /// <summary>Popper placement of the menu. Defaults to <see cref="Placement.BottomStart"/>.</summary>
         [Parameter] public Placement Placement { get; set; } = Placement.BottomStart;
@@ -48,6 +52,7 @@ namespace TabBlazor
         private ElementReference popperEl;
         private IPopperService popperService;
         private IPopperInstance popperInstance;
+        private bool creatingPopper;
 
         public bool UsePopper => EffectivePositioning != TabBlazor.Positioning.Default;
 
@@ -64,6 +69,9 @@ namespace TabBlazor
             if (UsePopper)
             {
                 popperService = ServiceProvider.GetService(typeof(IPopperService)) as IPopperService
+                    ?? (EffectivePositioning == TabBlazor.Positioning.Fixed
+                        ? ServiceProvider.GetService(typeof(AnchoredPositionService)) as IPopperService
+                        : null)
                     ?? throw new InvalidOperationException(
                         "Popper not registered. Set TablerOptions.EnablePopper = true in AddTabBlazor.");
             }
@@ -73,14 +81,33 @@ namespace TabBlazor
         {
             if (!UsePopper) return;
 
-            if (isExpanded && popperInstance == null)
+            if (isExpanded && popperInstance == null && !creatingPopper)
             {
-                popperInstance = await popperService.CreateAsync(referenceEl, popperEl, new PopperOptions
+                var menuEl = popperEl;
+                IPopperInstance created;
+                creatingPopper = true;
+                try
                 {
-                    Placement = Placement,
-                    Strategy = EffectivePositioning,
-                    Offset = PopperOffset
-                });
+                    created = await popperService.CreateAsync(referenceEl, menuEl, new PopperOptions
+                    {
+                        Placement = Placement,
+                        Strategy = EffectivePositioning,
+                        Offset = PopperOffset
+                    });
+                }
+                finally
+                {
+                    creatingPopper = false;
+                }
+
+                if (!isExpanded || menuEl.Id != popperEl.Id)
+                {
+                    await created.DisposeAsync();
+                    if (isExpanded) StateHasChanged();
+                    return;
+                }
+
+                popperInstance = created;
                 await popperInstance.ShowAsync();
             }
             else if (!isExpanded && popperInstance != null)

@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using Microsoft.AspNetCore.Components;
 
 namespace TabBlazor.Tests.Components
@@ -75,6 +77,32 @@ namespace TabBlazor.Tests.Components
 
             Assert.True(cut.Instance.IsExpanded);
             Assert.Single(cut.FindAll("a.dropdown-item"));
+        }
+
+        [Fact]
+        public void Fixed_positioning_without_popper_uses_built_in_positioner()
+        {
+            var module = JSInterop.SetupModule("./_content/TabBlazor/js/popper-interop.js");
+            var cut = Render<Dropdown>(p => p
+                .Add(d => d.Positioning, Positioning.Fixed)
+                .Add(d => d.Placement, Placement.BottomEnd)
+                .AddChildContent("Trigger")
+                .Add(d => d.DropdownTemplate, Menu()));
+
+            cut.Find("div.dropdown").Click();
+
+            Assert.Single(cut.FindAll("div.popper-host a.dropdown-item"));
+            cut.WaitForAssertion(() => Assert.Contains(module.Invocations, i => i.Identifier == "createAnchored"));
+            var options = module.Invocations.First(i => i.Identifier == "createAnchored").Arguments[2]!;
+            Assert.Equal("bottom-end", options.GetType().GetProperty("placement")!.GetValue(options));
+        }
+
+        [Fact]
+        public void Absolute_positioning_without_popper_throws()
+        {
+            Assert.Throws<InvalidOperationException>(() => Render<Dropdown>(p => p
+                .Add(d => d.Positioning, Positioning.Absolute)
+                .AddChildContent("Trigger")));
         }
     }
 }

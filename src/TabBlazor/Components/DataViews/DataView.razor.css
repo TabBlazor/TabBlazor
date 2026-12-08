@@ -474,6 +474,15 @@
     z-index: 4;
 }
 
+/* A sticky header cell is a stacking context, so its open menu must sit above the frozen body cells (z-index 3).
+   A body menu can flip up over the header, so it must sit above the frozen header cells (z-index 5). */
+.dataview ::deep .dv-table > thead th:has(.dropdown-menu.show),
+.dataview ::deep .dv-table > tbody td:has(.dropdown-menu.show),
+.dataview ::deep .dv-scroll:not(.dv-freeze-off) > .dv-table > tbody .dv-fs:has(.dropdown-menu.show),
+.dataview ::deep .dv-scroll:not(.dv-freeze-off) > .dv-table > tbody .dv-fe:has(.dropdown-menu.show) {
+    z-index: 6;
+}
+
 /* A shadow on the inner edge while content is scrolled under it. */
 .dataview ::deep .dv-scroll:not(.dv-freeze-off) > .dv-table .dv-fs-edge::after,
 .dataview ::deep .dv-scroll:not(.dv-freeze-off) > .dv-table .dv-fe-edge::after {

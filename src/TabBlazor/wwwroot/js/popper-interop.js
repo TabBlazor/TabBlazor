@@ -76,3 +76,69 @@ export async function create(reference, popper, options, scriptUrl) {
         destroy: () => instance.destroy()
     };
 }
+
+export function createAnchored(reference, popper, options) {
+    const [side, align] = options.placement.split('-');
+    const offset = options.offset || 0;
+    const padding = 8;
+    const horizontal = side === 'left' || side === 'right';
+
+    const flip = (preferBefore, before, after, size, limit) => {
+        const fitsBefore = before >= padding;
+        const fitsAfter = after + size <= limit - padding;
+        return preferBefore ? (fitsBefore || !fitsAfter ? before : after) : (fitsAfter || !fitsBefore ? after : before);
+    };
+    const alignTo = (start, end, size) =>
+        align === 'end' ? end - size : align === 'start' ? start : start + (end - start - size) / 2;
+
+    const clippingParents = [];
+    for (let element = reference.parentElement; element && element !== document.body; element = element.parentElement) {
+        const style = getComputedStyle(element);
+        if (/auto|scroll|hidden|clip/.test(style.overflowX + style.overflowY)) clippingParents.push(element);
+    }
+    const isClipped = (anchor) => clippingParents.some((element) => {
+        const box = element.getBoundingClientRect();
+        return anchor.bottom <= box.top || anchor.top >= box.bottom || anchor.right <= box.left || anchor.left >= box.right;
+    });
+
+    const place = () => {
+        const anchor = reference.getBoundingClientRect();
+        popper.style.visibility = isClipped(anchor) ? 'hidden' : '';
+        const menu = popper.getBoundingClientRect();
+        const viewportWidth = document.documentElement.clientWidth;
+        const viewportHeight = document.documentElement.clientHeight;
+
+        const top = horizontal
+            ? alignTo(anchor.top, anchor.bottom, menu.height)
+            : flip(side === 'top', anchor.top - offset - menu.height, anchor.bottom + offset, menu.height, viewportHeight);
+        const left = horizontal
+            ? flip(side === 'left', anchor.left - offset - menu.width, anchor.right + offset, menu.width, viewportWidth)
+            : alignTo(anchor.left, anchor.right, menu.width);
+
+        popper.style.position = 'fixed';
+        popper.style.top = `${Math.max(padding, top)}px`;
+        popper.style.left = `${Math.max(padding, Math.min(left, viewportWidth - menu.width - padding))}px`;
+    };
+
+    popper.style.zIndex = popper.style.zIndex || '1080';
+    const resizeObserver = new ResizeObserver(place);
+    resizeObserver.observe(popper);
+    window.addEventListener('scroll', place, true);
+    window.addEventListener('resize', place);
+
+    return {
+        update: place,
+        forceUpdate: place,
+        show: () => {
+            place();
+            popper.setAttribute('data-show', '');
+        },
+        hide: () => popper.removeAttribute('data-show'),
+        setPlacement: () => place(),
+        destroy: () => {
+            resizeObserver.disconnect();
+            window.removeEventListener('scroll', place, true);
+            window.removeEventListener('resize', place);
+        }
+    };
+}

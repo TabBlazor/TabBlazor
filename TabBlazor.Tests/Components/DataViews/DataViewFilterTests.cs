@@ -41,6 +41,21 @@ namespace TabBlazor.Tests.Components.DataViews
         private IReadOnlyList<FilterSpec> LastFilters => source.Last.Request.Filters;
 
         [Fact]
+        public void Column_filter_menu_on_a_one_row_list_is_positioned_fixed()
+        {
+            var module = JSInterop.SetupModule("./_content/TabBlazor/js/popper-interop.js");
+            var oneRow = FakeSource<Row>.Answering(Row.Many(1));
+            var cut = Render<DataView<Row>>(p => p
+                .Add(x => x.Source, oneRow)
+                .AddChildContent<DataColumn<Row, string>>(c => c.Add(x => x.Value, r => r.Name).Add(x => x.Filterable, true)));
+
+            OpenFilter(cut, "name");
+
+            Assert.Single(cut.FindAll("thead th[data-column-id='name'] .popper-host .dv-filter-menu-card"));
+            cut.WaitForAssertion(() => Assert.Contains(module.Invocations, i => i.Identifier == "createAnchored"));
+        }
+
+        [Fact]
         public void Default_operators_follow_the_value_type()
         {
             var cut = RenderFilterable();
