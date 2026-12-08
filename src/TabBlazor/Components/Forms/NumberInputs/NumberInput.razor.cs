@@ -328,11 +328,15 @@ public partial class NumberInput<TValue> : TablerBaseComponent, IDisposable
             return decimal.MinValue;
         }
 
-        return value >= (double)decimal.MaxValue ? decimal.MaxValue : (decimal)value;
+        return value >= (double)decimal.MaxValue ? decimal.MaxValue : ParseInvariant(value.ToString("G15", CultureInfo.InvariantCulture));
     }
 
     private static decimal FloatToDecimal(float value) =>
-        Math.Abs(value) < 7.9e28f ? (decimal)value : ClampToDecimal(value);
+        Math.Abs(value) < 7.9e28f ? ParseInvariant(value.ToString("G7", CultureInfo.InvariantCulture)) : ClampToDecimal(value);
+
+    // .NET 11 casts double and float to decimal with every binary digit; G15/G7 keep the significant digits of earlier versions.
+    private static decimal ParseInvariant(string number) =>
+        decimal.Parse(number, NumberStyles.Float, CultureInfo.InvariantCulture);
 
     private static (decimal Min, decimal Max) GetTypeRange()
     {

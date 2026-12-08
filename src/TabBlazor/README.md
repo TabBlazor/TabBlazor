@@ -15,7 +15,7 @@ Blazor component library built on the [Tabler](https://tabler.io/) UI framework.
 
 ## Install
 
-Requires .NET 10.
+Requires .NET 10 or .NET 11.
 
 ```bash
 dotnet add package TabBlazor

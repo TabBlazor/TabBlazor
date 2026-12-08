@@ -28,7 +28,7 @@ dotnet pack src/TabBlazor.QuickTable.EntityFramework/TabBlazor.QuickTable.Entity
 dotnet pack src/TabBlazor.Linq2GraphQL/TabBlazor.Linq2GraphQL.csproj -c Release
 ```
 
-**SDK**: .NET 10.0 (pinned in `global.json`, rollForward: latestMinor)
+**SDK**: .NET 11.0 (pinned in `global.json`, rollForward: latestMinor). NuGet packages target `net10.0` and `net11.0`; docs, tests and tools target `net11.0` only.
 **Versioning**: Nerdbank.GitVersioning (`version.json`, currently 1.8-beta, tracks Tabler major.minor)
 
 ## Architecture
