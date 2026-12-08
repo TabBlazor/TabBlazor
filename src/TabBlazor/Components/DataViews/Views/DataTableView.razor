@@ -56,7 +56,7 @@
                         @if (col.Filterable && View.FilterMode == DataFilterMode.Menu)
                         {
                             var active = View.GetFilter(col.Id) != null;
-                            <Dropdown CloseOnClick="false" class="dv-filter-menu" Placement="@MenuPlacement(menuEnd)">
+                            <Dropdown CloseOnClick="false" class="dv-filter-menu" Placement="@MenuPlacement(menuEnd)" Positioning="Positioning.Fixed">
                                 <ChildContent>
                                     <button type="button" class="btn btn-icon btn-sm btn-ghost-@(active ? "primary" : "secondary") dv-filter-button @(active ? "dv-filter-active" : null)"
                                             title="@($"{View.Texts.Filter}: {col.Title}")" aria-label="@($"{View.Texts.Filter}: {col.Title}")" aria-pressed="@(active ? "true" : "false")">
@@ -78,7 +78,7 @@
                         }
                         @if (col.ColumnOptions != null)
                         {
-                            <Dropdown CloseOnClick="false" class="dv-column-options" Placement="@MenuPlacement(menuEnd)">
+                            <Dropdown CloseOnClick="false" class="dv-column-options" Placement="@MenuPlacement(menuEnd)" Positioning="Positioning.Fixed">
                                 <ChildContent>
                                     <button type="button" class="btn btn-icon btn-sm btn-ghost-secondary" title="@View.Texts.ColumnOptions" aria-label="@View.Texts.ColumnOptions">
                                         <Icon IconType="@InternalIcons.Dots_vertical" Size="16" />
