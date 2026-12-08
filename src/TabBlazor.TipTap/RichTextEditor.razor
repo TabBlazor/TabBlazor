@@ -94,7 +94,7 @@
             }
         </div>
     }
-    @if (UploadsEnabled)
+    @if (UploadsEnabled || uploads.Count > 0)
     {
         <InputFile class="rich-text-editor-file" multiple accept="@AcceptedFileTypes" OnChange="OnFilesSelectedAsync" hidden tabindex="-1" aria-hidden="true" />
     }

@@ -213,6 +213,9 @@ export function finishUpload(root, token, content) {
     if (!content) {
         return true;
     }
+    if (state.options.locked) {
+        return false;
+    }
 
     const schema = editor.schema;
     let node;
@@ -550,7 +553,8 @@ function flush(state) {
 
 function commit(state) {
     clearTimeout(state.timer);
-    if (!state.editor) {
+    const dotnetSetNewValue = state.hidden.value !== state.committed;
+    if (!state.editor || dotnetSetNewValue) {
         return;
     }
 
