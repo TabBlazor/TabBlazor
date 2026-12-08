@@ -1,0 +1,23 @@
+@* The RioCharts mark, inlined rather than linked as an image file so CSS can animate it: the parrot
+   blinks every few seconds. Artwork from the RioCharts repository (assets/icon.svg). See .rio-promo
+   in Styles/_charts.scss; the blink is dropped under prefers-reduced-motion. *@
+<svg class="rio-logo" viewBox="0 0 256 256" width="@Size" height="@Size" role="img" aria-label="RioCharts">
+    <rect width="256" height="256" rx="56" fill="#efb118"/>
+    <path d="M30 212 L64 180 L90 196 L126 160" fill="none" stroke="#4269d0" stroke-width="20"
+          stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M100 178 C68 144,80 66,140 60 C178 56,198 74,204 96 L198 148 C176 164,146 166,114 182 Z" fill="#4269d0"/>
+    <path d="M196 90 C236 86,248 140,220 176 C214 152,206 142,190 138 Z" fill="#1f2328"/>
+    <path d="M190 138 C204 140,212 150,214 164 C200 162,192 154,188 146 Z" fill="#1f2328"/>
+    <g class="rio-logo-eye">
+        <ellipse cx="164" cy="104" rx="26" ry="22" fill="#ffffff"/>
+        <circle cx="167" cy="102" r="8.5" fill="#1f2328"/>
+        <circle cx="170" cy="99" r="2.5" fill="#ffffff"/>
+    </g>
+</svg>
+
+@code {
+
+    /// <summary>Width and height in pixels. The artwork is square.</summary>
+    [Parameter] public int Size { get; set; } = 64;
+
+}

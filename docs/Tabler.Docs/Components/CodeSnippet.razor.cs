@@ -20,17 +20,41 @@ namespace Tabler.Docs.Components
         [Parameter] public RenderFragment Description { get; set; }
         [Parameter] public bool ShowExample { get; set; } = true;
 
+        /// <summary>
+        /// Code to show as-is, instead of the source of <see cref="Component"/>. For listings that are
+        /// not a Razor file in this project (CSS, a package command, a snippet for the reader to copy).
+        /// </summary>
+        [Parameter] public string Source { get; set; }
+
+        /// <summary>Language of <see cref="Source"/>: css, html, csharp, shell. Default: css.</summary>
+        [Parameter] public string SourceLanguage { get; set; } = "css";
+
         protected string Code;
 
-        public Guid Id { get; internal set; } = Guid.NewGuid();
+        /// <summary>
+        /// Stable, slugified id for this example, assigned by the parent <see cref="DocsExample"/>.
+        /// Used both as the heading element id and in the deep link to this example.
+        /// </summary>
+        public string Anchor { get; internal set; }
+
+        /// <summary>
+        /// True once the code listing has been fetched, i.e. once this example has its final height.
+        /// </summary>
+        internal bool Loaded { get; private set; }
+
+        private string AnchorHref => DocsExample.AnchorHref(this);
 
         protected override async Task OnInitializedAsync()
         {
-            ClassName ??= Component.ToString();
-            
+            ClassName ??= Component?.ToString();
+
             DocsExample.AddCodeSnippet(this);
 
-            if (!string.IsNullOrWhiteSpace(ClassName) && string.IsNullOrEmpty(Code))
+            if (!string.IsNullOrWhiteSpace(Source))
+            {
+                Code = new HtmlClassFormatter().GetHtmlString(Source.Trim(), LanguageFor(SourceLanguage));
+            }
+            else if (!string.IsNullOrWhiteSpace(ClassName) && string.IsNullOrEmpty(Code))
             {
                 var formatter = new HtmlClassFormatter();
             
@@ -72,7 +96,18 @@ namespace Tabler.Docs.Components
                 Code = code;
                 
             }
+
+            Loaded = true;
+            DocsExample.NotifySnippetLoaded();
         }
+
+        private static ILanguage LanguageFor(string language) => language?.ToLowerInvariant() switch
+        {
+            "html" or "razor" => Languages.Html,
+            "csharp" or "cs" => Languages.CSharp,
+            "shell" or "powershell" => Languages.PowerShell,
+            _ => Languages.Css
+        };
 
         private string HighlightRazor(string code)
         {

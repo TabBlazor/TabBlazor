@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using TestItemsClient = GraphQLTestClient.TestItemsClient;
+using StandaloneItemsClient = StandaloneTestClient.StandaloneItemsClient;
 using TabBlazor.Linq2GraphQL.Tests.Server;
 using TabBlazor.Tests.Components.DataViews;
 
@@ -20,6 +21,9 @@ public class GraphQLServerFixture : IAsyncLifetime
 
     public TestItemsClient Client { get; private set; } = default!;
 
+    /// <summary>A client generated with <c>--standalone</c>: its own copy of the runtime, not the Linq2GraphQL.Client package.</summary>
+    public StandaloneItemsClient StandaloneClient { get; private set; } = default!;
+
     public async Task InitializeAsync()
     {
         TestData.Items = SourceTestItem.Seed().Select(i => new Server.TestItem
@@ -27,7 +31,7 @@ public class GraphQLServerFixture : IAsyncLifetime
             Id = i.Id,
             FirstName = i.FirstName,
             LastName = i.LastName,
-            Customer = i.Customer == null ? null : new Server.TestCustomer { Name = i.Customer.Name },
+            Customer = i.Customer == null ? null : new Server.TestCustomer { Name = i.Customer.Name, Preferred = IsPreferred(i.Customer.Name) },
             Quantity = i.Quantity,
             Price = i.Price,
             Date = i.Date,
@@ -48,7 +52,11 @@ public class GraphQLServerFixture : IAsyncLifetime
         http.BaseAddress = new Uri("http://localhost/graphql/");
         var services = new ServiceCollection().AddMemoryCache().BuildServiceProvider();
         Client = new TestItemsClient(http, Options.Create(new GraphClientOptions()), services);
+        StandaloneClient = new StandaloneItemsClient(http, Options.Create(new StandaloneTestClient.Runtime.GraphClientOptions()), services);
     }
+
+    /// <summary>The seed's customers whose name contains "odin" (rows 1 and 3) are preferred.</summary>
+    public static bool IsPreferred(string customerName) => customerName.Contains("odin", StringComparison.OrdinalIgnoreCase);
 
     public async Task DisposeAsync()
     {

@@ -85,6 +85,85 @@
         });
     },
 
+    // Frozen DataView columns: measures the sticky cells into offset variables on the table, and marks the scroll
+    // container while content hides under a frozen edge. active = false stops watching.
+    syncFrozenColumns: function (container, active) {
+        if (!container) {
+            return;
+        }
+
+        let state = container._dvFreeze;
+        if (!active) {
+            if (state) {
+                state.observer.disconnect();
+                container.removeEventListener('scroll', state.onScroll);
+                container.classList.remove('dv-overflow-start', 'dv-overflow-end', 'dv-freeze-off');
+                delete container._dvFreeze;
+            }
+            return;
+        }
+
+        if (!state) {
+            const onScroll = () => {
+                // scrollWidth and clientWidth are rounded to whole pixels while scrollLeft is fractional, so at
+                // either end the position can be off by almost a pixel: a tolerance below 1 leaves the shadow
+                // showing when the content is already scrolled all the way.
+                const max = container.scrollWidth - container.clientWidth;
+                const position = Math.abs(container.scrollLeft); // negative in right-to-left layouts
+                container.classList.toggle('dv-overflow-start', position > 1);
+                container.classList.toggle('dv-overflow-end', position < max - 1);
+            };
+            const measure = () => {
+                const table = container.querySelector(':scope > table');
+                const row = table && table.tHead && table.tHead.rows[0];
+                if (!row) {
+                    return;
+                }
+
+                const cells = Array.from(row.cells);
+                const width = cell => cell.getBoundingClientRect().width;
+                let start = 0;
+                cells.filter(c => c.classList.contains('dv-fs')).forEach((cell, i) => {
+                    table.style.setProperty('--dv-fs-' + i, start + 'px');
+                    start += width(cell);
+                });
+                let end = 0;
+                cells.filter(c => c.classList.contains('dv-fe')).reverse().forEach((cell, i) => {
+                    table.style.setProperty('--dv-fe-' + i, end + 'px');
+                    end += width(cell);
+                });
+
+                // Frozen cells that would leave less than a quarter of the view (and at least 120px) to scroll
+                // make the table unusable: then they scroll too. The outer width is used so a scrollbar that
+                // comes or goes with the switch cannot flip it back.
+                const frozen = start + end;
+                const view = container.offsetWidth;
+                const minScroll = Math.max(120, view / 4);
+                container.classList.toggle('dv-freeze-off', frozen > 0 && view - frozen < minScroll);
+                onScroll();
+            };
+            state = container._dvFreeze = {
+                onScroll,
+                measure,
+                observer: new ResizeObserver(() => measure())
+            };
+            container.addEventListener('scroll', onScroll, { passive: true });
+        }
+
+        // Header cells change between renders (columns shown, hidden or resized), so watch the current ones.
+        state.observer.disconnect();
+        state.observer.observe(container);
+        const table = container.querySelector(':scope > table');
+        if (table) {
+            state.observer.observe(table);
+            const row = table.tHead && table.tHead.rows[0];
+            if (row) {
+                Array.from(row.cells).forEach(cell => state.observer.observe(cell));
+            }
+        }
+        state.measure();
+    },
+
     restoreFocus: function (key) {
         const saved = window.tabBlazor.savedFocus || {};
         const element = saved[key];
@@ -216,12 +295,12 @@
         }
     },
 
-    scrollToFragment: (elementId) => {
+    scrollToFragment: (elementId, smooth = true) => {
         var element = document.getElementById(elementId);
 
         if (element) {
             element.scrollIntoView({
-                behavior: 'smooth'
+                behavior: smooth ? 'smooth' : 'instant'
            });
         }
     },

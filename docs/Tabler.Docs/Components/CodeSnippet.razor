@@ -1,12 +1,18 @@
 ﻿<section class="mb-5">
-    <h4 class="h2 mb-2" id="@Id">@Title</h4>
+    <h4 class="h2 mb-2 docs-heading" id="@Anchor">
+        @Title
+        @* Hidden from assistive technology, and not in the tab order: it would otherwise land in the heading's
+           accessible name ("Basic Link to Basic"). The "On this page" list links to every example accessibly. *@
+        <a class="docs-anchor" href="@AnchorHref" title="Link to this example" aria-hidden="true" tabindex="-1"
+           @onclick="@(() => DocsExample.ScrollToAnchor(Anchor))" @onclick:preventDefault="false">#</a>
+    </h4>
 
     @if (Description != null)
     {
         <div class="mb-3">@Description</div>
     }
 
-    @if (ShowExample)
+    @if (ShowExample && Component != null)
     {
         <div class="mb-3 @ExampleBackground()">
             @if (Component != null)

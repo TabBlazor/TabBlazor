@@ -1,0 +1,52 @@
+/*
+  RioCharts in Tabler colours.
+
+  RioCharts takes its colours from CSS variables, so Tabler's own variables can be handed
+  straight to it. Dark mode needs nothing extra: TabBlazor writes data-bs-theme on <body>,
+  RioCharts already reacts to that, and every --tblr-* variable below is re-resolved per theme.
+
+  The ten series colours are left alone on purpose. RioCharts ships a colourblind-aware
+  palette whose neighbours stay apart; Tabler's palette is a design palette, where blue,
+  azure and indigo collapse into each other in a stacked bar. Give a single-series chart
+  Color="var(--tblr-primary)" instead.
+*/
+.rio-chart {
+    --rio-text: var(--tblr-body-color, #1f2328);
+    --rio-text-muted: var(--tblr-secondary, #6b7280);
+    --rio-grid: var(--tblr-border-color, #e9ebef);
+    --rio-axis: var(--tblr-border-color-active, var(--tblr-border-color, #c3c8d0));
+    --rio-surface: var(--tblr-bg-surface, #ffffff);
+    --rio-focus: var(--tblr-primary, #2f6fde);
+    --rio-positive: var(--tblr-green, #2fb344);
+    --rio-negative: var(--tblr-red, #d63939);
+}
+
+/*
+  The RioCharts mark on the Charts page. The eye blinks: a short squeeze every few seconds,
+  the rest of the bird still. transform-box: fill-box makes transform-origin resolve against
+  the eye's own box rather than the SVG viewport, so it closes on itself.
+*/
+.rio-logo {
+    flex: none;
+}
+
+.rio-logo-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: rio-logo-blink 6s ease-in-out infinite;
+}
+
+@keyframes rio-logo-blink {
+    0%, 88%, 100% { transform: scaleY(1); }
+    91% { transform: scaleY(0.08); }
+    94% { transform: scaleY(1); }
+    96% { transform: scaleY(0.08); }
+    98% { transform: scaleY(1); }
+}
+
+/* A decorative blink is exactly what this setting is for. */
+@media (prefers-reduced-motion: reduce) {
+    .rio-logo-eye {
+        animation: none;
+    }
+}

@@ -31,28 +31,24 @@
             </div>
         </div>
         <div>
-            <ApexChart TItem="Order"
-                       Height="40"
-                       XAxisType="XAxisType.Datetime"
-                       Options="GetOptions()">
+            <RioChart TItem="Order" Height="40" Compact="true">
+                <LineSeries Items="orders"
+                            Name="Gross value"
+                            XValue="@(e => e.OrderDate)"
+                            YValue="@(e => (double)e.GrossValue)"
+                            Bucket="TimeBucket.Month"
+                            Aggregate="Aggregate.Sum"
+                            Color="var(--tblr-primary)" />
 
-                <ApexPointSeries TItem="Order"
-                                 Items="orders"
-                                 SeriesType="SeriesType.Line"
-                                 Name="Gross Value"
-                                 XValue="@(e => e.OrderDate.FirstDayOfMonth())"
-                                 YAggregate="@(e => Decimal.Round(e.Sum(e => e.GrossValue)))"
-                                 OrderBy="e=>e.X" />
-
-                <ApexPointSeries TItem="Order"
-                            Items="orders"
-                            Name="Net Value"
-                            XValue="@(e => e.OrderDate.FirstDayOfMonth())"
-                            YAggregate="@(e => Decimal.Round(e.Sum(e => e.NetValue * (decimal)0.2)))"
-                            OrderBy="e=>e.X" />
-
-
-            </ApexChart>
+                <LineSeries Items="orders"
+                            Name="Net value"
+                            XValue="@(e => e.OrderDate)"
+                            YValue="@(e => (double)e.NetValue * 0.2)"
+                            Bucket="TimeBucket.Month"
+                            Aggregate="Aggregate.Sum"
+                            Dash="LineDash.Dashed"
+                            Color="var(--tblr-gray-500)" />
+            </RioChart>
         </div>
 
 
@@ -63,16 +59,5 @@
 @code {
 
     private List<Order> orders = SampleData.GetOrders();
-
-    private ApexCharts.ApexChartOptions<Order> GetOptions()
-    {
-        var options = new ApexCharts.ApexChartOptions<Order>();
-        options.Colors = new List<string> { "#206bc4" };
-        options.Chart = new Chart { Sparkline = new ChartSparkline { Enabled = true } };
-        var size = new Size(0, 3);
-        options.Stroke = new Stroke { Width = 3, DashArray = size, Colors = new List<string> { "#206bc4", "#999999" } };
-        return options;
-    }
-
 
 }

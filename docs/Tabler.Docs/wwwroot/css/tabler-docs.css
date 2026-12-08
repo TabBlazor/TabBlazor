@@ -100,3 +100,56 @@ pre.highlight,
 .example-column-2 {
   max-width: 40rem;
 }
+
+.docs-heading {
+  scroll-margin-top: 5rem;
+}
+.docs-heading .docs-anchor {
+  opacity: 0;
+  margin-left: 0.35rem;
+  font-weight: 400;
+  text-decoration: none;
+  color: var(--tblr-primary);
+  transition: opacity 0.15s ease-in-out;
+}
+.docs-heading:hover .docs-anchor,
+.docs-heading .docs-anchor:focus-visible {
+  opacity: 1;
+}
+
+/* RioCharts in Tabler colours. See Styles/_charts.scss for why the series palette is left alone. */
+.rio-chart {
+  --rio-text: var(--tblr-body-color, #1f2328);
+  --rio-text-muted: var(--tblr-secondary, #6b7280);
+  --rio-grid: var(--tblr-border-color, #e9ebef);
+  --rio-axis: var(--tblr-border-color-active, var(--tblr-border-color, #c3c8d0));
+  --rio-surface: var(--tblr-bg-surface, #ffffff);
+  --rio-focus: var(--tblr-primary, #2f6fde);
+  --rio-positive: var(--tblr-green, #2fb344);
+  --rio-negative: var(--tblr-red, #d63939);
+}
+
+/* The RioCharts mark on the Charts page: the eye blinks every few seconds. */
+.rio-logo {
+  flex: none;
+}
+
+.rio-logo-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rio-logo-blink 6s ease-in-out infinite;
+}
+
+@keyframes rio-logo-blink {
+  0%, 88%, 100% { transform: scaleY(1); }
+  91% { transform: scaleY(0.08); }
+  94% { transform: scaleY(1); }
+  96% { transform: scaleY(0.08); }
+  98% { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rio-logo-eye {
+    animation: none;
+  }
+}

@@ -18,7 +18,7 @@
   </ItemGroup>
 
 	<ItemGroup>
-    <PackageReference Include="Blazor-ApexCharts" />
+    <PackageReference Include="RioCharts.Blazor" />
     <PackageReference Include="ClosedXML" />
     <PackageReference Include="ColorCode.HTML" />
     <PackageReference Include="HtmlSanitizer" />
