@@ -1,0 +1,43 @@
+@inherits TablerBaseComponent
+@namespace TabBlazor
+
+<div class="@ClassNames" @ondragover:preventDefault="Disabled" @ondrop:preventDefault="Disabled" @attributes="UnmatchedParameters">
+    <label class="dropzone-area"
+           @ondragenter="() => dragOver = true"
+           @ondragleave="() => dragOver = false"
+           @ondrop="() => dragOver = false">
+        <InputFile class="dropzone-input" OnChange="OnChange" multiple="@Multiple" accept="@Accept" disabled="@Disabled" />
+        @if (ChildContent != null)
+        {
+            @ChildContent
+        }
+        else
+        {
+            <span class="dropzone-title">@Title</span>
+            @if (!string.IsNullOrWhiteSpace(Hint))
+            {
+                <span class="dropzone-hint">@Hint</span>
+            }
+        }
+    </label>
+
+    @if (selectedFiles.Count > 0)
+    {
+        <div class="dropzone-list">
+            @foreach (var file in selectedFiles)
+            {
+                <div class="dropzone-item" @key="file">
+                    <FileIcon Type="@System.IO.Path.GetExtension(file.Name)" Size="FileIconSize.Small" />
+                    <div class="dropzone-item-body">
+                        <span class="dropzone-item-name" title="@file.Name">@file.Name</span>
+                        <span class="dropzone-item-meta">@MarkdownSyntax.FormatSize(file.Size)</span>
+                    </div>
+                    @if (!Disabled)
+                    {
+                        <button type="button" class="btn-close" aria-label="@($"{RemoveLabel} {file.Name}")" @onclick="() => Remove(file)"></button>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

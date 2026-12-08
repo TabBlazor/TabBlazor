@@ -1,0 +1,45 @@
+@using System.IO
+@using System.Threading
+
+<Dropzone @bind-Files="files" Multiple Disabled="uploading" />
+
+<div class="mt-2 d-flex align-items-center gap-3">
+    <Button BackgroundColor="TablerColor.Primary" Disabled="@(files.Count == 0 || uploading)" OnClick="UploadAsync">Upload</Button>
+    <span class="text-secondary">@message</span>
+</div>
+
+@code {
+    private IReadOnlyList<IBrowserFile> files = [];
+    private bool uploading;
+    private string message;
+
+    private async Task UploadAsync()
+    {
+        uploading = true;
+        try
+        {
+            long bytes = 0;
+            foreach (var file in files)
+            {
+                await using var stream = file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024);
+                var buffer = new byte[81920];
+                int read;
+                while ((read = await stream.ReadAsync(buffer, CancellationToken.None)) > 0)
+                {
+                    bytes += read;
+                }
+            }
+
+            message = $"Read {files.Count} file(s), {bytes:N0} bytes.";
+            files = [];
+        }
+        catch (IOException ex)
+        {
+            message = ex.Message;
+        }
+        finally
+        {
+            uploading = false;
+        }
+    }
+}

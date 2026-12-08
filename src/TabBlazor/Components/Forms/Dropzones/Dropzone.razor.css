@@ -1,0 +1,19 @@
+/* The file input covers the area, so the browser takes dropped files without tabler.js. */
+.dropzone-area {
+    position: relative;
+}
+
+.dropzone-area ::deep .dropzone-input {
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    clip: auto !important;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.dropzone-area ::deep :is(a, button, [tabindex]) {
+    position: relative;
+    z-index: 1;
+}

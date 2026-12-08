@@ -29,7 +29,7 @@ dotnet pack src/TabBlazor.Linq2GraphQL/TabBlazor.Linq2GraphQL.csproj -c Release
 ```
 
 **SDK**: .NET 10.0 (pinned in `global.json`, rollForward: latestMinor)
-**Versioning**: Nerdbank.GitVersioning (`version.json`, currently 0.14-beta)
+**Versioning**: Nerdbank.GitVersioning (`version.json`, currently 1.8-beta, tracks Tabler major.minor)
 
 ## Architecture
 

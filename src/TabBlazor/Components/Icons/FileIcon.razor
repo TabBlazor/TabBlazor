@@ -1,0 +1,10 @@
+@inherits TablerBaseComponent
+@namespace TabBlazor
+
+<span class="@ClassNames"
+      data-type="@DataType"
+      role="@(DataType == null ? null : "img")"
+      aria-label="@DataType"
+      aria-hidden="@(DataType == null ? "true" : null)"
+      @onclick="OnClick"
+      @attributes="UnmatchedParameters"></span>

@@ -1,0 +1,7 @@
+<Dropzone @bind-Files="files" Multiple Accept=".pdf,image/*" Hint="PDF or image files" />
+
+<div class="mt-2 text-secondary">Selected: @files.Count</div>
+
+@code {
+    private IReadOnlyList<IBrowserFile> files = [];
+}
