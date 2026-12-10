@@ -1,7 +1,7 @@
 {
   "name": "tabblazor-e2e",
   "private": true,
-  "description": "Browser smoke tests against the docs Server host. Build the solution first, then: npm ci && npx playwright install chromium && npm test",
+  "description": "Browser smoke tests against the docs Server host and the trimmed app. Build the solution and publish TabBlazor.TrimTest first, then: npm ci && npx playwright install chromium && npm test",
   "type": "module",
   "scripts": {
     "test": "playwright test"

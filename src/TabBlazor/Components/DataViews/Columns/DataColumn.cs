@@ -13,7 +13,7 @@ namespace TabBlazor;
 /// </summary>
 /// <typeparam name="TItem">The row type.</typeparam>
 /// <typeparam name="TValue">The value type.</typeparam>
-public partial class DataColumn<TItem, TValue> : ComponentBase, IDataViewColumn<TItem>
+public partial class DataColumn<TItem, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue> : ComponentBase, IDataViewColumn<TItem>
 {
     private DataColumnInfo? info;
     private ExpressionKey? infoKey;

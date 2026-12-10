@@ -31,7 +31,16 @@ public static class EnumDisplay
     /// </summary>
     public static Array GetValues(Type enumType) => Values.GetOrAdd(enumType, static t =>
     {
-        var values = t.GetFields(BindingFlags.Public | BindingFlags.Static)
+        var all = Enum.GetValues(t);
+        if (all.Length == 0)
+        {
+            return all;
+        }
+
+        var first = (Enum)all.GetValue(0)!;
+        var values = Enum.GetNames(t)
+            .Select(name => FieldOf(first, name))
+            .OrderBy(f => f.MetadataToken)
             .Where(f => !f.Name.StartsWith("__", StringComparison.Ordinal) && f.GetCustomAttribute<BrowsableAttribute>()?.Browsable != false)
             .Select(f => f.GetValue(null))
             .ToArray();
@@ -39,6 +48,8 @@ public static class EnumDisplay
         Array.Copy(values, result, values.Length);
         return result;
     });
+
+    private static FieldInfo FieldOf(Enum value, string name) => value.GetType().GetField(name, BindingFlags.Public | BindingFlags.Static)!;
 
     public static string GetName(Enum value) => Formatter?.Invoke(value) ?? Names.GetOrAdd(value, static v =>
     {

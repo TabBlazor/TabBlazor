@@ -65,12 +65,18 @@ jobs:
       - name: Test
         run: dotnet test --no-build --configuration Release --no-restore --verbosity normal --collect:"XPlat Code Coverage" --results-directory ./coverage
 
+      - name: Publish trimmed app (fails on TabBlazor trim warnings)
+        shell: bash
+        run: |
+          dotnet publish TabBlazor.TrimTest/TabBlazor.TrimTest.csproj --configuration Release | tee trim-publish.log
+          if grep -E "warning IL[0-9]+: TabBlazor" trim-publish.log; then exit 1; fi
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '24'
 
-      - name: Browser smoke tests (RichTextEditor)
+      - name: Browser smoke tests (RichTextEditor, trimmed app)
         working-directory: ./e2e
         run: |
           npm ci

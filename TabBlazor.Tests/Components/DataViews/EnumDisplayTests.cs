@@ -28,6 +28,17 @@ namespace TabBlazor.Tests.Components.DataViews
         public void GetValues_leaves_out_members_marked_not_browsable() =>
             Assert.Equal([Hidden.Open, Hidden.Closed], EnumDisplay.GetValues(typeof(Hidden)).Cast<Hidden>());
 
+        private enum Priority
+        {
+            High = 3,
+            Low = 1,
+            [Browsable(false)] Lowest = 1
+        }
+
+        [Fact]
+        public void GetValues_keeps_declaration_order_and_checks_each_alias_on_its_own_field() =>
+            Assert.Equal([Priority.High, Priority.Low], EnumDisplay.GetValues(typeof(Priority)).Cast<Priority>());
+
         [Fact]
         public void GetValues_returns_an_array_of_the_enum_type() =>
             Assert.IsType<Status[]>(EnumDisplay.GetValues(typeof(Status)));

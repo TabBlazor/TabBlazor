@@ -6,3 +6,4 @@ global using System.Linq.Expressions;
 global using System.Linq;
 global using Microsoft.AspNetCore.Components;
 global using Microsoft.AspNetCore.Components.Rendering;
+global using System.Diagnostics.CodeAnalysis;

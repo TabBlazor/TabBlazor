@@ -7,6 +7,7 @@ namespace TabBlazor.Dashboards;
 /// (<see cref="EqualFacet{TItem}"/>, <see cref="DateFacet{TItem}"/>, etc.) and filters narrow
 /// <see cref="FilteredItems"/>; bind your visuals to that. <typeparamref name="TItem"/> is the record type.
 /// </summary>
+[RequiresUnreferencedCode("Dashboard runs its filters as IQueryable over in-memory items (EnumerableQuery), which binds Enumerable methods by reflection.")]
 public partial class Dashboard<TItem> where TItem : class
 {
     private readonly List<DataFacet<TItem>> facets = new();

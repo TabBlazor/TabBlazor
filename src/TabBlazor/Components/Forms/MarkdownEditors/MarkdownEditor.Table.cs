@@ -63,15 +63,9 @@ public partial class MarkdownEditor
             return;
         }
 
-        var payload = new
-        {
-            found = tableSource.Found,
-            start = tableSource.Start,
-            end = tableSource.End,
-            text = tableSource.Text,
-            indent = tableSource.Indent,
-            rows = tableEdit.ToCells()
-        };
+        var payload = JsonSerializer.SerializeToElement(
+            new MarkdownTableWrite(tableSource.Found, tableSource.Start, tableSource.End, tableSource.Text, tableSource.Indent, tableEdit.ToCells()),
+            TabBlazorJsonContext.Default.MarkdownTableWrite);
         tableEdit = null;
         tableSource = null;
         await module.InvokeVoidAsync("writeTable", root, payload);
@@ -95,7 +89,7 @@ public partial class MarkdownEditor
         }
     }
 
-    private sealed record TablePaste(int Row, int Column, string? Text);
+    internal sealed record TablePaste(int Row, int Column, string? Text);
 
     /// <summary>The script sends spreadsheet text pasted into a cell as JSON through a hidden input.</summary>
     private void OnTablePaste(ChangeEventArgs args)
@@ -103,7 +97,7 @@ public partial class MarkdownEditor
         TablePaste? paste;
         try
         {
-            paste = JsonSerializer.Deserialize<TablePaste>(args.Value?.ToString() ?? "", JsonSerializerOptions.Web);
+            paste = JsonSerializer.Deserialize(args.Value?.ToString() ?? "", TabBlazorJsonContext.Default.TablePaste);
         }
         catch (JsonException)
         {

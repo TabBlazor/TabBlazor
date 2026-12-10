@@ -4,7 +4,7 @@
 <CascadingValue Value="Session.EditContext" IsFixed="false">
     @if (View.ValidatorComponent != null)
     {
-        <DynamicComponent Type="View.ValidatorComponent" @ref="validator" />
+        @FormValidatorHost.Render(View.ValidatorComponent, instance => validator = instance)
     }
     <form class="dv-edit-form" @onsubmit="SaveAsync" @onsubmit:preventDefault="true" novalidate>
         @if (Session.Message != null)
@@ -48,14 +48,14 @@
 </CascadingValue>
 
 @code {
-    private DynamicComponent validator;
+    private object validator;
 
     [Parameter, EditorRequired] public DataView<TItem> View { get; set; } = default!;
     [Parameter, EditorRequired] public DataEditContext<TItem> Session { get; set; } = default!;
 
     protected override void OnAfterRender(bool firstRender)
     {
-        Session.ValidatorInstance = validator?.Instance;
+        Session.ValidatorInstance = validator;
     }
 
     private Task SaveAsync() => View.SaveEditAsync(Session);

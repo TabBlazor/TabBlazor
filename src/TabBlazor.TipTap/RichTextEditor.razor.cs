@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq.Expressions;
 using System.Net;
@@ -233,8 +234,14 @@ public partial class RichTextEditor : TablerBaseComponent, IAsyncDisposable
     private string ClientOptions => string.Join('|', DebounceMs ?? 0, Locked, UploadsEnabled, Placeholder, AriaInvalid, SetupKey);
 
     private string SetupKey => string.Join('|', Format, (int)Extensions, MentionsEnabled, MaxLength,
-        string.Join(',', CustomExtensions ?? []), System.Text.Json.JsonSerializer.Serialize(ExtensionOptions),
+        string.Join(',', CustomExtensions ?? []), ExtensionOptionsJson(ExtensionOptions)?.GetRawText(),
         MentionTrigger, MentionMinChars, MentionDebounceMs);
+
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The options are objects of the app, so only reflection can serialize them. Apps that trim their own assembly must keep the members of these option types.")]
+    private static JsonElement? ExtensionOptionsJson(IReadOnlyDictionary<string, object?>? options) =>
+        options is null ? null : JsonSerializer.SerializeToElement(options, JsInteropJsonOptions);
+
+    private static readonly JsonSerializerOptions JsInteropJsonOptions = new(JsonSerializerDefaults.Web);
 
     protected override void OnParametersSet()
     {
@@ -328,7 +335,10 @@ public partial class RichTextEditor : TablerBaseComponent, IAsyncDisposable
     }
 
     /// <summary>What the browser editor's attach and update return: null, or why TipTap could not start.</summary>
-    internal sealed record LoadResult(string? Error);
+    internal sealed record LoadResult(string? Error)
+    {
+        public LoadResult() : this((string?)null) { }
+    }
 
     /// <summary>Switches to the plain text area. The value is unchanged: it is still in the hidden input and in .NET.</summary>
     private async Task FailLoadAsync(string error)
@@ -341,45 +351,37 @@ public partial class RichTextEditor : TablerBaseComponent, IAsyncDisposable
     private Task<IJSObjectReference> GetModuleAsync() =>
         moduleTask ??= JS.InvokeAsync<IJSObjectReference>("import", ModulePath).AsTask();
 
-    private object CreateClientOptions()
+    private JsonElement CreateClientOptions()
     {
         var options = TipTap;
-        return new
-        {
-            scriptUrl = options.ScriptUrl,
-            extensionModules = options.ExtensionModules,
-            setupKey = SetupKey,
-            markdownScriptUrl = options.MarkdownScriptUrl,
-            format = Format switch { RichTextEditorFormat.Json => "json", RichTextEditorFormat.Markdown => "markdown", _ => "html" },
-            debounceMs = DebounceMs is > 0 ? DebounceMs.Value : 0,
-            locked = Locked,
-            placeholder = Placeholder,
-            labelId = string.IsNullOrWhiteSpace(Label) ? null : LabelId,
-            invalid = AriaInvalid is not null,
-            maxLength = MaxLength,
-            uploads = UploadsEnabled,
-            extensions = new
-            {
-                basic = Has(RichTextExtensions.Basic),
-                underline = Has(RichTextExtensions.Basic) && !IsMarkdown,
-                image = Has(RichTextExtensions.Image),
-                table = Has(RichTextExtensions.Table),
-                taskList = Has(RichTextExtensions.TaskList),
-                textAlign = Has(RichTextExtensions.TextAlign),
-                highlight = Has(RichTextExtensions.Highlight),
-                typography = Has(RichTextExtensions.Typography),
-                mention = MentionsEnabled
-            },
-            customExtensions = CustomExtensions ?? [],
-            extensionOptions = ExtensionOptions,
-            mention = new { trigger = MentionTrigger.ToString(), minChars = Math.Max(0, MentionMinChars), debounceMs = Math.Max(0, MentionDebounceMs) },
-            texts = new
-            {
-                noMentionMatches = Texts.NoMentionMatches,
-                characterCount = Texts.CharacterCount,
-                tableSize = Texts.TableSize
-            }
-        };
+        return JsonSerializer.SerializeToElement(new RichTextClientOptions(
+            options.ScriptUrl,
+            options.ExtensionModules,
+            SetupKey,
+            options.MarkdownScriptUrl,
+            Format switch { RichTextEditorFormat.Json => "json", RichTextEditorFormat.Markdown => "markdown", _ => "html" },
+            DebounceMs is > 0 ? DebounceMs.Value : 0,
+            Locked,
+            Placeholder,
+            string.IsNullOrWhiteSpace(Label) ? null : LabelId,
+            AriaInvalid is not null,
+            MaxLength,
+            UploadsEnabled,
+            new RichTextClientExtensions(
+                Has(RichTextExtensions.Basic),
+                Has(RichTextExtensions.Basic) && !IsMarkdown,
+                Has(RichTextExtensions.Image),
+                Has(RichTextExtensions.Table),
+                Has(RichTextExtensions.TaskList),
+                Has(RichTextExtensions.TextAlign),
+                Has(RichTextExtensions.Highlight),
+                Has(RichTextExtensions.Typography),
+                MentionsEnabled),
+            CustomExtensions ?? [],
+            ExtensionOptionsJson(ExtensionOptions),
+            new RichTextClientMention(MentionTrigger.ToString(), Math.Max(0, MentionMinChars), Math.Max(0, MentionDebounceMs)),
+            new RichTextClientTexts(Texts.NoMentionMatches, Texts.CharacterCount, Texts.TableSize)),
+            TipTapJsonContext.Default.RichTextClientOptions);
     }
 
     private async Task OnChangeAsync(ChangeEventArgs args)
@@ -438,8 +440,12 @@ public partial class RichTextEditor : TablerBaseComponent, IAsyncDisposable
         return await module.InvokeAsync<bool>("runCommand", root, command, args);
     }
 
-    /// <summary>Called by the browser editor while the user types a mention. Cancels the previous search.</summary>
-    [JSInvokable]
+    /// <summary>Called by the browser editor while the user types a mention.</summary>
+    [JSInvokable(nameof(SearchMentionsAsync))]
+    public async Task<JsonElement> SearchMentionsJsonAsync(string query) =>
+        JsonSerializer.SerializeToElement(await SearchMentionsAsync(query), TipTapJsonContext.Default.IReadOnlyListRichTextMention);
+
+    /// <summary>Searches <see cref="MentionSearch"/> for <paramref name="query"/>. Cancels the previous search.</summary>
     public async Task<IReadOnlyList<RichTextMention>> SearchMentionsAsync(string query)
     {
         if (MentionSearch is null || disposed)
@@ -507,8 +513,9 @@ public partial class RichTextEditor : TablerBaseComponent, IAsyncDisposable
             return;
         }
 
-        await module.InvokeVoidAsync("startUploads", root,
-            started.Select(s => new { token = s.Upload.Token, label = string.Format(Texts.Uploading, s.Upload.FileName) }));
+        await module.InvokeVoidAsync("startUploads", root, JsonSerializer.SerializeToElement(
+            started.Select(s => new RichTextUploadPlaceholder(s.Upload.Token, string.Format(Texts.Uploading, s.Upload.FileName))).ToList(),
+            TipTapJsonContext.Default.ListRichTextUploadPlaceholder));
 
         uploads.AddRange(started.Select(s => s.Upload));
         await NotifyUploadStateAsync();
@@ -538,7 +545,8 @@ public partial class RichTextEditor : TablerBaseComponent, IAsyncDisposable
 
             var embed = (result.Embed ?? MarkdownSyntax.IsEmbeddableImage(file.ContentType)) && Has(RichTextExtensions.Image);
             var text = result.Text ?? (embed ? Path.GetFileNameWithoutExtension(file.Name) : file.Name);
-            var inserted = await FinishUploadAsync(upload, new { url = result.Url, text, embed });
+            var inserted = await FinishUploadAsync(upload,
+                JsonSerializer.SerializeToElement(new RichTextUploadContent(result.Url, text, embed), TipTapJsonContext.Default.RichTextUploadContent));
             if (!inserted && !disposed)
             {
                 await OnUploadDiscarded.InvokeAsync(result);
@@ -578,7 +586,7 @@ public partial class RichTextEditor : TablerBaseComponent, IAsyncDisposable
     }
 
     /// <summary>Replaces the upload's placeholder with the file (or removes it when <paramref name="content"/> is null).</summary>
-    private async Task<bool> FinishUploadAsync(EditorUpload upload, object? content)
+    private async Task<bool> FinishUploadAsync(EditorUpload upload, JsonElement? content)
     {
         if (module is null || disposed)
         {

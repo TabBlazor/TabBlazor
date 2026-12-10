@@ -18,7 +18,7 @@ public class ScrollIntoViewOptions
     public ScrollContainer? Container { get; set; }
 }
 
-[JsonConverter(typeof(LowerCaseEnumConverter))]
+[JsonConverter(typeof(LowerCaseEnumConverter<ScrollContainer>))]
 public enum ScrollContainer
 {
     Parent,
@@ -26,7 +26,7 @@ public enum ScrollContainer
     Nearest
 }
 
-[JsonConverter(typeof(LowerCaseEnumConverter))]
+[JsonConverter(typeof(LowerCaseEnumConverter<ScrollBehavior>))]
 public enum ScrollBehavior
 {
     Auto,
@@ -34,7 +34,7 @@ public enum ScrollBehavior
     Smooth
 }
 
-[JsonConverter(typeof(LowerCaseEnumConverter))]
+[JsonConverter(typeof(LowerCaseEnumConverter<ScrollLogicalPosition>))]
 public enum ScrollLogicalPosition
 {
     Start,
@@ -43,4 +43,4 @@ public enum ScrollLogicalPosition
     Nearest
 }
 
-internal class LowerCaseEnumConverter() : JsonStringEnumConverter(JsonNamingPolicy.CamelCase);
+internal class LowerCaseEnumConverter<TEnum>() : JsonStringEnumConverter<TEnum>(JsonNamingPolicy.CamelCase) where TEnum : struct, Enum;

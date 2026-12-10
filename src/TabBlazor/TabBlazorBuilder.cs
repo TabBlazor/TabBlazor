@@ -9,7 +9,7 @@ public class TabBlazorBuilder
 
     public TabBlazorBuilder(IServiceCollection services) => this.services = services;
 
-    public TabBlazorBuilder AddValidation<T>() where T : class, IFormValidator
+    public TabBlazorBuilder AddValidation<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] T>() where T : class, IFormValidator
     {
         services.Replace(ServiceDescriptor.Transient<IFormValidator, T>());
         return this;

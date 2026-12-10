@@ -10,6 +10,7 @@ using TabBlazor.Services;
 namespace TabBlazor.Components.ObjectBrowser
 {
     /// <summary>Renders a clickable value that opens an <see cref="TabBlazor.ObjectBrowser"/> on the value when clicked.</summary>
+    [RequiresUnreferencedCode("Opens an ObjectBrowser, which reads the properties of any object by reflection.")]
     public partial class PropertyValueLink
     {
         [Inject] public IModalService ModalService { get; set; }

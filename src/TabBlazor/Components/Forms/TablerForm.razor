@@ -6,7 +6,7 @@
 else
 {
     <EditForm EditContext="@EditContext" OnValidSubmit="HandleValidSubmit" @attributes="UnknownParameters">
-        <DynamicComponent Type="Validator.Component" @ref="@ValidatorInstance"></DynamicComponent>
+        @FormValidatorHost.Render(Validator.Component, instance => ValidatorInstance = instance)
         @ChildContent
     </EditForm>
 }

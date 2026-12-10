@@ -28,8 +28,8 @@ namespace TabBlazor.Tests.Components
 
             Assert.True(started);
             var call = Assert.Single(JSInterop.Invocations, i => i.Identifier == "tabBlazor.confetti.burst");
-            var options = call.Arguments[0];
-            Assert.Equal(60, options.GetType().GetProperty("count")!.GetValue(options));
+            var options = (System.Text.Json.JsonElement)call.Arguments[0]!;
+            Assert.Equal(60, options.GetProperty("count").GetInt32());
         }
 
         [Fact]

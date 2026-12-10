@@ -77,6 +77,7 @@ Tabler CSS framework. Custom styles in `src/TabBlazor/wwwroot/css/tabblazor.scss
 - `docs/Tabler.Docs.Wasm/` — WebAssembly demo site (deployed to GitHub Pages)
 - `TabBlazor.Tests/` — xUnit tests
 - `TabBlazor.Linq2GraphQL.Tests/` — adapter tests against an in-process HotChocolate server (see its README to regenerate the client)
+- `TabBlazor.TrimTest/` — small Blazor WebAssembly app published with `TrimMode=full`. CI fails on TabBlazor trim warnings; `e2e/trimmed-app.spec.mjs` runs it
 - `Icons/IconGenerator/` — Tool to generate icon components
 
 ## Testing

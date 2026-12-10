@@ -32,6 +32,7 @@ internal static class AsyncQueryExecutorSupplier
         return null;
     }
 
+    [UnconditionalSuppressMessage("Trimming", "IL2070", Justification = "The EF Core interface is matched by name. When EF Core is in the app, it uses that interface, so trimming keeps it on the provider.")]
     private static bool IsEntityFrameworkProviderType(Type queryableProviderType)
     {
         return queryableProviderType.GetInterfaces().Any(x =>

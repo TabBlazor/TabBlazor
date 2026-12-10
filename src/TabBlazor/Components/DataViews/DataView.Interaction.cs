@@ -598,6 +598,7 @@ public partial class DataView<TItem>
     private IFormValidator? FormValidator => Services.GetService<IFormValidator>();
 
     /// <summary>The validator component to render inside edit UIs, or null when data annotations are enabled directly.</summary>
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)]
     internal Type? ValidatorComponent => FormValidator is TablerDataAnnotationsValidator or null ? null : FormValidator.Component;
 
     private TItem CreateDraft(TItem item)

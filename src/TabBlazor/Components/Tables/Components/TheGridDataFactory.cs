@@ -12,10 +12,7 @@ namespace TabBlazor.Components.Tables
             var viewResult = new List<TableResult<object, Item>>();
             if (items != null)
             {
-                var query = items.AsQueryable();
-                query = AddSearch(columns, state, query);
-
-                var jj = query.ToList();
+                var query = AddSearch(columns, state, items);
 
                 if (addSorting)
                 {
@@ -53,7 +50,7 @@ namespace TabBlazor.Components.Tables
                 else
                 {
                     columnGroup.GroupBy = true;
-                    foreach (var r in query.GroupBy(columnGroup.PropertyNullSafe))
+                    foreach (var r in query.GroupBy(columnGroup.PropertyNullSafe.Compile()))
                     {
                         viewResult.Add(new TableResult<object, Item>(r.Key, r.ToList())
                         {
@@ -66,7 +63,7 @@ namespace TabBlazor.Components.Tables
             return await Task.FromResult(viewResult);
         }
 
-        private IQueryable<Item> AddSorting(List<IColumn<Item>> columns, ITableState<Item> state, IQueryable<Item> query)
+        private IEnumerable<Item> AddSorting(List<IColumn<Item>> columns, ITableState<Item> state, IEnumerable<Item> query)
         {
             var sortColumn = columns.FirstOrDefault(x => x.SortColumn);
             if (sortColumn != null)
@@ -77,9 +74,10 @@ namespace TabBlazor.Components.Tables
                 }
                 else
                 {
+                    var keySelector = sortColumn.PropertyNullSafe.Compile();
                     query = sortColumn.SortDescending
-                        ? query.OrderByDescending(sortColumn.PropertyNullSafe)
-                        : query.OrderBy(sortColumn.PropertyNullSafe);
+                        ? query.OrderByDescending(keySelector)
+                        : query.OrderBy(keySelector);
                 }
             }
 
@@ -89,17 +87,17 @@ namespace TabBlazor.Components.Tables
         [GeneratedRegex("\\d+")]
         private static partial Regex DigitRegex();
 
-        private static IQueryable<T> NaturalOrderBy<T>(IQueryable<T> source, Expression<Func<T, object>> selectorExpr, bool desc)
+        private static IEnumerable<T> NaturalOrderBy<T>(IEnumerable<T> source, Expression<Func<T, object>> selectorExpr, bool desc)
         {
             var selector = selectorExpr.Compile();
             var max = source
                 .SelectMany(i => DigitRegex().Matches(selector(i).ToString()).Select(m => (int?) m.Value.Length))
                 .Max() ?? 0;
-            Expression<Func<T, string>> keySelector = i => DigitRegex().Replace(selector(i).ToString(), m => m.Value.PadLeft(max, '0'));
+            Func<T, string> keySelector = i => DigitRegex().Replace(selector(i).ToString(), m => m.Value.PadLeft(max, '0'));
             return desc ? source.OrderByDescending(keySelector) : source.OrderBy(keySelector);
         }
 
-        private static IQueryable<Item> AddSearch(List<IColumn<Item>> columns, ITableState<Item> state, IQueryable<Item> query)
+        private static IEnumerable<Item> AddSearch(List<IColumn<Item>> columns, ITableState<Item> state, IEnumerable<Item> query)
         {
             if (string.IsNullOrEmpty(state.SearchText))
             {
@@ -121,8 +119,7 @@ namespace TabBlazor.Components.Tables
                 predicate = predicate.Or(e => e.Equals(state.CurrentEditItem));
             }
 
-            query = query.Where(predicate);
-            return query;
+            return query.Where(predicate.Compile());
         }
     }
 }

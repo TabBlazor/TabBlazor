@@ -61,9 +61,9 @@ namespace TabBlazor
         [Parameter] public EventCallback<bool> IsValidChanged { get; set; }
 
         /// <summary>
-        /// The dynamically instantiated validator component instance used during validation.
+        /// The validator component instance (of type <see cref="IFormValidator.Component"/>) used during validation.
         /// </summary>
-        public DynamicComponent ValidatorInstance { get; set; }
+        public object ValidatorInstance { get; set; }
 
         /// <summary>
         /// Indicates whether the model has been modified. Always returns <c>true</c>.
@@ -138,7 +138,7 @@ namespace TabBlazor
 
         public async Task<bool> ValidateAsync()
         {
-            var valid  = await Validator.ValidateAsync(ValidatorInstance?.Instance, EditContext);
+            var valid  = await Validator.ValidateAsync(ValidatorInstance, EditContext);
             OnAfterModelValidation(valid);
 
             return IsValid;
@@ -146,7 +146,7 @@ namespace TabBlazor
 
         public bool Validate()
         {
-            var valid = Validator.Validate(ValidatorInstance.Instance, EditContext);
+            var valid = Validator.Validate(ValidatorInstance, EditContext);
             OnAfterModelValidation(valid);
 
             return IsValid;

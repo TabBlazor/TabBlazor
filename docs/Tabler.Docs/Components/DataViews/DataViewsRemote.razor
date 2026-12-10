@@ -25,6 +25,7 @@
 }
 
 @code {
+    private static readonly JsonSerializerOptions RequestJsonOptions = new(DataViewJsonContext.Default.Options) { WriteIndented = true };
     private readonly InMemorySource<DemoOrder> server = new(DataViewDemoData.Orders);
     private bool failNextLoad;
     private string lastRequest;
@@ -32,7 +33,7 @@
     // Stands in for an API call or an EF Core query. Pass the token to every async call.
     private async Task<DataPage<DemoOrder>> LoadOrdersAsync(DataRequest request, CancellationToken cancellationToken)
     {
-        lastRequest = JsonSerializer.Serialize(request, new JsonSerializerOptions { WriteIndented = true });
+        lastRequest = JsonSerializer.Serialize(request, RequestJsonOptions);
         await Task.Delay(600, cancellationToken);
 
         if (failNextLoad)
