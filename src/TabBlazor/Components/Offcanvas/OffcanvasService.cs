@@ -10,7 +10,7 @@ namespace TabBlazor
         private Stack<OffcanvasModel> models = new Stack<OffcanvasModel>();
         public IEnumerable<OffcanvasModel> Models => models;
 
-        public Task<OffcanvasResult> ShowAsync<TComponent>(string title, RenderComponent<TComponent> component, OffcanvasOptions options = null) where TComponent : IComponent
+        public Task<OffcanvasResult> ShowAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TComponent>(string title, RenderComponent<TComponent> component, OffcanvasOptions options = null) where TComponent : IComponent
         {
             var offcanvasModel = new OffcanvasModel
             {

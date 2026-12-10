@@ -22,6 +22,7 @@
   <Folder Name="/Tests/">
     <Project Path="TabBlazor.Linq2GraphQL.Tests/TabBlazor.Linq2GraphQL.Tests.csproj" />
     <Project Path="TabBlazor.Tests/TabBlazor.Tests.csproj" />
+    <Project Path="TabBlazor.TrimTest/TabBlazor.TrimTest.csproj" />
   </Folder>
   <Project Path="src/TabBlazor.Linq2GraphQL/TabBlazor.Linq2GraphQL.csproj" />
   <Project Path="src/TabBlazor.Markdown/TabBlazor.Markdown.csproj" />

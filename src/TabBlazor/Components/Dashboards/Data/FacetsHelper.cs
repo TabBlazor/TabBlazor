@@ -183,9 +183,7 @@ namespace TabBlazor.Dashboards
 
             foreach (var value in allValues.OrderBy(v => v))
             {
-                var containsMethod = typeof(Enumerable).GetMethods()
-                    .First(m => m.Name == "Contains" && m.GetParameters().Length == 2)
-                    .MakeGenericMethod(typeof(string));
+                var containsMethod = ((Func<IEnumerable<string>, string, bool>)Enumerable.Contains).Method;
 
                 var valueConstant = Expression.Constant(value);
                 var containsCall = Expression.Call(containsMethod, expression.Body, valueConstant);

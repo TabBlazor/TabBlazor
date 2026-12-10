@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq.Expressions;
 using System.Net;
@@ -233,8 +234,11 @@ public partial class RichTextEditor : TablerBaseComponent, IAsyncDisposable
     private string ClientOptions => string.Join('|', DebounceMs ?? 0, Locked, UploadsEnabled, Placeholder, AriaInvalid, SetupKey);
 
     private string SetupKey => string.Join('|', Format, (int)Extensions, MentionsEnabled, MaxLength,
-        string.Join(',', CustomExtensions ?? []), System.Text.Json.JsonSerializer.Serialize(ExtensionOptions),
+        string.Join(',', CustomExtensions ?? []), ExtensionOptionsKey(ExtensionOptions),
         MentionTrigger, MentionMinChars, MentionDebounceMs);
+
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The same options go to the browser through JS interop, which also serializes them by reflection. Apps that trim must keep the members of these option types.")]
+    private static string ExtensionOptionsKey(IReadOnlyDictionary<string, object?>? options) => System.Text.Json.JsonSerializer.Serialize(options);
 
     protected override void OnParametersSet()
     {

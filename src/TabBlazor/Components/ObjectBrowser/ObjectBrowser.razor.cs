@@ -13,6 +13,7 @@ namespace TabBlazor
     /// A diagnostic component that reflects over an object (or collection) and renders its properties in a table,
     /// drilling into nested objects via modals. Useful for debugging/inspection.
     /// </summary>
+    [RequiresUnreferencedCode("ObjectBrowser reads the properties of any object by reflection.")]
     public partial class ObjectBrowser
     {
         [Inject] public IModalService ModalService { get; set; }

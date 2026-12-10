@@ -1,5 +1,6 @@
 #nullable enable
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 
@@ -95,7 +96,7 @@ public partial class MarkdownEditor
         }
     }
 
-    private sealed record TablePaste(int Row, int Column, string? Text);
+    internal sealed record TablePaste(int Row, int Column, string? Text);
 
     /// <summary>The script sends spreadsheet text pasted into a cell as JSON through a hidden input.</summary>
     private void OnTablePaste(ChangeEventArgs args)
@@ -103,7 +104,7 @@ public partial class MarkdownEditor
         TablePaste? paste;
         try
         {
-            paste = JsonSerializer.Deserialize<TablePaste>(args.Value?.ToString() ?? "", JsonSerializerOptions.Web);
+            paste = JsonSerializer.Deserialize(args.Value?.ToString() ?? "", MarkdownEditorJsonContext.Default.TablePaste);
         }
         catch (JsonException)
         {
@@ -123,3 +124,7 @@ public partial class MarkdownEditor
         _ => ""
     };
 }
+
+[JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+[JsonSerializable(typeof(MarkdownEditor.TablePaste))]
+internal partial class MarkdownEditorJsonContext : JsonSerializerContext;

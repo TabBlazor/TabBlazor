@@ -1,0 +1,19 @@
+<Flag CountryCode="se" />
+<Flag FlagType="TrimTestFlags.Sweden" />
+
+<DataView Items="orders" KeySelector="o => o.Id" EditMode="DataEditMode.Inline" SaveItem="SaveAsync">
+    <DataColumn Value="o => o.Name" />
+    <DataColumn Value="o => o.Status" />
+    <DataColumn Value="o => o.Total" />
+</DataView>
+
+@code {
+    private readonly List<TrimTestOrder> orders =
+    [
+        new() { Id = 1, Name = "First", Status = TrimTestStatus.Open, Total = 10 },
+        new() { Id = 2, Name = "Second", Status = TrimTestStatus.Shipped, Total = 20 }
+    ];
+
+    private Task<EditResult<TrimTestOrder>> SaveAsync(DataEditContext<TrimTestOrder> ctx) =>
+        Task.FromResult(EditResult.Saved(ctx.Draft));
+}

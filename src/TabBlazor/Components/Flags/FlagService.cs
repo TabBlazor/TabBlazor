@@ -7,26 +7,32 @@ public class FlagService
 {
     public FlagService(IOptions<TablerOptions> options)
     {
-        foreach (var a in options.Value.AssemblyScanFilter())
-        {
-            foreach (var t in a.GetTypes())
-            {
-                foreach (var prop in t.GetProperties(BindingFlags.Static | BindingFlags.Public)
-                             .Where(e => e.PropertyType == typeof(IFlagType)))
-                {
-                    GeneratedFlags.Add(
-                        new() { Name = prop.Name, FlagType = (IFlagType)prop.GetValue(null) });
-                }
-            }
-        }
+        var sources = options.Value.FlagSources;
+        GeneratedFlags = sources.Count > 0
+            ? sources.SelectMany(s => ReadFlags(s.Type)).ToList()
+            : ScanAssemblies(options.Value);
 
         CountryFlagTypes = GeneratedFlags.Select(e => e.FlagType).Where(f => f.Country != null).ToList();
     }
 
-    private List<GeneratedFlag> GeneratedFlags { get; set; } = [];
+    private List<GeneratedFlag> GeneratedFlags { get; set; }
     private List<IFlagType> CountryFlagTypes { get; set; }
     public List<GeneratedFlag> AllFlags => GeneratedFlags;
-    
+
+    private static IEnumerable<GeneratedFlag> ReadFlags([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] Type type) =>
+        type.GetProperties(BindingFlags.Static | BindingFlags.Public)
+            .Where(e => e.PropertyType == typeof(IFlagType))
+            .Select(prop => new GeneratedFlag { Name = prop.Name, FlagType = (IFlagType)prop.GetValue(null) });
+
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Fallback when FlagSources is empty. Apps that trim their own assemblies set FlagSources.")]
+    [UnconditionalSuppressMessage("Trimming", "IL2067", Justification = "Fallback when FlagSources is empty. Apps that trim their own assemblies set FlagSources.")]
+    private static List<GeneratedFlag> ScanAssemblies(TablerOptions options)
+    {
+#pragma warning disable CS0618
+        var assemblies = options.AssemblyScanFilter();
+#pragma warning restore CS0618
+        return assemblies.SelectMany(a => a.GetTypes()).SelectMany(t => ReadFlags(t)).ToList();
+    }
 
     public IFlagType GetFlagType(int numericCode)
     {

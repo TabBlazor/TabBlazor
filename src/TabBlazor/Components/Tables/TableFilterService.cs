@@ -57,7 +57,7 @@ public class TableFilterService
             [value, StringComparison.OrdinalIgnoreCase]);
     }
 
-    private Expression<Func<T, bool>> CallMethodType<T>(Expression<Func<T, object>> expression, Type type, string method,
+    private Expression<Func<T, bool>> CallMethodType<T>(Expression<Func<T, object>> expression, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type, string method,
         Type[] parameters, object[] values)
     {
         var methodInfo = type.GetMethod(method, parameters)!;

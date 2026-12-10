@@ -8,8 +8,16 @@ public class TablerOptions
     public OnCancelStrategy DefaultOnCancelStrategy { get; set; } = OnCancelStrategy.AsIs;
 
     /// <summary>
-    /// For now only used when scanning for flags
+    /// The types whose public static <see cref="IFlagType"/> properties <c>Flag</c> looks up by country code, for
+    /// example <c>options.FlagSources.Add(typeof(Flags))</c>. When empty, <see cref="AssemblyScanFilter"/> is scanned.
     /// </summary>
+    public List<FlagSource> FlagSources { get; } = [];
+
+    /// <summary>
+    /// The assemblies scanned for flags when <see cref="FlagSources"/> is empty. Trimming removes the types that the
+    /// scan looks for, so apps that trim must use <see cref="FlagSources"/>.
+    /// </summary>
+    [Obsolete("Scanning assemblies is not safe to trim. Add the types that hold the flags to FlagSources.")]
     public Func<List<Assembly>> AssemblyScanFilter { get; set; } = () => AppDomain.CurrentDomain.GetAssemblies().ToList();
 
     /// <summary>

@@ -24,7 +24,7 @@ namespace TabBlazor.Services
         /// <param name="component">The component (with parameters) to render inside the modal.</param>
         /// <param name="modalOptions">Optional appearance/behavior options.</param>
         /// <returns>The result, including whether it was cancelled and any returned data.</returns>
-        Task<ModalResult> ShowAsync<TComponent>(string title, RenderComponent<TComponent> component, ModalOptions modalOptions = null) where TComponent : IComponent;
+        Task<ModalResult> ShowAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TComponent>(string title, RenderComponent<TComponent> component, ModalOptions modalOptions = null) where TComponent : IComponent;
         /// <summary>Closes the top-most modal with the given result.</summary>
         void Close(ModalResult modalResult);
         /// <summary>Closes the top-most modal as cancelled.</summary>

@@ -10,6 +10,6 @@ namespace TabBlazor
 
         void Close();
         void Close(OffcanvasResult result);
-        Task<OffcanvasResult> ShowAsync<TComponent>(string title, RenderComponent<TComponent> component, OffcanvasOptions options = null) where TComponent : IComponent;
+        Task<OffcanvasResult> ShowAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TComponent>(string title, RenderComponent<TComponent> component, OffcanvasOptions options = null) where TComponent : IComponent;
     }
 }

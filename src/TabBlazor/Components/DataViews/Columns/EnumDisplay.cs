@@ -31,10 +31,10 @@ public static class EnumDisplay
     /// </summary>
     public static Array GetValues(Type enumType) => Values.GetOrAdd(enumType, static t =>
     {
-        var values = t.GetFields(BindingFlags.Public | BindingFlags.Static)
-            .Where(f => !f.Name.StartsWith("__", StringComparison.Ordinal) && f.GetCustomAttribute<BrowsableAttribute>()?.Browsable != false)
-            .Select(f => f.GetValue(null))
-            .ToArray();
+        object[] values = Enum.GetValues(t).Cast<Enum>()
+            .Where(v => v.GetType().GetField(v.ToString(), BindingFlags.Public | BindingFlags.Static) is { } f
+                        && !f.Name.StartsWith("__", StringComparison.Ordinal) && f.GetCustomAttribute<BrowsableAttribute>()?.Browsable != false)
+            .ToArray<object>();
         var result = Array.CreateInstance(t, values.Length);
         Array.Copy(values, result, values.Length);
         return result;

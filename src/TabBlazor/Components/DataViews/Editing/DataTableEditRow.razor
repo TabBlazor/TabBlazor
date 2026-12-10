@@ -10,7 +10,7 @@
 <CascadingValue Value="Session.EditContext" IsFixed="false">
     @if (View.ValidatorComponent != null)
     {
-        <DynamicComponent Type="View.ValidatorComponent" @ref="validator" />
+        @FormValidatorHost.Render(View.ValidatorComponent, instance => validator = instance)
     }
     <tr class="dv-edit-row @(Session.IsSaving ? "dv-saving" : null)" @onkeydown="OnKeyDownAsync" @onkeyup="OnKeyUpAsync" aria-busy="@(Session.IsSaving ? "true" : null)">
         @if (View.ShowCheckboxes)
@@ -57,7 +57,7 @@
 </CascadingValue>
 
 @code {
-    private DynamicComponent validator;
+    private object validator;
     private bool enterPressed;
 
     [Parameter, EditorRequired] public DataView<TItem> View { get; set; } = default!;
@@ -68,7 +68,7 @@
 
     protected override void OnAfterRender(bool firstRender)
     {
-        Session.ValidatorInstance = validator?.Instance;
+        Session.ValidatorInstance = validator;
     }
 
     // Enter saves on keyup: the focused input's change event (sent after keydown) has updated the draft by then.

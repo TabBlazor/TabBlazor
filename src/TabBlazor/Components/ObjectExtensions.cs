@@ -54,6 +54,7 @@ namespace System
             }
         }
 
+        [UnconditionalSuppressMessage("Trimming", "IL2070", Justification = "Copies the fields of the object's own runtime type. A field that trimming removed does not exist on the object, so there is nothing to copy.")]
         private static void CopyFields(object originalObject, IDictionary<object, object> visited, object cloneObject, Type typeToReflect, BindingFlags bindingFlags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.FlattenHierarchy, Func<FieldInfo, bool> filter = null)
         {
             foreach (FieldInfo fieldInfo in typeToReflect.GetFields(bindingFlags))

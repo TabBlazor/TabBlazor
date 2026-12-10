@@ -15,7 +15,7 @@ namespace Tabler.Docs
             return services
                .AddTabler(options =>
                {
-                   options.AssemblyScanFilter = () => [typeof(Flags).Assembly];
+                   options.FlagSources.Add(typeof(Flags));
                    options.EnablePopper = true;
                    options.DefaultPositioning = Positioning.Absolute;
                })

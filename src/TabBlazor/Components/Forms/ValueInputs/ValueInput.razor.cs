@@ -11,7 +11,7 @@ namespace TabBlazor
     /// integrating with an ambient <see cref="EditContext"/> for validation. Reports a parse failure as a
     /// validation message instead of throwing.
     /// </summary>
-    public partial class ValueInput<TValue> : TablerBaseComponent, IDisposable
+    public partial class ValueInput<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue> : TablerBaseComponent, IDisposable
     {
         private string currentValue;
         private FieldIdentifier? fieldIdentifier;

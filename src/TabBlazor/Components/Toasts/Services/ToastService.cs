@@ -12,7 +12,7 @@
             await UpdateAsync();
         }
 
-        public async Task AddToastAsync<TComponent>(string title, string subTitle, RenderComponent<TComponent> component, ToastOptions options = null) where TComponent : IComponent
+        public async Task AddToastAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TComponent>(string title, string subTitle, RenderComponent<TComponent> component, ToastOptions options = null) where TComponent : IComponent
         {
             var toast = new ToastModel(title, subTitle, component?.Contents, options);
             await AddToastAsync(toast);

@@ -10,8 +10,9 @@ namespace TabBlazor
     /// into APIs like <see cref="Services.IModalService.ShowAsync{TComponent}"/>. Chain <see cref="Set"/> calls to
     /// supply parameters, e.g. <c>new RenderComponent&lt;MyComp&gt;().Set(c => c.Value, x)</c>.
     /// </summary>
-    public class RenderComponent<TComponent> where TComponent : IComponent
+    public class RenderComponent<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TComponent> where TComponent : IComponent
     {
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)]
         private static readonly Type TComponentType = typeof(TComponent);
         private readonly Dictionary<string, object> parameters = new(StringComparer.Ordinal);
 

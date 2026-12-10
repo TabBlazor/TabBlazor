@@ -36,7 +36,7 @@ namespace TabBlazor.Services
 
         public IEnumerable<ModalModel> Modals { get { return modals; } }
               
-        public Task<ModalResult> ShowAsync<TComponent>(string title, RenderComponent<TComponent> component, ModalOptions modalOptions = null) where TComponent : IComponent
+        public Task<ModalResult> ShowAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TComponent>(string title, RenderComponent<TComponent> component, ModalOptions modalOptions = null) where TComponent : IComponent
         {
             modalModel = new ModalModel(component.Contents, title, modalOptions);
             currentPath = PathWithoutQuery(navigationManager.Uri);

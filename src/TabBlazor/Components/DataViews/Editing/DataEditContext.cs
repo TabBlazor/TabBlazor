@@ -76,6 +76,7 @@ public sealed class DataEditContext<TItem>
     }
 
     // Walks a camelCase member path to the object that owns the last member.
+    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "Finds the properties that the columns bind. Trimming keeps those, so a path that it cannot find has no editor and shows as a form message.")]
     internal static FieldIdentifier? ResolveField(object? model, string path)
     {
         if (model == null || string.IsNullOrWhiteSpace(path))

@@ -4,6 +4,7 @@
         <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <IsTrimmable>true</IsTrimmable>
         <Description>Rich text (WYSIWYG) editor for TabBlazor, built on TipTap: Tabler toolbar, uploads, mentions, HTML or JSON value.</Description>
         <Authors>Joakim Dangården</Authors>
         <Product>TabBlazor</Product>

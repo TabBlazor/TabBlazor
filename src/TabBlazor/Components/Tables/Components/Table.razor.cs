@@ -17,7 +17,9 @@ namespace TabBlazor
     /// detail rows. Define columns in <see cref="ChildContent"/>; wire <see cref="OnItemEdited"/>,
     /// <see cref="OnItemAdded"/> and <see cref="OnItemDeleted"/> to enable the corresponding actions.
     /// </summary>
-    public class TableBase<Item> : ComponentBase, IPopupEditTable<Item>, ITable<Item>, IInlineEditTable<Item>, IDetailsTable<Item>, ITableRow<Item>, ITableState<Item>
+    public partial class Table<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Item>;
+
+    public class TableBase<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Item> : ComponentBase, IPopupEditTable<Item>, ITable<Item>, IInlineEditTable<Item>, IDetailsTable<Item>, ITableRow<Item>, ITableState<Item>
     {
         private Item StateBeforeEdit;
 
