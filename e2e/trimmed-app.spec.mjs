@@ -37,5 +37,16 @@ test('trimmed app renders flags, enum names and edits a row', async ({ page }) =
     await page.locator('.rich-text-mention-menu [role="option"]', { hasText: 'Anna Svensson' }).click();
     await expect(page.locator('.notes-value')).toContainText('data-id="1"');
 
+    const markdown = page.locator('.markdown-editor');
+    await markdown.locator('textarea').click();
+    await page.keyboard.press('ControlOrMeta+End');
+    await markdown.locator('[data-md-table-button]').click();
+    await markdown.locator('[data-md-open-table-editor]').click();
+    const cell = page.locator('input[data-md-row="1"][data-md-column="0"]');
+    await expect(cell).toHaveValue('1');
+    await cell.fill('Changed');
+    await page.locator('[data-md-table-save]').click();
+    await expect(page.locator('.markdown-value')).toContainText('Changed');
+
     expect(errors).toEqual([]);
 });

@@ -10,7 +10,12 @@
 <RichTextEditor @bind-Value="notes" Extensions="RichTextExtensions.Default | RichTextExtensions.Mention" MentionSearch="SearchPeopleAsync" />
 <p class="notes-value">@notes</p>
 
+<MarkdownEditor @bind-Value="markdown" />
+<p class="markdown-value">@markdown</p>
+
 @code {
+    private string? markdown = "| A | B |\n| --- | --- |\n| 1 | 2 |";
+
     private string? notes = "<p>Notes</p>";
 
     private readonly List<TrimTestOrder> orders =
