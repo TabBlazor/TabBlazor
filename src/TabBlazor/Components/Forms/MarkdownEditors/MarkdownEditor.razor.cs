@@ -1,5 +1,6 @@
 #nullable enable
 using System.Linq.Expressions;
+using System.Text.Json;
 using System.Threading;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
@@ -286,16 +287,10 @@ public partial class MarkdownEditor : TablerBaseComponent, IAsyncDisposable
     private Task<IJSObjectReference> GetModuleAsync() =>
         moduleTask ??= JS.InvokeAsync<IJSObjectReference>("import", ModulePath).AsTask();
 
-    private object CreateClientOptions() => new
-    {
-        debounceMs = DebounceMs is > 0 ? DebounceMs.Value : 0,
-        maxHeight = MaxHeight,
-        locked = Disabled || ReadOnly,
-        linkText = Texts.LinkTextPlaceholder,
-        imageText = Texts.ImageTextPlaceholder,
-        columnText = Texts.TableColumn,
-        hybrid = Hybrid
-    };
+    private JsonElement CreateClientOptions() => JsonSerializer.SerializeToElement(
+        new MarkdownClientOptions(DebounceMs is > 0 ? DebounceMs.Value : 0, MaxHeight, Disabled || ReadOnly,
+            Texts.LinkTextPlaceholder, Texts.ImageTextPlaceholder, Texts.TableColumn, Hybrid),
+        TabBlazorJsonContext.Default.MarkdownClientOptions);
 
     private async Task OnChangeAsync(ChangeEventArgs args)
     {

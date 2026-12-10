@@ -7,12 +7,20 @@
     <DataColumn Value="o => o.Total" />
 </DataView>
 
+<RichTextEditor @bind-Value="notes" Extensions="RichTextExtensions.Default | RichTextExtensions.Mention" MentionSearch="SearchPeopleAsync" />
+<p class="notes-value">@notes</p>
+
 @code {
+    private string? notes = "<p>Notes</p>";
+
     private readonly List<TrimTestOrder> orders =
     [
         new() { Id = 1, Name = "First", Status = TrimTestStatus.Open, Total = 10 },
         new() { Id = 2, Name = "Second", Status = TrimTestStatus.Shipped, Total = 20 }
     ];
+
+    private static Task<IReadOnlyList<RichTextMention>> SearchPeopleAsync(string query, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<RichTextMention>>([new RichTextMention("1", "Anna Svensson")]);
 
     private Task<EditResult<TrimTestOrder>> SaveAsync(DataEditContext<TrimTestOrder> ctx) =>
         Task.FromResult(EditResult.Saved(ctx.Draft));

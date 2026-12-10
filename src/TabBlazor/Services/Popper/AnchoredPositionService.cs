@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 
@@ -13,7 +14,7 @@ internal sealed class AnchoredPositionService(IJSRuntime js) : IPopperService
     {
         await using var module = await js.InvokeAsync<IJSObjectReference>("import", "./_content/TabBlazor/js/popper-interop.js");
         var instance = await module.InvokeAsync<IJSObjectReference>("createAnchored", reference, popper,
-            new { placement = options.Placement.ToPopperString(), offset = options.Offset });
+            JsonSerializer.SerializeToElement(new AnchoredJsOptions(options.Placement.ToPopperString(), options.Offset), TabBlazorJsonContext.Default.AnchoredJsOptions));
         return new PopperInstance(instance);
     }
 }

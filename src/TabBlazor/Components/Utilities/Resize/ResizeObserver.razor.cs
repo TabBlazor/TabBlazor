@@ -34,6 +34,8 @@ namespace TabBlazor
             .ToString();
 
         [JSInvokable]
+        [DynamicDependency(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor | DynamicallyAccessedMemberTypes.PublicProperties, typeof(ResizeObserverEntry))]
+        [DynamicDependency(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor | DynamicallyAccessedMemberTypes.PublicProperties, typeof(ContentRect))]
         public async Task ElementResized(ResizeObserverEntry resizeObserverEntry)
         {
             await OnResized.InvokeAsync(resizeObserverEntry);

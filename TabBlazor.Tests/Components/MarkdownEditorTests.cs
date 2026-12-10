@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
@@ -191,8 +192,8 @@ namespace TabBlazor.Tests.Components
             Assert.Equal("true", cut.Find(".markdown-editor-highlight").GetAttribute("aria-hidden"));
             Assert.Empty(cut.FindAll(".markdown-editor-preview"));
             Assert.False(cut.Find("button[data-md-action=bold]").HasAttribute("disabled"));
-            var options = Assert.Single(module.Invocations, i => i.Identifier == "attach").Arguments[1]!;
-            Assert.Equal(true, options.GetType().GetProperty("hybrid")!.GetValue(options));
+            var options = (JsonElement)Assert.Single(module.Invocations, i => i.Identifier == "attach").Arguments[1]!;
+            Assert.True(options.GetProperty("hybrid").GetBoolean());
         }
 
         [Fact]
@@ -385,11 +386,8 @@ namespace TabBlazor.Tests.Components
             return cut;
         }
 
-        private static object? Payload(BunitJSModuleInterop module, string name)
-        {
-            var payload = module.Invocations.Single(i => i.Identifier == "writeTable").Arguments[1]!;
-            return payload.GetType().GetProperty(name)!.GetValue(payload);
-        }
+        private static JsonElement Payload(BunitJSModuleInterop module, string name) =>
+            ((JsonElement)module.Invocations.Single(i => i.Identifier == "writeTable").Arguments[1]!).GetProperty(name);
 
         [Fact]
         public void Table_editor_opens_the_table_at_the_caret_and_saves_it()
@@ -411,9 +409,9 @@ namespace TabBlazor.Tests.Components
             cut.FindAll("[aria-label='Align right']")[1].Click();
             cut.Find("[data-md-table-save]").Click();
 
-            Assert.Equal(true, Payload(module, "found"));
-            Assert.Equal(5, Payload(module, "start"));
-            var rows = (string[][])Payload(module, "rows")!;
+            Assert.True(Payload(module, "found").GetBoolean());
+            Assert.Equal(5, Payload(module, "start").GetInt32());
+            var rows = Payload(module, "rows").Deserialize<string[][]>()!;
             Assert.Equal(["Name", "Qty"], rows[0]);
             Assert.Equal([":--", "--:"], rows[1]);
             Assert.Equal(["Pears \\| plums", "3"], rows[2]);

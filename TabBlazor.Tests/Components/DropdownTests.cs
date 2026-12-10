@@ -93,8 +93,8 @@ namespace TabBlazor.Tests.Components
 
             Assert.Single(cut.FindAll("div.popper-host a.dropdown-item"));
             cut.WaitForAssertion(() => Assert.Contains(module.Invocations, i => i.Identifier == "createAnchored"));
-            var options = module.Invocations.First(i => i.Identifier == "createAnchored").Arguments[2]!;
-            Assert.Equal("bottom-end", options.GetType().GetProperty("placement")!.GetValue(options));
+            var options = (System.Text.Json.JsonElement)module.Invocations.First(i => i.Identifier == "createAnchored").Arguments[2]!;
+            Assert.Equal("bottom-end", options.GetProperty("placement").GetString());
         }
 
         [Fact]

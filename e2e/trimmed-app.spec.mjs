@@ -1,8 +1,9 @@
-// Smoke test of TabBlazor in a Blazor WebAssembly app published with TrimMode=full: trimming must keep what the
-// flag lookup, enum display names and the DataView inline editor read by reflection.
 import { expect, test } from '@playwright/test';
+import { trimAppPublished } from './playwright.config.mjs';
 
 const trimPort = Number(process.env.E2E_TRIM_PORT ?? 5331);
+
+test.skip(!trimAppPublished, 'TabBlazor.TrimTest is not published');
 
 test('trimmed app renders flags, enum names and edits a row', async ({ page }) => {
     const errors = [];
@@ -28,6 +29,13 @@ test('trimmed app renders flags, enum names and edits a row', async ({ page }) =
     await expect(row).toHaveCount(0);
     await expect(page.locator('tbody tr').nth(1)).toContainText('Renamed');
     await expect(page.locator('tbody tr').nth(1)).toContainText('Open');
+
+    const prose = page.locator('.rich-text-editor .ProseMirror');
+    await prose.click();
+    await page.keyboard.press('ControlOrMeta+End');
+    await page.keyboard.type(' @ann');
+    await page.locator('.rich-text-mention-menu [role="option"]', { hasText: 'Anna Svensson' }).click();
+    await expect(page.locator('.notes-value')).toContainText('data-id="1"');
 
     expect(errors).toEqual([]);
 });

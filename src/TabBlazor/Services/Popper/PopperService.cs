@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Options;
 using Microsoft.JSInterop;
@@ -25,12 +26,9 @@ internal sealed class PopperService : IPopperService, IAsyncDisposable
     public async Task<IPopperInstance> CreateAsync(ElementReference reference, ElementReference popper, PopperOptions opts)
     {
         var module = await GetModuleAsync();
-        var jsOpts = new
-        {
-            placement = opts.Placement.ToPopperString(),
-            strategy = opts.Strategy == Positioning.Fixed ? "fixed" : "absolute",
-            offset = opts.Offset
-        };
+        var jsOpts = JsonSerializer.SerializeToElement(
+            new PopperJsOptions(opts.Placement.ToPopperString(), opts.Strategy == Positioning.Fixed ? "fixed" : "absolute", opts.Offset),
+            TabBlazorJsonContext.Default.PopperJsOptions);
         var instance = await module.InvokeAsync<IJSObjectReference>(
             "create", reference, popper, jsOpts, options.PopperScriptUrl);
         return new PopperInstance(instance);

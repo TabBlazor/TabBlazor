@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
+using System.Text.Json;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 
@@ -83,7 +84,7 @@ namespace TabBlazor.Services
 
         public async Task ScrollIntoView(string elementId, ScrollIntoViewOptions options)
         {
-            await jsRuntime.InvokeVoidAsync("tabBlazor.scrollIntoView", options);
+            await jsRuntime.InvokeVoidAsync("tabBlazor.scrollIntoView", JsonSerializer.SerializeToElement(options, TabBlazorJsonContext.Default.ScrollIntoViewOptions));
         }
 
         public async Task ShowAlert(string message)
@@ -127,13 +128,9 @@ namespace TabBlazor.Services
         public async Task<int> ConfettiAsync(ConfettiOptions options = null, DotNetObjectReference<Confetti> endCallback = null)
         {
             options ??= new ConfettiOptions();
-            var jsOptions = new
-            {
-                count = options.Count,
-                duration = options.Duration,
-                speed = options.Speed,
-                colors = options.Colors
-            };
+            var jsOptions = JsonSerializer.SerializeToElement(
+                new ConfettiJsOptions(options.Count, options.Duration, options.Speed, options.Colors),
+                TabBlazorJsonContext.Default.ConfettiJsOptions);
             return await jsRuntime.InvokeAsync<int>("tabBlazor.confetti.burst", jsOptions, endCallback);
         }
 
