@@ -75,6 +75,8 @@ public partial class DataView<TItem>
 
         virtualResetPending = false;
         await VirtualizeComponent.RefreshDataAsync();
+        // RefreshDataAsync stores the rows without rendering; this runs after the last render.
+        StateHasChanged();
         try
         {
             await TablerService.SetElementProperty(ScrollContainer, "scrollTop", 0);
