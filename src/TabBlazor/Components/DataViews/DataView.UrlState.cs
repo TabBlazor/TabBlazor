@@ -141,7 +141,10 @@ public partial class DataView<TItem>
     // Back and forward: apply the state from the URL and reload.
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
-        if (e.Location == lastWrittenUri || urlDefaults == null)
+        // Only the event of the view's own write is skipped: a later link to the same URL still applies it.
+        var ownWrite = e.Location == lastWrittenUri;
+        lastWrittenUri = null;
+        if (ownWrite || urlDefaults == null)
         {
             return;
         }

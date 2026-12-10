@@ -219,6 +219,23 @@ namespace TabBlazor.Tests.Components.DataViews
         }
 
         [Fact]
+        public async Task A_link_to_a_url_the_view_wrote_before_applies_it_again()
+        {
+            Navigation.NavigateTo("/orders?orders.f.total=between:100,");
+            var source = FakeSource<Row>.Answering(Row.Many(30));
+            var cut = RenderUrlView(source);
+            await cut.InvokeAsync(() => cut.Instance.ClearSearchAndFiltersAsync());
+            Assert.Equal("http://localhost/orders", Navigation.Uri);
+
+            await cut.InvokeAsync(() => Navigation.NavigateTo("/orders?orders.f.total=between:100,"));
+            cut.WaitForAssertion(() => Assert.Single(cut.Instance.CurrentState.Filters));
+            await cut.InvokeAsync(() => Navigation.NavigateTo("/orders"));
+
+            cut.WaitForAssertion(() => Assert.Empty(cut.Instance.CurrentState.Filters));
+            Assert.Empty(source.Last.Request.Filters);
+        }
+
+        [Fact]
         public void Two_views_with_url_state_need_distinct_ids()
         {
             RenderUrlView(FakeSource<Row>.Answering(Row.Many(1)));

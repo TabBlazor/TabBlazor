@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web.Virtualization;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace TabBlazor.Tests.Components.DataViews
 {
@@ -167,6 +168,50 @@ namespace TabBlazor.Tests.Components.DataViews
             source.Calls[2].Response.SetResult(new DataPage<Row>(rows.Take(25).ToList(), null));
             await sort;
             await provide;
+        }
+
+        [Fact]
+        public async Task Rows_follow_the_filters_after_a_url_filter_is_cleared()
+        {
+            var navigation = Services.GetRequiredService<NavigationManager>();
+            navigation.NavigateTo("/orders");
+            var memory = new InMemorySource<Row>(Row.Many(19), new InMemorySourceOptions { PagingMode = PagingMode.Cursor, IncludeTotalCount = false });
+            // A remote source returns new objects on every load.
+            var source = new FakeSource<Row>
+            {
+                PagingMode = PagingMode.Cursor,
+                Respond = r =>
+                {
+                    var page = memory.GetPage(r);
+                    return page with { Items = page.Items.Select(i => new Row { Id = i.Id, Name = i.Name, Total = i.Total }).ToList() };
+                }
+            };
+            var cut = Render<DataView<Row>>(p => p
+                .Add(x => x.Source, source)
+                .Add(x => x.Id, "orders")
+                .Add(x => x.UrlState, true)
+                .Add(x => x.ShowFilterChips, true)
+                .Add(x => x.Virtualize, true)
+                .Add(x => x.Height, "400px")
+                .Add(x => x.KeySelector, r => r.Id)
+                .AddChildContent<DataColumn<Row, string>>(c => c.Add(x => x.Value, r => r.Name))
+                .AddChildContent<DataColumn<Row, decimal>>(c => c.Add(x => x.Value, r => r.Total).Add(x => x.Filterable, true)));
+            string[] RenderedNames() => cut.FindAll("tbody tr:not(.dv-placeholder-row) td:first-child").Select(td => td.TextContent.Trim()).ToArray();
+            var all = Row.Many(19).Select(r => r.Name).ToArray();
+            cut.WaitForAssertion(() => Assert.Equal(all, RenderedNames()));
+
+            await cut.InvokeAsync(() => navigation.NavigateTo("/orders?orders.f.total=between:,126"));
+            cut.WaitForAssertion(() => Assert.Equal(all.Take(12), RenderedNames()));
+
+            // More rows than before: Virtualize asks the browser whether the list follows the top, and stores the
+            // rows only when the answer comes, after the DataView's last render.
+            var followingTop = JSInterop.Setup<bool>("Blazor._internal.Virtualize.isFollowingTop", _ => true);
+            await cut.InvokeAsync(() => cut.Instance.ClearSearchAndFiltersAsync());
+            cut.WaitForAssertion(() => Assert.Single(followingTop.Invocations));
+            await cut.InvokeAsync(() => followingTop.SetResult(true));
+
+            cut.WaitForAssertion(() => Assert.Equal(19, cut.Instance.VirtualRowCount));
+            cut.WaitForAssertion(() => Assert.Equal(all, RenderedNames()));
         }
     }
 }
