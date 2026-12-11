@@ -1,0 +1,51 @@
+@using Tabler.Docs.GraphQL
+@using Tabler.Docs.GraphQL.Runtime
+@using TabBlazor.Linq2GraphQL
+@using Align = TabBlazor.Align
+@inject DocsOrdersClient Client
+
+<div class="row row-cards mb-3">
+    @foreach (var status in statusCounts)
+    {
+        <div class="col-6 col-md-3">
+            <div class="card card-sm">
+                <div class="card-body">
+                    <div class="subheader">@status.Status</div>
+                    <div class="h2 mb-0">@status.Count</div>
+                    <div class="text-secondary">@status.Total.ToString("N2")</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<DataView TItem="DemoOrder" Source="orders" KeySelector="o => o.Id" Title="Orders" PageSize="10" ShowFilterChips>
+    <DataColumn Value="o => o.OrderNo" Title="Order" Sortable />
+    <DataColumn Id="customer" Value="o => o.Customer.Name" Title="Customer" Sortable Filterable
+                FilterOperators="[FilterOperator.Contains]" />
+    <DataColumn Value="o => o.Status" Sortable />
+    <DataColumn Value="o => o.Total" Format="N2" Align="Align.End" Sortable />
+</DataView>
+
+@code {
+    private Linq2GraphQLSource<DemoOrder, DemoOrderFilterInput, DemoOrderSortInput> orders;
+    private List<DemoStatusCount> statusCounts = [];
+
+    protected override void OnInitialized() =>
+        orders = Linq2GraphQLSource.Cursor<DemoOrder, DemoOrderFilterInput, DemoOrderSortInput>(
+                (first, after, where, order) => Client.Query
+                    .Orders(first: first, after: after, where: where, order: order)
+                    .Include(c => c.Nodes.Select(o => o.Customer)))
+            // The first page brings the status numbers for the same customer filter, in the same request.
+            .WithBatch(request => request.Page is { Skip: 0, After: null }
+                ? Client.CreateBatch().Query(c => c.Query.StatusCounts(CustomerFilter(request)).Select()
+                    .OnResult(result =>
+                    {
+                        statusCounts = result;
+                        InvokeAsync(StateHasChanged);
+                    }))
+                : null);
+
+    private static string CustomerFilter(DataRequest request) =>
+        request.Filters.FirstOrDefault(f => f.Column == "customer")?.Value?.ToString();
+}

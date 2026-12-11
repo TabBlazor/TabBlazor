@@ -82,6 +82,30 @@ It is off by default because a DataView can read fields that no column names, an
 Include such fields in the page function as above. A column that uses the whole row in a way that cannot be traced
 to fields (`o => Describe(o)`) makes the adapter fetch every scalar field, as without the option.
 
+## Send the page in a batch with your queries
+
+A page often shows other numbers that follow the DataView's filters. `WithBatch` sends the page query and your
+queries in one request. The function gets the page's `DataRequest` (the same `Filters`, `Search` and `Sorts` the
+page uses) and returns a new batch from the client's `CreateBatch()` on each call (a batch executes only once);
+the source adds the page query and executes it.
+Return null to send the page alone, for example for the later pages of a virtualized view.
+
+```csharp
+var tickets = Linq2GraphQLSource.Cursor<Ticket, TicketFilterInput, TicketSortInput>(
+        (first, after, where, order) => client.Query.Tickets(first: first, after: after!, where: where, order: order!))
+    .WithBatch(request => request.Page is { Skip: 0, After: null }
+        ? client.CreateBatch().Query(c => c.Query.QueueOverview(QueuesIn(request.Filters)).Select()
+            .OnResult(r => { overview = r; InvokeAsync(StateHasChanged); }))
+        : null);
+```
+
+- The `OnResult` callbacks run before the page returns. The DataView renders itself, not your page, so call
+  `StateHasChanged` for numbers outside it.
+- An error in any query of the batch fails the page load. A `GraphQLCostLimitException` means the page query was
+  over the limit; your query over the limit gives Linq2GraphQL's own error. When a filter can match no rows, the page is not asked
+  for and your queries are sent alone.
+- Needs a Linq2GraphQL client with batches (`CreateBatch()`), from the package or standalone.
+
 ## HotChocolate's cost limit
 
 Linq2GraphQL sends `where` and `order` as variables, and HotChocolate costs a variable filter input as the worst

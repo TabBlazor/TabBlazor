@@ -55,6 +55,7 @@ public sealed class Linq2GraphQLSource<TNode, TFilter, TSort> : IDataViewSource<
     private bool fetchColumnFieldsOnly;
     private IReadOnlyList<DataColumnInfo>? fieldsColumns;
     private IReadOnlyList<PropertyInfo[]>? nodeFields;
+    private Func<DataRequest, object?>? createBatch;
 
     internal Linq2GraphQLSource(PagingMode pagingMode, Func<PageRequest, TFilter?, List<TSort>?, object> query)
     {
@@ -111,6 +112,27 @@ public sealed class Linq2GraphQLSource<TNode, TFilter, TSort> : IDataViewSource<
         return this;
     }
 
+    /// <summary>
+    /// Sends the page query in one batch with the app's own queries, as one request. The function gets the page's
+    /// request (its filters, search and sorts) and returns a batch from the generated client's <c>CreateBatch()</c>
+    /// with the app's queries added, or null to send the page alone. Create a new batch on each call: a batch
+    /// executes only once. The source adds the page query and executes
+    /// the batch: the app's <c>OnResult</c> callbacks run before the page returns, and an error in any query of the
+    /// batch fails the page.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// tickets.WithBatch(request =&gt; request.Page is { Skip: 0, After: null }
+    ///     ? client.CreateBatch().Query(c =&gt; c.Query.Overview(...).Select().OnResult(r =&gt; overview = r))
+    ///     : null);
+    /// </code>
+    /// </example>
+    public Linq2GraphQLSource<TNode, TFilter, TSort> WithBatch(Func<DataRequest, object?> value)
+    {
+        createBatch = value ?? throw new ArgumentNullException(nameof(value));
+        return this;
+    }
+
     public async Task<DataPage<TNode>> GetPageAsync(DataRequest request, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -119,13 +141,19 @@ public sealed class Linq2GraphQLSource<TNode, TFilter, TSort> : IDataViewSource<
         var filter = convention.BuildFilter(typeof(TFilter), request.Filters, request.Search, paths);
         if (ReferenceEquals(filter, HotChocolateConvention.MatchesNothing))
         {
+            if (createBatch?.Invoke(request) is { } appBatch)
+            {
+                await GraphQueryRunner.ExecuteBatchAsync(appBatch, cancellationToken).ConfigureAwait(false);
+            }
+
             return new DataPage<TNode>([], 0);
         }
 
         var sort = (List<TSort>?)convention.BuildSort(typeof(TSort), request.Sorts, paths);
         var graphQuery = query(request.Page, (TFilter?)filter, sort)
                          ?? throw new InvalidOperationException("The page function returned no query.");
-        var result = await GraphQueryRunner.ExecuteAsync<TNode>(graphQuery, NodeFieldsFor(request), cancellationToken).ConfigureAwait(false);
+        var batch = createBatch?.Invoke(request);
+        var result = await GraphQueryRunner.ExecuteAsync<TNode>(graphQuery, NodeFieldsFor(request), batch, cancellationToken).ConfigureAwait(false);
 
         var nextCursor = PagingMode == PagingMode.Cursor && result.HasNextPage ? result.EndCursor : null;
         return new DataPage<TNode>(result.Items, result.TotalCount, nextCursor);
