@@ -1,0 +1,22 @@
+@using Tabler.Docs.GraphQL
+@using TabBlazor.Linq2GraphQL
+@using Align = TabBlazor.Align
+@inject DocsOrdersClient Client
+
+<DataView TItem="DemoOrder" Source="orders" KeySelector="o => o.Id" Title="Orders (GraphQL)" PageSize="10">
+    <DataColumn Value="o => o.OrderNo" Title="Order" Sortable Searchable />
+    <DataColumn Value="o => o.Customer.Name" Title="Customer" Sortable Searchable Filterable />
+    <DataColumn Value="o => o.Status" Sortable Filterable />
+    <DataColumn Value="o => o.OrderDate" Title="Date" Format="yyyy-MM-dd" Sortable Filterable />
+    <DataColumn Value="o => o.Total" Format="N2" Align="Align.End" Sortable Filterable />
+</DataView>
+
+@code {
+    private Linq2GraphQLSource<DemoOrder, DemoOrderFilterInput, DemoOrderSortInput> orders;
+
+    protected override void OnInitialized() =>
+        orders = Linq2GraphQLSource.Cursor<DemoOrder, DemoOrderFilterInput, DemoOrderSortInput>(
+            (first, after, where, order) => Client.Query
+                .Orders(first: first, after: after, where: where, order: order)
+                .Include(c => c.Nodes.Select(o => o.Customer)));
+}

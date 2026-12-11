@@ -1,0 +1,6 @@
+# Generated with --standalone from schema.graphql (the schema of DocsOrdersGraphQL.cs); regenerate, do not edit.
+# Its runtime copy reads Nerdbank.GitVersioning's ThisAssembly, which this project also has; the project's own one is right.
+# It is generated with nullable annotations, and this project does not enable nullable.
+[*.cs]
+dotnet_diagnostic.CS0436.severity = none
+dotnet_diagnostic.CS8632.severity = none

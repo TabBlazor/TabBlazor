@@ -2,6 +2,8 @@ using System.Collections;
 using System.Collections.Concurrent;
 using System.Linq.Expressions;
 using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 
 namespace TabBlazor.Linq2GraphQL;
 
@@ -18,25 +20,31 @@ internal static class GraphQueryRunner
 
     /// <param name="query">The query the page function returned.</param>
     /// <param name="nodeFields">The row fields to fetch, or null for all of the rows' scalar fields.</param>
+    /// <param name="batch">A batch to send the query in, with the app's queries, or null to send it alone.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     public static async Task<GraphQLPageResult<TNode>> ExecuteAsync<TNode>(object query, IReadOnlyList<PropertyInfo[]>? nodeFields,
-        CancellationToken cancellationToken)
+        object? batch, CancellationToken cancellationToken)
     {
         var shape = Shapes.GetOrAdd(query.GetType(), QueryShape.For);
         shape.IncludeResultFields(query, nodeFields);
 
         var execute = shape.Select.Invoke(query, null)!;
-        var task = (Task)shape.ExecuteAsync(execute.GetType()).Invoke(execute, [cancellationToken])!;
-        try
+        object? result;
+        if (batch == null)
         {
-            await task.ConfigureAwait(false);
+            var task = (Task)shape.ExecuteAsync(execute.GetType()).Invoke(execute, [cancellationToken])!;
+            await RunAsync(task).ConfigureAwait(false);
+            result = task.GetType().GetProperty(nameof(Task<object>.Result))!.GetValue(task);
         }
-        catch (Exception ex) when (GraphQLCostLimitException.From(ex) is { } costError)
+        else
         {
-            throw costError;
+            var received = new StrongBox<object?>();
+            var pageItem = OnResult(execute, received);
+            AddToBatch(batch, pageItem);
+            await ExecuteBatchAsync(batch, pageItem, cancellationToken).ConfigureAwait(false);
+            result = received.Value;
         }
 
-        var result = task.GetType().GetProperty(nameof(Task<object>.Result))!.GetValue(task);
         if (result == null)
         {
             return new GraphQLPageResult<TNode>([], 0, false, null);
@@ -48,6 +56,85 @@ internal static class GraphQueryRunner
         var hasNext = pageInfo?.GetType().GetProperty("HasNextPage")?.GetValue(pageInfo) is true;
         var endCursor = pageInfo?.GetType().GetProperty("EndCursor")?.GetValue(pageInfo) as string;
         return new GraphQLPageResult<TNode>(items, total, hasNext, endCursor);
+    }
+
+    /// <summary>Executes a batch from a generated client's <c>CreateBatch()</c>.</summary>
+    public static Task ExecuteBatchAsync(object batch, CancellationToken cancellationToken) =>
+        ExecuteBatchAsync(batch, null, cancellationToken);
+
+    private static async Task ExecuteBatchAsync(object batch, object? pageItem, CancellationToken cancellationToken)
+    {
+        var task = (Task)BatchMethod(batch, "ExecuteAsync", typeof(CancellationToken)).Invoke(batch, [cancellationToken])!;
+        try
+        {
+            await task.ConfigureAwait(false);
+        }
+        catch (Exception ex) when (pageItem != null && PageCostError(ex, pageItem) is { } costError)
+        {
+            throw costError;
+        }
+    }
+
+    // The cost message blames the page's filter variables, so an app query over the limit keeps its own error.
+    private static GraphQLCostLimitException? PageCostError(Exception exception, object pageItem)
+    {
+        var alias = pageItem.GetType().GetProperty("Alias", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(pageItem) as string;
+        var failures = exception is AggregateException aggregate ? aggregate.InnerExceptions : [exception];
+        return failures.Where(f => alias == null || RequestCarries(f, alias))
+            .Select(GraphQLCostLimitException.From)
+            .FirstOrDefault(e => e != null);
+    }
+
+    private static bool RequestCarries(Exception failure, string alias) =>
+        failure.GetType().GetProperty("GraphQLQuery")?.GetValue(failure) is string query &&
+        Regex.IsMatch(query, $@"(?<![\w$]){Regex.Escape(alias)}:");
+
+    private static async Task RunAsync(Task task)
+    {
+        try
+        {
+            await task.ConfigureAwait(false);
+        }
+        catch (Exception ex) when (GraphQLCostLimitException.From(ex) is { } costError)
+        {
+            throw costError;
+        }
+    }
+
+    private static object OnResult(object execute, StrongBox<object?> received)
+    {
+        var onResult = execute.GetType().GetMethods().SingleOrDefault(m => m.Name == "OnResult" &&
+                           m.GetParameters() is [{ ParameterType: { IsGenericType: true } type }] &&
+                           type.GetGenericTypeDefinition() == typeof(Action<>))
+                       ?? throw new InvalidOperationException(
+                           "This Linq2GraphQL client cannot batch queries (it has no OnResult); WithBatch needs a newer Linq2GraphQL.");
+        var resultType = onResult.GetParameters()[0].ParameterType.GetGenericArguments()[0];
+        var store = typeof(GraphQueryRunner).GetMethod(nameof(Store), BindingFlags.NonPublic | BindingFlags.Static)!
+            .MakeGenericMethod(resultType).Invoke(null, [received]);
+        return onResult.Invoke(execute, [store])!;
+    }
+
+    private static Action<T> Store<T>(StrongBox<object?> received) => value => received.Value = value;
+
+    private static void AddToBatch(object batch, object item)
+    {
+        var query = BatchMethod(batch, "Query", null);
+        var factoryArgs = query.GetParameters()[0].ParameterType.GetGenericArguments();
+        var factory = typeof(GraphQueryRunner).GetMethod(nameof(Returning), BindingFlags.NonPublic | BindingFlags.Static)!
+            .MakeGenericMethod(factoryArgs).Invoke(null, [item]);
+        query.Invoke(batch, [factory]);
+    }
+
+    private static Func<TClient, TItem> Returning<TClient, TItem>(TItem item) => _ => item;
+
+    private static MethodInfo BatchMethod(object batch, string name, Type? parameter)
+    {
+        var method = ClientRuntime.IsRuntimeType(batch.GetType())
+            ? batch.GetType().GetMethods().SingleOrDefault(m => m.Name == name && m.GetParameters() is [var p] &&
+                                                                 (parameter == null ? p.ParameterType.IsGenericType : p.ParameterType == parameter))
+            : null;
+        return method ?? throw new InvalidOperationException(
+            $"WithBatch must return a batch from the generated client's CreateBatch(), not {batch.GetType().Name}.");
     }
 
     private sealed class QueryShape

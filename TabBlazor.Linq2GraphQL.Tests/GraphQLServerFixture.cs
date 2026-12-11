@@ -15,6 +15,8 @@ namespace TabBlazor.Linq2GraphQL.Tests;
 public class GraphQLServerFixture : IAsyncLifetime
 {
     private WebApplication? app;
+    private ServiceProvider? services;
+    private readonly List<HttpClient> createdClients = [];
 
     /// <summary>HotChocolate's field cost limit, or null to turn cost limits off.</summary>
     protected virtual double? MaxFieldCost => null;
@@ -50,9 +52,18 @@ public class GraphQLServerFixture : IAsyncLifetime
 
         var http = app.GetTestClient();
         http.BaseAddress = new Uri("http://localhost/graphql/");
-        var services = new ServiceCollection().AddMemoryCache().BuildServiceProvider();
+        services = new ServiceCollection().AddMemoryCache().BuildServiceProvider();
         Client = new TestItemsClient(http, Options.Create(new GraphClientOptions()), services);
         StandaloneClient = new StandaloneItemsClient(http, Options.Create(new StandaloneTestClient.Runtime.GraphClientOptions()), services);
+    }
+
+    /// <summary>A standalone client whose HTTP requests go through <paramref name="handler"/>, to count them.</summary>
+    public StandaloneItemsClient CreateStandaloneClient(DelegatingHandler handler)
+    {
+        handler.InnerHandler = app!.GetTestServer().CreateHandler();
+        var http = new HttpClient(handler) { BaseAddress = new Uri("http://localhost/graphql/") };
+        createdClients.Add(http);
+        return new StandaloneItemsClient(http, Options.Create(new StandaloneTestClient.Runtime.GraphClientOptions()), services!);
     }
 
     /// <summary>The seed's customers whose name contains "odin" (rows 1 and 3) are preferred.</summary>
@@ -60,6 +71,8 @@ public class GraphQLServerFixture : IAsyncLifetime
 
     public async Task DisposeAsync()
     {
+        createdClients.ForEach(c => c.Dispose());
+        services?.Dispose();
         if (app != null)
         {
             await app.DisposeAsync();

@@ -1,0 +1,93 @@
+@page "/docs/plugins/linq2graphql"
+
+<Page>
+    <PageTitle>Linq2GraphQL</PageTitle>
+
+    <DocsExample Title="Linq2GraphQL">
+
+        <p>
+            <code>TabBlazor.Linq2GraphQL</code> is a <a href="docs/data-views">DataView</a> source for HotChocolate
+            servers. It sends paging, sorts, search and column filters through your generated
+            <a href="https://linq2graphql.com" target="_blank" rel="noopener">Linq2GraphQL</a> client.
+            The server needs <code>[UsePaging]</code> or <code>[UseOffsetPaging]</code>, <code>[UseFiltering]</code>
+            and <code>[UseSorting]</code>.
+        </p>
+
+        <CodeSnippet Title="Install" Source="@InstallCode" SourceLanguage="shell" ShowExample="false">
+            <Description>
+                The package does not reference <code>Linq2GraphQL.Client</code>. It works with a client that uses
+                that package and with a client generated with <code>--standalone</code>.
+            </Description>
+        </CodeSnippet>
+
+        <CodeSnippet SetBackground Component="@typeof(Linq2GraphQLOrders)" Title="Cursor source">
+            <Description>
+                The page function gets <code>first</code>, <code>after</code>, the filter and the sort, and returns
+                the query. The rows are the generated types. The source includes the nodes, the total count and the
+                page info; include nested objects that your columns show. Column member paths become GraphQL paths
+                (<code>o =&gt; o.Customer.Name</code> becomes <code>customer.name</code>), checked against the generated
+                filter and sort inputs on first use. For <code>[UseOffsetPaging]</code>, use
+                <code>Linq2GraphQLSource.Offset</code>, which gets <code>skip</code> and <code>take</code>.
+                <div class="mt-2 text-secondary">
+                    The demos on this page run a HotChocolate server inside the page (<code>DocsOrdersGraphQL.cs</code>),
+                    so they work without a network. The client is generated with <code>--standalone</code>.
+                </div>
+            </Description>
+        </CodeSnippet>
+
+        <CodeSnippet Title="Fetch only the columns' fields" Source="@ColumnFieldsCode" SourceLanguage="csharp" ShowExample="false">
+            <Description>
+                <code>FetchColumnFieldsOnly()</code> asks only for the fields that the columns read. Responses are
+                smaller and the query cost is lower. Fields that only templates, details or edit forms read come back
+                empty, so include them in the page function.
+            </Description>
+        </CodeSnippet>
+
+        <CodeSnippet SetBackground Component="@typeof(Linq2GraphQLBatch)" Title="Send the page in a batch with your queries">
+            <Description>
+                A page often shows other numbers that use the same filters as the DataView. <code>WithBatch</code>
+                sends the page query and your queries in one request. The function gets the page's
+                <code>DataRequest</code>, with the same filters, search and sorts. It returns a new batch from the
+                client's <code>CreateBatch()</code> on each call, or null to send the page alone (here, for later pages).
+                Filter the customer column: the numbers above the table change with it.
+                <ul class="mt-2 mb-0">
+                    <li>
+                        <code>OnResult</code> callbacks run before the page returns. The DataView renders only itself,
+                        so call <code>StateHasChanged</code> for numbers outside it.
+                    </li>
+                    <li>An error in any query of the batch fails the page load.</li>
+                    <li>The client must support batches (<code>CreateBatch()</code>).</li>
+                </ul>
+            </Description>
+        </CodeSnippet>
+
+        <CodeSnippet Title="HotChocolate cost limit" Source="@CostCode" SourceLanguage="csharp" ShowExample="false">
+            <Description>
+                HotChocolate costs the <code>where</code> and <code>order</code> variables as the worst case, so a
+                filtered page can go over the default <code>MaxFieldCost</code>. The source then throws a
+                <code>GraphQLCostLimitException</code> that tells which server setting to change.
+            </Description>
+        </CodeSnippet>
+
+    </DocsExample>
+</Page>
+
+@code {
+    private const string InstallCode = "dotnet add package TabBlazor.Linq2GraphQL --prerelease";
+
+    private const string ColumnFieldsCode = """
+        var orders = Linq2GraphQLSource.Cursor<Order, OrderFilterInput, OrderSortInput>(
+                (first, after, where, order) => client.Query
+                    .Orders(first: first, after: after!, where: where, order: order!)
+                    .Include(c => c.Nodes.Select(o => o.Email))) // read by a cell template
+            .FetchColumnFieldsOnly();
+        """;
+
+    private const string CostCode = """
+        builder.Services
+            .AddGraphQLServer()
+            .ModifyCostOptions(o => o.EnforceCostLimits = false) // or: o.MaxFieldCost = 10_000
+            .AddFiltering()
+            .AddSorting();
+        """;
+}

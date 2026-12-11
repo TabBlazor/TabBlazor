@@ -5,6 +5,7 @@ using System.Linq;
 using TabBlazor;
 using Tabler.Docs.Services;
 using Tabler.Docs.Components.Forms.RichTextEditors;
+using Tabler.Docs.Components.Plugins.Linq2GraphQL.Server;
 
 namespace Tabler.Docs
 {
@@ -26,7 +27,8 @@ namespace Tabler.Docs
                    options.AllowHtml(html => sanitizer.Sanitize(html));
                    options.ExtensionModules.Add("./_content/Tabler.Docs/js/rich-text-callout.js");
                })
-               .AddSingleton<AppService>();
+               .AddSingleton<AppService>()
+               .AddDocsOrders();
         }
 
         public static IEnumerable<IEnumerable<T>> Batch<T>(this IEnumerable<T> source, int size)
