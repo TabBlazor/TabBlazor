@@ -7,6 +7,7 @@
     var css = new ClassBuilder("list-group-item dv-list-item")
         .AddIf("list-group-item-action", clickable)
         .Add(View.GetRowClass(Item, table: false))
+        .Add(Class)
         .ToString();
     var hasActions = View.HasRowActions;
 }
@@ -55,6 +56,8 @@
 
     /// <summary>Replaces the view's ListItemTemplate.</summary>
     [Parameter] public RenderFragment<TItem> ItemTemplate { get; set; }
+
+    [Parameter] public string Class { get; set; }
 
     protected override void OnInitialized()
     {

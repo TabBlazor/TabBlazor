@@ -203,6 +203,25 @@
                     break;
             }
         </tbody>
+        @if (View.ShowsStaticVirtualRows)
+        {
+            <tbody class="dv-static-rows">
+                @* Stands in for Virtualize's top spacer, so table-striped colors the same rows. *@
+                <tr hidden aria-hidden="true"></tr>
+                @foreach (var item in engine.Items)
+                {
+                    if (inlineEdit && View.IsEditingRow(item))
+                    {
+                        <DataTableEditRow @key="View.GetRenderKey(item)" TItem="TItem" View="View" Session="View.EditSession!" />
+                    }
+                    else
+                    {
+                        <DataTableRow @key="View.GetRenderKey(item)" TItem="TItem" Item="item" View="View" Columns="columns"
+                                      Version="engine.RenderVersion" State="View.GetRowState(item)" />
+                    }
+                }
+            </tbody>
+        }
     </table>
 </div>
 

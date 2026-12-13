@@ -57,6 +57,37 @@ namespace TabBlazor.Tests.Components.DataViews
         }
 
         [Fact]
+        public async Task The_first_page_renders_as_plain_rows_until_Virtualize_has_measured()
+        {
+            var source = FakeSource<Row>.Answering(Row.Many(1000));
+            var cut = RenderVirtual(p => p.Add(x => x.Source, source));
+
+            Assert.Equal(25, cut.FindAll("tbody.dv-static-rows > tr:not([aria-hidden])").Count);
+
+            await Provide(cut, 0, 15);
+            cut.Render();
+
+            Assert.Empty(cut.FindAll(".dv-static-rows"));
+        }
+
+        [Fact]
+        public void The_first_page_renders_as_plain_list_items_until_Virtualize_has_measured()
+        {
+            var cut = RenderVirtual(p => p.Add(x => x.Items, Row.Many(1000)).Add(x => x.View, DataViewKind.List));
+
+            Assert.Equal(25, cut.FindAll(".dv-list-item.dv-static-row").Count);
+        }
+
+        [Fact]
+        public void Paged_views_render_no_plain_row_stand_ins()
+        {
+            var cut = Render<DataView<Row>>(p => p.Add(x => x.Items, Row.Many(30))
+                .AddChildContent<DataColumn<Row, string>>(c => c.Add(x => x.Value, r => r.Name)));
+
+            Assert.Empty(cut.FindAll(".dv-static-rows, .dv-static-row"));
+        }
+
+        [Fact]
         public async Task The_first_page_is_served_from_the_initial_load()
         {
             var source = FakeSource<Row>.Answering(Row.Many(1000));

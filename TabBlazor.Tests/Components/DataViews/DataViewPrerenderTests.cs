@@ -35,6 +35,24 @@ namespace TabBlazor.Tests.Components.DataViews
         }
 
         [Fact]
+        public async Task Prerender_shows_the_first_page_of_a_virtualized_remote_source_as_plain_rows()
+        {
+            var html = await PrerenderAsync(new Dictionary<string, object?>
+            {
+                [nameof(DataView<Row>.Source)] = FakeSource<Row>.Answering(Row.Many(30)),
+                [nameof(DataView<Row>.PrerenderLoad)] = true,
+                [nameof(DataView<Row>.Virtualize)] = true,
+                [nameof(DataView<Row>.Height)] = "400px",
+                [nameof(DataView<Row>.PageSize)] = 25
+            });
+
+            var staticRows = html[html.IndexOf("dv-static-rows", StringComparison.Ordinal)..];
+            Assert.Contains("Row 01", staticRows);
+            Assert.Contains("Row 25", staticRows);
+            Assert.DoesNotContain("Row 26", html);
+        }
+
+        [Fact]
         public async Task Prerender_applies_the_url_state_before_the_first_load()
         {
             var source = FakeSource<Row>.Answering(Row.Many(3));

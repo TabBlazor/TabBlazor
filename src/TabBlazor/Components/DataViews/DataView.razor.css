@@ -398,6 +398,12 @@
     box-sizing: border-box;
 }
 
+/* The first page's plain rows (see ShowsStaticVirtualRows) hide in the same paint that shows Virtualize's rows. */
+.dataview ::deep .dv-virtual:has(> tbody:not(.dv-static-rows) > tr:not([aria-hidden])) > .dv-static-rows,
+.dataview ::deep .dv-list:has(> .dv-list-item:not(.dv-static-row)) > .dv-static-row {
+    display: none;
+}
+
 /* Frozen columns: sticky cells offset by the widths of the frozen cells before them (start) or after them (end).
    tabBlazor.syncFrozenColumns measures those widths into --dv-fs-N / --dv-fe-N on the table, marks the scroll
    container dv-overflow-start / dv-overflow-end while content hides under an edge, and dv-freeze-off when the

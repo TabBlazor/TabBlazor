@@ -23,6 +23,13 @@
                     </div>
                 </Placeholder>
             </Virtualize>
+            @if (View.ShowsStaticVirtualRows)
+            {
+                foreach (var item in engine.Items)
+                {
+                    <DataListRow @key="View.GetRenderKey(item)" TItem="TItem" Item="item" View="View" Columns="columns" Version="engine.RenderVersion" State="View.GetRowState(item)" ItemTemplate="ItemTemplate" Class="dv-static-row" />
+                }
+            }
             break;
         case DataViewStatus.Items:
             foreach (var item in engine.Items)
