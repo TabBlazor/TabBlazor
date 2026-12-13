@@ -115,7 +115,7 @@ public partial class DataView<TItem>
     /// <summary>Writes the current state to the URL (only when it changed).</summary>
     private void WriteUrlState()
     {
-        if (!UrlState || urlDefaults == null || disposed)
+        if (!UrlState || urlDefaults == null || disposed || !RendererInfo.IsInteractive)
         {
             return;
         }

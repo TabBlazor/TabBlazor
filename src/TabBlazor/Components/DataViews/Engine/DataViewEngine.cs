@@ -230,8 +230,9 @@ internal sealed class DataViewEngine<TItem> : IDisposable
     /// <summary>
     /// Loads the current page. A new load cancels the previous one and waits for it to finish before calling the
     /// source, so two loads never overlap (a shared DbContext stays safe) and a late response is ignored.
+    /// A <paramref name="knownPage"/> is shown as the answer without calling the source.
     /// </summary>
-    public Task LoadAsync()
+    public Task LoadAsync(DataPage<TItem>? knownPage = null)
     {
         var previous = loadTask;
         loadCts?.Cancel();
@@ -243,12 +244,21 @@ internal sealed class DataViewEngine<TItem> : IDisposable
         var cts = new CancellationTokenSource();
         loadCts = cts;
         var version = ++loadVersion;
-        var task = RunLoadAsync(previous, cts.Token, version);
+        var task = RunLoadAsync(previous, cts.Token, version, knownPage);
         loadTask = task;
         return task;
     }
 
-    private async Task RunLoadAsync(Task? previous, CancellationToken cancellationToken, int version)
+    /// <summary>Completes when the last load has finished, including a load that a load started itself.</summary>
+    public async Task WhenIdleAsync()
+    {
+        while (loadTask is { IsCompleted: false } task)
+        {
+            await task;
+        }
+    }
+
+    private async Task RunLoadAsync(Task? previous, CancellationToken cancellationToken, int version, DataPage<TItem>? knownPage)
     {
         if (previous != null)
         {
@@ -272,31 +282,33 @@ internal sealed class DataViewEngine<TItem> : IDisposable
             return;
         }
 
-        IsLoading = true;
-        await render();
-
-        DataPage<TItem>? page = null;
+        DataPage<TItem>? page = knownPage;
         Exception? error = null;
         var request = BuildRequest();
-        try
+        if (page == null)
         {
-            await sourceGate.WaitAsync(cancellationToken);
+            IsLoading = true;
+            await render();
             try
             {
-                page = await Source.GetPageAsync(request, cancellationToken);
+                await sourceGate.WaitAsync(cancellationToken);
+                try
+                {
+                    page = await Source.GetPageAsync(request, cancellationToken);
+                }
+                finally
+                {
+                    sourceGate.Release();
+                }
             }
-            finally
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
-                sourceGate.Release();
+                return;
             }
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            return;
-        }
-        catch (Exception ex)
-        {
-            error = ex;
+            catch (Exception ex)
+            {
+                error = ex;
+            }
         }
 
         if (cancellationToken.IsCancellationRequested || version != loadVersion)

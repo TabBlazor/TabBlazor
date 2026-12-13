@@ -12,15 +12,15 @@ using Microsoft.JSInterop;
 
 namespace TabBlazor.Tests.Components.DataViews
 {
-    // HtmlRenderer renders like server prerendering: it waits for pending work and never runs OnAfterRender.
     public class DataViewPrerenderTests
     {
         [Fact]
-        public async Task Prerender_shows_the_rows_of_an_async_remote_source()
+        public async Task Prerender_shows_the_rows_of_an_async_remote_source_when_PrerenderLoad_is_set()
         {
             var calls = 0;
             var html = await PrerenderAsync(new Dictionary<string, object?>
             {
+                [nameof(DataView<Row>.PrerenderLoad)] = true,
                 [nameof(DataView<Row>.ItemsProvider)] = (Func<DataRequest, CancellationToken, Task<DataPage<Row>>>)(async (request, token) =>
                 {
                     calls++;
@@ -41,10 +41,64 @@ namespace TabBlazor.Tests.Components.DataViews
             await PrerenderAsync(new Dictionary<string, object?>
             {
                 [nameof(DataView<Row>.Source)] = source,
+                [nameof(DataView<Row>.PrerenderLoad)] = true,
                 [nameof(DataView<Row>.UrlState)] = true
             }, "http://localhost/orders?sort=-name");
 
             Assert.Equal([new SortSpec("name", true)], Assert.Single(source.Calls).Request.Sorts);
+        }
+
+        [Fact]
+        public async Task Prerender_does_not_query_a_remote_source_by_default()
+        {
+            var source = FakeSource<Row>.Answering(Row.Many(3));
+            var html = await PrerenderAsync(new Dictionary<string, object?> { [nameof(DataView<Row>.Source)] = source });
+
+            Assert.Empty(source.Calls);
+            Assert.DoesNotContain("Row 01", html);
+        }
+
+        [Fact]
+        public async Task Prerender_shows_local_items_by_default()
+        {
+            var html = await PrerenderAsync(new Dictionary<string, object?> { [nameof(DataView<Row>.Items)] = Row.Many(2) });
+
+            Assert.Contains("Row 02", html);
+        }
+
+        [Fact]
+        public async Task Prerender_goes_back_to_the_last_page_without_writing_the_url()
+        {
+            var source = new InMemorySource<Row>(Row.Many(3));
+            var calls = 0;
+            var html = await PrerenderAsync(new Dictionary<string, object?>
+            {
+                [nameof(DataView<Row>.ItemsProvider)] = (Func<DataRequest, CancellationToken, Task<DataPage<Row>>>)(async (request, token) =>
+                {
+                    calls++;
+                    await Task.Yield();
+                    return source.GetPage(request);
+                }),
+                [nameof(DataView<Row>.PrerenderLoad)] = true,
+                [nameof(DataView<Row>.UrlState)] = true
+            }, "http://localhost/orders?page=9");
+
+            Assert.Equal(2, calls);
+            Assert.Contains("Row 03", html);
+        }
+
+        [Fact]
+        public async Task Prerender_keeps_the_rows_when_OnPageLoaded_fails()
+        {
+            var html = await PrerenderAsync(new Dictionary<string, object?>
+            {
+                [nameof(DataView<Row>.Source)] = FakeSource<Row>.Answering(Row.Many(2)),
+                [nameof(DataView<Row>.PrerenderLoad)] = true,
+                [nameof(DataView<Row>.OnPageLoaded)] = EventCallback.Factory.Create<DataPage<Row>>(new object(),
+                    (Action<DataPage<Row>>)(_ => throw new InvalidOperationException("JavaScript interop calls cannot be issued during prerendering.")))
+            });
+
+            Assert.Contains("Row 02", html);
         }
 
         private static async Task<string> PrerenderAsync(Dictionary<string, object?> parameters, string uri = "http://localhost/")
