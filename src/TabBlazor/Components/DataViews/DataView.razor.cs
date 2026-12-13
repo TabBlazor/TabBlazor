@@ -382,13 +382,6 @@ public partial class DataView<TItem> : ComponentBase, IAsyncDisposable
         await AttachColumnResizeAsync();
         await SyncFrozenCellsAsync();
         await NotifyUrlStateAsync();
-
-        if (firstRender && columnsInitialized && !initialLoadStarted)
-        {
-            // Remote sources load after the first interactive render, so prerendering does not query twice.
-            initialLoadStarted = true;
-            await engine.LoadAsync();
-        }
     }
 
     internal void StartCollectingColumns()
@@ -456,9 +449,10 @@ public partial class DataView<TItem> : ComponentBase, IAsyncDisposable
     // Called once, while the first render batch is still running.
     internal async Task OnColumnsCollectedAsync()
     {
-        if (!initialLoadStarted && engine.Source is InMemorySource<TItem>)
+        if (!initialLoadStarted)
         {
-            // Local data loads synchronously during the first render, so the first paint (and prerendering) has rows.
+            // The first load runs inside the first render batch (after default sort and URL state), so prerendering
+            // waits for it and a load that completes at once (local data, replayed prerender state) paints with rows.
             initialLoadStarted = true;
             await engine.LoadAsync();
         }

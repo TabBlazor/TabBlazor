@@ -1,0 +1,86 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.JSInterop;
+
+namespace TabBlazor.Tests.Components.DataViews
+{
+    // HtmlRenderer renders like server prerendering: it waits for pending work and never runs OnAfterRender.
+    public class DataViewPrerenderTests
+    {
+        [Fact]
+        public async Task Prerender_shows_the_rows_of_an_async_remote_source()
+        {
+            var calls = 0;
+            var html = await PrerenderAsync(new Dictionary<string, object?>
+            {
+                [nameof(DataView<Row>.ItemsProvider)] = (Func<DataRequest, CancellationToken, Task<DataPage<Row>>>)(async (request, token) =>
+                {
+                    calls++;
+                    await Task.Yield();
+                    return new DataPage<Row>(Row.Many(2), 2);
+                })
+            });
+
+            Assert.Contains("Row 01", html);
+            Assert.Contains("Row 02", html);
+            Assert.Equal(1, calls);
+        }
+
+        [Fact]
+        public async Task Prerender_applies_the_url_state_before_the_first_load()
+        {
+            var source = FakeSource<Row>.Answering(Row.Many(3));
+            await PrerenderAsync(new Dictionary<string, object?>
+            {
+                [nameof(DataView<Row>.Source)] = source,
+                [nameof(DataView<Row>.UrlState)] = true
+            }, "http://localhost/orders?sort=-name");
+
+            Assert.Equal([new SortSpec("name", true)], Assert.Single(source.Calls).Request.Sorts);
+        }
+
+        private static async Task<string> PrerenderAsync(Dictionary<string, object?> parameters, string uri = "http://localhost/")
+        {
+            var services = new ServiceCollection();
+            services.AddTabBlazor();
+            services.AddSingleton<IJSRuntime, PrerenderJSRuntime>();
+            services.AddSingleton<NavigationManager>(new PrerenderNavigationManager(uri));
+            services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
+            await using var provider = services.BuildServiceProvider();
+            await using var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
+
+            parameters[nameof(DataView<Row>.ChildContent)] = (RenderFragment)(builder =>
+            {
+                builder.OpenComponent<DataColumn<Row, string>>(0);
+                builder.AddComponentParameter(1, nameof(DataColumn<Row, string>.Value), (System.Linq.Expressions.Expression<Func<Row, string>>)(r => r.Name));
+                builder.AddComponentParameter(2, nameof(DataColumn<Row, string>.Sortable), true);
+                builder.CloseComponent();
+            });
+
+            return await renderer.Dispatcher.InvokeAsync(async () =>
+                (await renderer.RenderComponentAsync<DataView<Row>>(ParameterView.FromDictionary(parameters))).ToHtmlString());
+        }
+
+        private sealed class PrerenderNavigationManager : NavigationManager
+        {
+            public PrerenderNavigationManager(string uri) => Initialize("http://localhost/", uri);
+        }
+
+        private sealed class PrerenderJSRuntime : IJSRuntime
+        {
+            public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) =>
+                throw new InvalidOperationException("JavaScript interop calls cannot be issued during prerendering.");
+
+            public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args) =>
+                throw new InvalidOperationException("JavaScript interop calls cannot be issued during prerendering.");
+        }
+    }
+}
