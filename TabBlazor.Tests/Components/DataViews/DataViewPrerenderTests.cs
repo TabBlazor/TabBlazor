@@ -69,6 +69,24 @@ namespace TabBlazor.Tests.Components.DataViews
         }
 
         [Fact]
+        public async Task Disposing_the_request_scope_after_prerender_does_not_throw_when_UrlState_is_set()
+        {
+            var services = PrerenderServices("http://localhost/orders?sort=-name");
+            services.AddScoped(sp => new HtmlRenderer(sp, NullLoggerFactory.Instance));
+            await using var provider = services.BuildServiceProvider();
+            var scope = provider.CreateAsyncScope();
+
+            var html = await RenderAsync(scope.ServiceProvider.GetRequiredService<HtmlRenderer>(), new Dictionary<string, object?>
+            {
+                [nameof(DataView<Row>.Items)] = Row.Many(2),
+                [nameof(DataView<Row>.UrlState)] = true
+            });
+
+            Assert.Contains("Row 02", html);
+            await scope.DisposeAsync();
+        }
+
+        [Fact]
         public async Task Prerender_does_not_query_a_remote_source_by_default()
         {
             var source = FakeSource<Row>.Answering(Row.Many(3));
@@ -123,14 +141,23 @@ namespace TabBlazor.Tests.Components.DataViews
 
         private static async Task<string> PrerenderAsync(Dictionary<string, object?> parameters, string uri = "http://localhost/")
         {
+            await using var provider = PrerenderServices(uri).BuildServiceProvider();
+            await using var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
+            return await RenderAsync(renderer, parameters);
+        }
+
+        private static ServiceCollection PrerenderServices(string uri)
+        {
             var services = new ServiceCollection();
             services.AddTabBlazor();
             services.AddSingleton<IJSRuntime, PrerenderJSRuntime>();
             services.AddSingleton<NavigationManager>(new PrerenderNavigationManager(uri));
             services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
-            await using var provider = services.BuildServiceProvider();
-            await using var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
+            return services;
+        }
 
+        private static Task<string> RenderAsync(HtmlRenderer renderer, Dictionary<string, object?> parameters)
+        {
             parameters[nameof(DataView<Row>.ChildContent)] = (RenderFragment)(builder =>
             {
                 builder.OpenComponent<DataColumn<Row, string>>(0);
@@ -139,7 +166,7 @@ namespace TabBlazor.Tests.Components.DataViews
                 builder.CloseComponent();
             });
 
-            return await renderer.Dispatcher.InvokeAsync(async () =>
+            return renderer.Dispatcher.InvokeAsync(async () =>
                 (await renderer.RenderComponentAsync<DataView<Row>>(ParameterView.FromDictionary(parameters))).ToHtmlString());
         }
 
