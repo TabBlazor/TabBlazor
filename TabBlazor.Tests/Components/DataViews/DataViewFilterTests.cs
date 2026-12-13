@@ -455,6 +455,17 @@ namespace TabBlazor.Tests.Components.DataViews
         }
 
         [Fact]
+        public void Small_screens_hide_filter_chips_when_ShowFilterChips_is_false()
+        {
+            JSInterop.Setup<bool>("tabBlazor.watchMedia", _ => true).SetResult(true);
+            var cut = RenderFilterable(p => p
+                .Add(x => x.ShowFilterChips, false)
+                .Add(x => x.Filters, [new FilterSpec("total", FilterOperator.Between, 100m, null)]));
+
+            Assert.Empty(cut.FindAll(".dv-filter-chip"));
+        }
+
+        [Fact]
         public void Wide_screens_show_filter_chips_only_with_ShowFilterChips()
         {
             var cut = RenderFilterable(p => p.Add(x => x.Filters, [new FilterSpec("total", FilterOperator.Between, 100m, null)]));

@@ -13,8 +13,9 @@ public partial class DataView<TItem>
     /// because the column headers are not there to do it.</summary>
     [Parameter] public bool? ShowFilters { get; set; }
 
-    /// <summary>Adds a row of removable chips for the active filters.</summary>
-    [Parameter] public bool ShowFilterChips { get; set; }
+    /// <summary>Adds a row of removable chips for the active filters. Defaults to on below <see cref="MobileBreakpoint"/>
+    /// and off on wide screens; true or false applies to both.</summary>
+    [Parameter] public bool? ShowFilterChips { get; set; }
 
     /// <summary>A filter icon per column header (default), or a row of filter controls under the headers.</summary>
     [Parameter] public DataFilterMode FilterMode { get; set; }
@@ -32,7 +33,7 @@ public partial class DataView<TItem>
         ? engine.Columns.Any(c => c.Filterable || c.Sortable)
         : ShowFilters ?? engine.Columns.Any(c => c.Filterable);
 
-    internal bool FilterChipsVisible => (ShowFilterChips || IsSmallScreen) && engine.Filters.Count > 0;
+    internal bool FilterChipsVisible => (ShowFilterChips ?? IsSmallScreen) && engine.Filters.Count > 0;
 
     internal string FiltersSheetTitle => (engine.Columns.Any(c => c.Filterable), engine.Columns.Any(c => c.Sortable)) switch
     {
