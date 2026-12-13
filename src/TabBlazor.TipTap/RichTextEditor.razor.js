@@ -287,7 +287,7 @@ async function load(options) {
         if (!markdown.Markdown) {
             throw new Error(`${options.markdownScriptUrl} does not export Markdown.`);
         }
-        return { ...tiptap, Markdown: markdown.Markdown, Paragraph: markdown.Paragraph };
+        return { ...tiptap, Markdown: markdown.Markdown };
     }
     return tiptap;
 }
@@ -404,6 +404,9 @@ function buildExtensions(tiptap, state) {
 
     if (state.options.format === 'markdown') {
         extensions.push(tiptap.Markdown);
+    }
+    if (state.options.format === 'markdown' && !markdownParagraph) {
+        console.warn('RichTextEditor: the TipTap bundle does not export Paragraph, so markdown does not escape block markers at the start of a paragraph.');
     }
     if (markdownParagraph) {
         extensions.push(markdownParagraph.extend({
@@ -548,11 +551,18 @@ function serialize(state) {
     }
 }
 
-/** Escapes paragraph lines that would load back as a list or heading; TipTap escapes only inline syntax (#315). */
+/**
+ * Escapes paragraph lines that would load back as another block; TipTap escapes only inline syntax (#315).
+ * Leading whitespace (indented code), list and heading markers, `---` (rule, setext underline, table delimiter row)
+ * and `===` (setext underline).
+ */
 function escapeBlockMarkers(markdown) {
     return markdown
+        .replace(/^[ \t]/, space => space === ' ' ? '&#32;' : '&#9;')
         .replace(/^( {0,3})([-+]|#{1,6})(?=[ \t]|$)/gm, '$1\\$2')
-        .replace(/^( {0,3}\d{1,9})([.)])(?=[ \t]|$)/gm, '$1\\$2');
+        .replace(/^( {0,3}\d{1,9})([.)])(?=[ \t]|$)/gm, '$1\\$2')
+        .replace(/^([ \t|:]*)-(?=[ \t|:-]*$)/gm, '$1\\-')
+        .replace(/^( {0,3})=(?==*[ \t]*$)/gm, '$1\\=');
 }
 
 function schedule(state) {

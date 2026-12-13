@@ -4,6 +4,7 @@
 // editor's copy of TipTap and ProseMirror. Two copies break at runtime ("duplicate prosemirror-model").
 export * from '@tiptap/core';
 export { StarterKit } from '@tiptap/starter-kit';
+export { Paragraph } from '@tiptap/extension-paragraph';
 export { Image } from '@tiptap/extension-image';
 export { TableKit, Table, TableRow, TableCell, TableHeader } from '@tiptap/extension-table';
 export { TaskList, TaskItem } from '@tiptap/extension-list';

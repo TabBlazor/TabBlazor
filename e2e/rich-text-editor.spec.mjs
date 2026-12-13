@@ -123,11 +123,25 @@ test('markdown escapes block markers that start a paragraph, so it loads back as
             const loaded = editor.getJSON().content[0];
             return [markdown, loaded.type, loaded.content?.[0]?.text === text];
         });
+        const p = (...content) => ({ type: 'paragraph', content });
+        const text = value => ({ type: 'text', text: value });
+        const br = { type: 'hardBreak' };
+        const sameAfterReload = [
+            [p(text('+ plus'))], [p(text('1) paren'))], [p(text('---'))], [p(text('- - -'))], [p(text('    indented'))],
+            [p(text('\ttab'))], [p(text('a'), br, text('- b'))], [p(text('Total'), br, text('==='))],
+            [p(text('Total'), br, text('--'))], [p(text('a | b'), br, text('--- | ---'))],
+            [{ type: 'bulletList', content: [{ type: 'listItem', content: [p(text('- nested'))] }] }]
+        ].filter(content => {
+            save(content);
+            const before = JSON.stringify(editor.getJSON());
+            editor.commands.setContent(editor.getMarkdown(), { contentType: 'markdown' });
+            return JSON.stringify(editor.getJSON()) !== before;
+        }).map(content => JSON.stringify(content));
         const blocks = save([
             { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Heading' }] },
             { type: 'bulletList', content: [{ type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'item' }] }] }] }
         ]);
-        return { paragraphs, blocks };
+        return { paragraphs, sameAfterReload, blocks };
     });
 
     expect(roundTrip.paragraphs).toEqual([
@@ -138,6 +152,7 @@ test('markdown escapes block markers that start a paragraph, so it loads back as
         ['\\*not italic\\*', 'paragraph', true],
         ['a | b', 'paragraph', true]
     ]);
+    expect(roundTrip.sameAfterReload).toEqual([]);
     expect(roundTrip.blocks).toBe('# Heading\n\n- item');
 });
 
