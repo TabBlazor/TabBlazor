@@ -8,6 +8,7 @@ public partial class DataView<TItem>
 {
     private string urlPrefix = string.Empty;
     private bool urlRegistered;
+    private DataViewUrlRegistry? urlRegistry;
     private DataViewState? urlDefaults;
     private DataViewState? lastUrlState;
     private string? lastWrittenUri;
@@ -33,7 +34,8 @@ public partial class DataView<TItem>
         }
 
         urlPrefix = DataViewUrlState.Prefix(Id);
-        Services.GetService<DataViewUrlRegistry>()?.Register(urlPrefix);
+        urlRegistry = Services.GetService<DataViewUrlRegistry>();
+        urlRegistry?.Register(urlPrefix);
         urlRegistered = true;
         Navigation.LocationChanged += OnLocationChanged;
     }
@@ -202,6 +204,7 @@ public partial class DataView<TItem>
 
         urlRegistered = false;
         Navigation.LocationChanged -= OnLocationChanged;
-        Services.GetService<DataViewUrlRegistry>()?.Unregister(urlPrefix);
+        // The request scope is already disposed when it disposes the prerender renderer: no GetService here.
+        urlRegistry?.Unregister(urlPrefix);
     }
 }
