@@ -51,7 +51,7 @@ public static partial class DataViewUrlState
         IEnumerable<string> filterColumns, string? view = null, string? current = null)
     {
         var search = NormalizeSearch(state.Search);
-        var filtersAreDefault = new DataViewState { Filters = state.Filters }.Equals(new DataViewState { Filters = defaults.Filters });
+        var filtersAreDefault = DataViewState.FiltersMatch(state.Filters, defaults.Filters);
         var query = new Dictionary<string, object?>
         {
             // An empty q clears a default search; without q the default applies.
@@ -80,7 +80,7 @@ public static partial class DataViewUrlState
         return query;
     }
 
-    private static string? NormalizeSearch(string? search) => string.IsNullOrWhiteSpace(search) ? null : search;
+    internal static string? NormalizeSearch(string? search) => string.IsNullOrWhiteSpace(search) ? null : search;
 
     // An explicit empty sort ("none") is written when the default sort was cleared.
     private static string FormatSorts(IReadOnlyList<SortSpec> sorts) =>

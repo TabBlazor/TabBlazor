@@ -1,0 +1,45 @@
+<div class="btn-list mb-2">
+    @foreach (var view in views)
+    {
+        var v = view;
+        var active = v == activeView;
+        <button class="btn @(active ? changed ? "btn-outline-primary" : "btn-primary" : "")" @onclick="() => Apply(v)">
+            @v.Name@(active && changed ? " (changed)" : "")
+        </button>
+    }
+</div>
+
+<DataView Items="DataViewDemoData.Orders" KeySelector="o => o.Id" PageSize="10" ShowFilterChips HideAppFilterChips
+          @bind-State="state">
+    <DataColumn Value="o => o.OrderNo" Title="Order" Sortable Searchable />
+    <DataColumn Value="o => o.Status" Title="Status" Filterable />
+    <DataColumn Value="o => o.Total" Title="Total" Format="N2" Filterable />
+    <DataColumn Value="o => o.OrderDate" Title="Date" Format="yyyy-MM-dd" Sortable />
+</DataView>
+
+@code {
+    private record View(string Name, DataViewState State);
+
+    private static readonly View[] views =
+    [
+        new("All", new DataViewState { PageSize = 10 }),
+        new("Open", new DataViewState { PageSize = 10, Filters = [new FilterSpec("status", FilterOperator.In, new[] { DemoOrderStatus.Open })] }),
+        new("On hold, newest first", new DataViewState
+        {
+            PageSize = 10,
+            Sorts = [new SortSpec("orderDate", Descending: true)],
+            Filters = [new FilterSpec("status", FilterOperator.In, new[] { DemoOrderStatus.OnHold })]
+        })
+    ];
+
+    private View activeView = views[0];
+    private DataViewState state = views[0].State;
+
+    private bool changed => !state.MatchesView(activeView.State);
+
+    private void Apply(View view)
+    {
+        activeView = view;
+        state = view.State;
+    }
+}
