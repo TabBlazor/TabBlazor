@@ -287,7 +287,7 @@ async function load(options) {
         if (!markdown.Markdown) {
             throw new Error(`${options.markdownScriptUrl} does not export Markdown.`);
         }
-        return { ...tiptap, Markdown: markdown.Markdown };
+        return { ...tiptap, Markdown: markdown.Markdown, Paragraph: markdown.Paragraph };
     }
     return tiptap;
 }
@@ -356,8 +356,10 @@ function editorAttributes(state) {
 function buildExtensions(tiptap, state) {
     const { extensions: on, maxLength, placeholder } = state.options;
     const basic = !!on.basic;
+    const markdownParagraph = state.options.format === 'markdown' && tiptap.Paragraph;
     const extensions = [
         tiptap.StarterKit.configure({
+            paragraph: markdownParagraph ? false : {},
             heading: basic ? { levels: [1, 2, 3] } : false,
             bold: basic ? {} : false,
             italic: basic ? {} : false,
@@ -402,6 +404,13 @@ function buildExtensions(tiptap, state) {
 
     if (state.options.format === 'markdown') {
         extensions.push(tiptap.Markdown);
+    }
+    if (markdownParagraph) {
+        extensions.push(markdownParagraph.extend({
+            renderMarkdown(node, helpers, context) {
+                return escapeBlockMarkers(this.parent(node, helpers, context));
+            }
+        }));
     }
     if (on.image) {
         extensions.push(tiptap.Image.configure({ allowBase64: false, inline: false }));
@@ -537,6 +546,13 @@ function serialize(state) {
         case 'markdown': return editor.getMarkdown().replace(/\s+$/, '');
         default: return editor.getHTML();
     }
+}
+
+/** Escapes paragraph lines that would load back as a list or heading; TipTap escapes only inline syntax (#315). */
+function escapeBlockMarkers(markdown) {
+    return markdown
+        .replace(/^( {0,3})([-+]|#{1,6})(?=[ \t]|$)/gm, '$1\\$2')
+        .replace(/^( {0,3}\d{1,9})([.)])(?=[ \t]|$)/gm, '$1\\$2');
 }
 
 function schedule(state) {

@@ -109,6 +109,38 @@ test('markdown value loads as rich text and saves as markdown', async ({ page })
     await expect(editor.locator('input.rich-text-editor-value')).toHaveValue(/^## \*Stored as markdown now\*\n/);
 });
 
+test('markdown escapes block markers that start a paragraph, so it loads back as a paragraph (#315)', async ({ page }) => {
+    const prose = example(page, 'Markdown value').locator('.ProseMirror');
+    const roundTrip = await prose.evaluate(element => {
+        const editor = element.editor;
+        const save = content => {
+            editor.commands.setContent({ type: 'doc', content });
+            return editor.getMarkdown().replace(/\s+$/, '');
+        };
+        const paragraphs = ['- first item', '1. not a list', '# not a heading', '> not a quote', '*not italic*', 'a | b'].map(text => {
+            const markdown = save([{ type: 'paragraph', content: [{ type: 'text', text }] }]);
+            editor.commands.setContent(markdown, { contentType: 'markdown' });
+            const loaded = editor.getJSON().content[0];
+            return [markdown, loaded.type, loaded.content?.[0]?.text === text];
+        });
+        const blocks = save([
+            { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Heading' }] },
+            { type: 'bulletList', content: [{ type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'item' }] }] }] }
+        ]);
+        return { paragraphs, blocks };
+    });
+
+    expect(roundTrip.paragraphs).toEqual([
+        ['\\- first item', 'paragraph', true],
+        ['1\\. not a list', 'paragraph', true],
+        ['\\# not a heading', 'paragraph', true],
+        ['&gt; not a quote', 'paragraph', true],
+        ['\\*not italic\\*', 'paragraph', true],
+        ['a | b', 'paragraph', true]
+    ]);
+    expect(roundTrip.blocks).toBe('# Heading\n\n- item');
+});
+
 test('leaving the page disposes the editors cleanly', async ({ page }) => {
     // Client-side navigation, so the components are disposed rather than the page unloaded.
     await page.evaluate(() => window.Blazor.navigateTo('/docs/forms/markdown-editors'));
