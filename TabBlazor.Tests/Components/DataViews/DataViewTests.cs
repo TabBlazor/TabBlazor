@@ -240,7 +240,7 @@ namespace TabBlazor.Tests.Components.DataViews
             Assert.Equal("Server down", cut.Instance.Error!.Message);
 
             cut.Find("button.dv-retry").Click();
-            Assert.Equal(2, source.Calls.Count);
+            cut.WaitForAssertion(() => Assert.Equal(2, source.Calls.Count));
             cut.InvokeAsync(() => source.Last.Response.SetResult(new DataPage<Row>(Row.Many(1), 1)));
             cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("tr.dv-error")));
             Assert.Null(cut.Instance.Error);
