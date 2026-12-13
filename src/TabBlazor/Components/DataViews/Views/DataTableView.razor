@@ -142,28 +142,31 @@
             @switch (View.Status)
             {
                 case DataViewStatus.Items when View.IsVirtualized:
-                    <Virtualize @ref="View.VirtualizeComponent" TItem="TItem" ItemsProvider="View.ProvideVirtualItemsAsync"
-                                ItemSize="View.ItemSize" OverscanCount="View.OverscanCount" SpacerElement="tr" Context="item">
-                        <ItemContent>
-                            @if (inlineEdit && View.IsEditingRow(item))
-                            {
-                                <DataTableEditRow @key="View.GetRenderKey(item)" TItem="TItem" View="View" Session="View.EditSession!" />
-                            }
-                            else
-                            {
-                                <DataTableRow @key="View.GetRenderKey(item)" TItem="TItem" Item="item" View="View" Columns="columns"
-                                              Version="engine.RenderVersion" State="View.GetRowState(item)" />
-                            }
-                        </ItemContent>
-                        <Placeholder>
-                            <tr class="dv-placeholder-row placeholder-glow" aria-hidden="true">
-                                @for (var c = 0; c < columnCount; c++)
+                    @if (RendererInfo.IsInteractive)
+                    {
+                        <Virtualize @ref="View.VirtualizeComponent" TItem="TItem" ItemsProvider="View.ProvideVirtualItemsAsync"
+                                    ItemSize="View.ItemSize" OverscanCount="View.OverscanCount" SpacerElement="tr" Context="item">
+                            <ItemContent>
+                                @if (inlineEdit && View.IsEditingRow(item))
                                 {
-                                    <td><span class="placeholder col-8"></span></td>
+                                    <DataTableEditRow @key="View.GetRenderKey(item)" TItem="TItem" View="View" Session="View.EditSession!" />
                                 }
-                            </tr>
-                        </Placeholder>
-                    </Virtualize>
+                                else
+                                {
+                                    <DataTableRow @key="View.GetRenderKey(item)" TItem="TItem" Item="item" View="View" Columns="columns"
+                                                  Version="engine.RenderVersion" State="View.GetRowState(item)" />
+                                }
+                            </ItemContent>
+                            <Placeholder>
+                                <tr class="dv-placeholder-row placeholder-glow" aria-hidden="true">
+                                    @for (var c = 0; c < columnCount; c++)
+                                    {
+                                        <td><span class="placeholder col-8"></span></td>
+                                    }
+                                </tr>
+                            </Placeholder>
+                        </Virtualize>
+                    }
                     break;
                 case DataViewStatus.Items:
                     foreach (var item in engine.Items)

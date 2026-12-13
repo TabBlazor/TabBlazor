@@ -297,7 +297,8 @@
     }
 }
 
-.dataview ::deep .dv-virtual > tbody > tr:not(.dv-state-row):not(.dv-edit-row):not(.dv-edit-message) {
+/* :not(:empty) leaves out Virtualize's spacer rows, which have no height of their own until its JS sets one. */
+.dataview ::deep .dv-virtual > tbody > tr:not(.dv-state-row):not(.dv-edit-row):not(.dv-edit-message):not(:empty) {
     height: var(--dv-row-height, 44px);
 }
 

@@ -50,6 +50,8 @@ namespace TabBlazor.Tests.Components.DataViews
             Assert.Contains("Row 01", staticRows);
             Assert.Contains("Row 25", staticRows);
             Assert.DoesNotContain("Row 26", html);
+            Assert.DoesNotContain("data-blazor-virtualize", html);
+            Assert.DoesNotContain("<tr aria-hidden", html);
         }
 
         [Fact]
