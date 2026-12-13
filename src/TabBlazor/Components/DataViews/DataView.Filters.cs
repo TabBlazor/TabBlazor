@@ -7,6 +7,7 @@ public partial class DataView<TItem>
 {
     private readonly Dictionary<string, CancellationTokenSource> filterDelays = [];
     private IReadOnlyList<FilterSpec>? lastFiltersParameter;
+    private IReadOnlyList<FilterSpec> appFilters = [];
 
     /// <summary>Shows the "Filters (n)" button on wide screens. Defaults to true when any column is filterable.
     /// Below <see cref="MobileBreakpoint"/> the button is always shown when a column can be filtered or sorted,
@@ -16,6 +17,13 @@ public partial class DataView<TItem>
     /// <summary>Adds a row of removable chips for the active filters. Defaults to on below <see cref="MobileBreakpoint"/>
     /// and off on wide screens; true or false applies to both.</summary>
     [Parameter] public bool? ShowFilterChips { get; set; }
+
+    /// <summary>
+    /// Leaves filters the app set through <see cref="Filters"/> or <see cref="State"/> out of the chip row, for
+    /// example when the app shows them as its own named views. A filter the user changes gets a chip again, and
+    /// the filter count and "Clear all" leave out the hidden filters: "Clear all" sets the app's filters again.
+    /// </summary>
+    [Parameter] public bool HideAppFilterChips { get; set; }
 
     /// <summary>A filter icon per column header (default), or a row of filter controls under the headers.</summary>
     [Parameter] public DataFilterMode FilterMode { get; set; }
@@ -33,7 +41,23 @@ public partial class DataView<TItem>
         ? engine.Columns.Any(c => c.Filterable || c.Sortable)
         : ShowFilters ?? engine.Columns.Any(c => c.Filterable);
 
-    internal bool FilterChipsVisible => (ShowFilterChips ?? IsSmallScreen) && engine.Filters.Count > 0;
+    internal bool FilterChipsVisible => (ShowFilterChips ?? IsSmallScreen) && ChipFilters.Count > 0;
+
+    internal IReadOnlyList<FilterSpec> ChipFilters =>
+        HideAppFilterChips && appFilters.Count > 0 ? engine.Filters.Where(f => !IsAppFilter(f)).ToList() : engine.Filters;
+
+    private bool IsAppFilter(FilterSpec filter) =>
+        engine.Columns.FirstOrDefault(c => c.Id == filter.Column) is { } column &&
+        appFilters.Any(a => a.Column == filter.Column && DataFilters.Normalize(a, column.Info) is { } normalized &&
+                            DataViewState.FiltersMatch([normalized], [filter]));
+
+    private IReadOnlyList<FilterSpec> FiltersAfterClear => HideAppFilterChips ? appFilters : [];
+
+    internal Task ClearUserFiltersAsync()
+    {
+        CancelFilterDelays();
+        return engine.SetFiltersAsync(FiltersAfterClear);
+    }
 
     internal string FiltersSheetTitle => (engine.Columns.Any(c => c.Filterable), engine.Columns.Any(c => c.Sortable)) switch
     {
@@ -46,7 +70,7 @@ public partial class DataView<TItem>
         ? string.Format(Texts.ShowResultCount, total.ToString("N0"))
         : Texts.ShowResults;
 
-    internal int ActiveFilterCount => engine.Filters.Count;
+    internal int ActiveFilterCount => ChipFilters.Count;
 
     internal bool FiltersPanelOpen { get; private set; }
 
@@ -133,6 +157,11 @@ public partial class DataView<TItem>
         if (Filters == null || ReferenceEquals(Filters, lastFiltersParameter))
         {
             return false;
+        }
+
+        if (lastFiltersParameter == null || !DataViewState.FiltersMatch(Filters, lastFiltersParameter))
+        {
+            appFilters = Filters;
         }
 
         lastFiltersParameter = Filters;

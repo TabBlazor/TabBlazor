@@ -31,9 +31,42 @@ public sealed record DataViewState
         Sorts.SequenceEqual(other.Sorts) &&
         Filters.SequenceEqual(other.Filters, FilterSpecComparer.Instance);
 
+    /// <summary>
+    /// True when sort, search and filters match, ignoring paging: filters in any order, a blank search the same as none.
+    /// An empty sort list does not match a non-empty one, so a cleared default sort counts as a change.
+    /// Compare states read back from the view (<c>StateChanged</c>, <c>CurrentState</c>): it holds filter values
+    /// converted to the column types, so a filter built with text for an enum or number column does not match.
+    /// </summary>
+    public bool MatchesView(DataViewState other) =>
+        string.Equals(DataViewUrlState.NormalizeSearch(Search), DataViewUrlState.NormalizeSearch(other.Search), StringComparison.Ordinal) &&
+        Sorts.SequenceEqual(other.Sorts) &&
+        FiltersMatch(Filters, other.Filters);
+
+    internal static bool FiltersMatch(IReadOnlyList<FilterSpec> a, IReadOnlyList<FilterSpec> b)
+    {
+        if (a.Count != b.Count)
+        {
+            return false;
+        }
+
+        var unmatched = b.ToList();
+        foreach (var filter in a)
+        {
+            var index = unmatched.FindIndex(other => FilterSpecComparer.Instance.Equals(filter, other));
+            if (index < 0)
+            {
+                return false;
+            }
+
+            unmatched.RemoveAt(index);
+        }
+
+        return true;
+    }
+
     public override int GetHashCode() => HashCode.Combine(Page, PageSize, Search ?? string.Empty, Sorts.Count, Filters.Count);
 
-    private sealed class FilterSpecComparer : IEqualityComparer<FilterSpec>
+    internal sealed class FilterSpecComparer : IEqualityComparer<FilterSpec>
     {
         public static FilterSpecComparer Instance { get; } = new();
 

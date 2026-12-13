@@ -509,7 +509,7 @@ internal sealed class DataViewEngine<TItem> : IDisposable
     }
 
     /// <summary>Clears the search and all filters.</summary>
-    public async Task ClearSearchAndFiltersAsync()
+    public async Task ClearSearchAndFiltersAsync(IReadOnlyList<FilterSpec>? keptFilters = null)
     {
         if (!await CanChangeStateAsync())
         {
@@ -519,7 +519,7 @@ internal sealed class DataViewEngine<TItem> : IDisposable
         searchDelayCts?.Cancel();
         SearchText = null;
         SearchInput = string.Empty;
-        Filters = [];
+        Filters = SanitizeFilters(keptFilters);
         ResetPaging();
         await OnUserStateChangedAsync();
         await LoadAsync();

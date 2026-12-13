@@ -340,6 +340,112 @@ namespace TabBlazor.Tests.Components.DataViews
         }
 
         [Fact]
+        public void Chips_show_filters_from_the_Filters_parameter_by_default()
+        {
+            var cut = RenderFilterable(p => p
+                .Add(x => x.ShowFilterChips, true)
+                .Add(x => x.Filters, [new FilterSpec("total", FilterOperator.Between, 100, null)]));
+
+            Assert.Single(cut.FindAll(".dv-filter-chip"));
+        }
+
+        [Fact]
+        public async Task HideAppFilterChips_hides_chips_for_filters_from_the_Filters_parameter()
+        {
+            var cut = RenderFilterable(p => p
+                .Add(x => x.ShowFilterChips, true)
+                .Add(x => x.HideAppFilterChips, true)
+                .Add(x => x.Filters, [new FilterSpec("total", FilterOperator.Between, 100, null)]));
+
+            Assert.Empty(cut.FindAll(".dv-filter-chips"));
+
+            await cut.InvokeAsync(() => cut.Instance.SetColumnFilterAsync("name", new FilterSpec("name", FilterOperator.Contains, "Row")));
+
+            var chip = cut.Find(".dv-filter-chip");
+            Assert.Contains("Name", chip.TextContent);
+            Assert.Single(cut.FindAll(".dv-filter-chip"));
+        }
+
+        [Fact]
+        public async Task HideAppFilterChips_shows_a_chip_once_the_user_changes_an_app_filter()
+        {
+            var cut = RenderFilterable(p => p
+                .Add(x => x.ShowFilterChips, true)
+                .Add(x => x.HideAppFilterChips, true)
+                .Add(x => x.Filters, [new FilterSpec("total", FilterOperator.Between, 100, null)]));
+
+            await cut.InvokeAsync(() => cut.Instance.SetColumnFilterAsync("total", new FilterSpec("total", FilterOperator.Between, 300m, null)));
+
+            Assert.Single(cut.FindAll(".dv-filter-chip"));
+        }
+
+        [Fact]
+        public async Task HideAppFilterChips_clear_all_keeps_the_app_filters()
+        {
+            var cut = RenderFilterable(p => p
+                .Add(x => x.ShowFilterChips, true)
+                .Add(x => x.HideAppFilterChips, true)
+                .Add(x => x.Filters, [new FilterSpec("total", FilterOperator.Between, 100, null)]));
+            await cut.InvokeAsync(() => cut.Instance.SetColumnFilterAsync("name", new FilterSpec("name", FilterOperator.Contains, "Row")));
+
+            cut.Find(".dv-filter-chips .dv-filters-clear-all").Click();
+
+            Assert.Equal(["total"], LastFilters.Select(f => f.Column));
+            Assert.Empty(cut.FindAll(".dv-filter-chips"));
+        }
+
+        [Fact]
+        public async Task HideAppFilterChips_clear_all_sets_an_edited_app_filter_back()
+        {
+            var cut = RenderFilterable(p => p
+                .Add(x => x.ShowFilterChips, true)
+                .Add(x => x.HideAppFilterChips, true)
+                .Add(x => x.Filters, [new FilterSpec("total", FilterOperator.Between, 100, null)]));
+            await cut.InvokeAsync(() => cut.Instance.SetColumnFilterAsync("total", new FilterSpec("total", FilterOperator.Between, 300m, null)));
+
+            cut.Find(".dv-filter-chips .dv-filters-clear-all").Click();
+
+            Assert.Equal(new FilterSpec("total", FilterOperator.Between, 100m, null), LastFilters.Single());
+        }
+
+        [Fact]
+        public void HideAppFilterChips_leaves_app_filters_out_of_the_filter_count()
+        {
+            var cut = RenderFilterable(p => p
+                .Add(x => x.HideAppFilterChips, true)
+                .Add(x => x.Filters, [new FilterSpec("total", FilterOperator.Between, 100, null)]));
+
+            Assert.Empty(cut.FindAll(".dv-filters-button .badge"));
+        }
+
+        [Fact]
+        public async Task HideAppFilterChips_keeps_user_chips_when_the_parent_copies_FiltersChanged()
+        {
+            IRenderedComponent<DataView<Row>>? cut = null;
+            cut = RenderFilterable(p => p
+                .Add(x => x.ShowFilterChips, true)
+                .Add(x => x.HideAppFilterChips, true)
+                .Add(x => x.Filters, [new FilterSpec("total", FilterOperator.Between, 100, null)])
+                .Add(x => x.FiltersChanged, f => cut!.Render(q => q.Add(x => x.Filters, f.ToList()))));
+
+            await cut.InvokeAsync(() => cut.Instance.SetColumnFilterAsync("name", new FilterSpec("name", FilterOperator.Contains, "Row")));
+
+            Assert.Contains("Name", cut.Find(".dv-filter-chip").TextContent);
+        }
+
+        [Fact]
+        public void HideAppFilterChips_hides_chips_for_filters_from_the_State_parameter()
+        {
+            var cut = RenderFilterable(p => p
+                .Add(x => x.ShowFilterChips, true)
+                .Add(x => x.HideAppFilterChips, true)
+                .Add(x => x.State, new DataViewState { Filters = [new FilterSpec("status", FilterOperator.In, new[] { SourceTestStatus.OnHold })] }));
+
+            Assert.Equal(["status"], LastFilters.Select(f => f.Column));
+            Assert.Empty(cut.FindAll(".dv-filter-chips"));
+        }
+
+        [Fact]
         public void Row_mode_renders_a_filter_row()
         {
             var cut = RenderFilterable(p => p.Add(x => x.FilterMode, DataFilterMode.Row));

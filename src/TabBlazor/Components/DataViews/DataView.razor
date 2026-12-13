@@ -24,7 +24,7 @@
             @if (FilterChipsVisible)
             {
                 <div class="dv-filter-chips">
-                    @foreach (var filter in engine.Filters)
+                    @foreach (var filter in ChipFilters)
                     {
                         var f = filter;
                         var column = engine.Columns.FirstOrDefault(c => c.Id == f.Column);
@@ -34,7 +34,7 @@
                                     @onclick="() => SetColumnFilterAsync(f.Column, null)"></button>
                         </span>
                     }
-                    <button type="button" class="btn btn-link btn-sm p-0 dv-filters-clear-all" @onclick="ClearFiltersAsync">@Texts.ClearAllFilters</button>
+                    <button type="button" class="btn btn-link btn-sm p-0 dv-filters-clear-all" @onclick="ClearUserFiltersAsync">@Texts.ClearAllFilters</button>
                 </div>
             }
 
@@ -119,7 +119,7 @@
                     <div class="d-flex gap-2 w-100 dv-filters-sheet-footer">
                         @if (ActiveFilterCount > 0)
                         {
-                            <button type="button" class="btn flex-fill dv-filters-clear-all" @onclick="ClearFiltersAsync">@Texts.ClearAllFilters</button>
+                            <button type="button" class="btn flex-fill dv-filters-clear-all" @onclick="ClearUserFiltersAsync">@Texts.ClearAllFilters</button>
                         }
                         <button type="button" class="btn btn-primary flex-fill dv-filters-show-results" @onclick="() => SetFiltersPanelOpen(false)">@ShowResultsText</button>
                     </div>

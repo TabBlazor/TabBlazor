@@ -140,7 +140,7 @@
                     {
                         @* A sibling of the Dropdown, not a child, so clicking it cannot toggle the panel. *@
                         <button type="button" class="badge bg-red-lt dv-clear-filters" title="@texts.ClearAllFilters" aria-label="@texts.ClearAllFilters"
-                                @onclick="View.ClearFiltersAsync">
+                                @onclick="View.ClearUserFiltersAsync">
                             <Icon IconType="@InternalIcons.X" class="icon" />
                         </button>
                     }

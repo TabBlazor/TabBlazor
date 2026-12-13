@@ -343,6 +343,11 @@ public partial class DataView<TItem> : ComponentBase, IAsyncDisposable
 
         if (State != null && !State.Equals(lastState))
         {
+            if (Filters == null && (lastState == null || !DataViewState.FiltersMatch(State.Filters, lastState.Filters)))
+            {
+                appFilters = State.Filters;
+            }
+
             lastState = State;
             engine.ApplyState(State);
             reload = true;
@@ -616,7 +621,7 @@ public partial class DataView<TItem> : ComponentBase, IAsyncDisposable
     internal Task ClearSearchAndFiltersAsync()
     {
         CancelFilterDelays();
-        return engine.ClearSearchAndFiltersAsync();
+        return engine.ClearSearchAndFiltersAsync(FiltersAfterClear);
     }
 
     public async ValueTask DisposeAsync()
