@@ -68,6 +68,14 @@ public partial class DataView<TItem> : ComponentBase, IAsyncDisposable
     /// </summary>
     [Parameter] public Expression<Func<TItem, object>>? KeySelector { get; set; }
 
+    /// <summary>
+    /// Loads <see cref="ItemsProvider"/> or <see cref="Source"/> also during prerendering and static rendering, so the
+    /// HTML has rows. Defaults to false: a prerendered view then loads once, when it is interactive. Turn it on when the
+    /// app persists the prerendered data for the interactive render (or let the view do it with <see cref="PersistWith"/>),
+    /// or for static server rendering.
+    /// </summary>
+    [Parameter] public bool PrerenderLoad { get; set; }
+
     /// <summary>Sorts text with embedded numbers naturally when using <see cref="Items"/>.</summary>
     [Parameter] public bool NaturalSort { get; set; }
 
@@ -265,11 +273,12 @@ public partial class DataView<TItem> : ComponentBase, IAsyncDisposable
             {
                 OnPageLoadedInteraction(page);
                 ResetVirtualCache(page);
-                return OnPageLoaded.InvokeAsync(page);
+                return NotifyPageLoadedAsync(page);
             }
         };
         context = new DataViewContext<TItem>(this);
         OnInitializedUrlState();
+        OnInitializedPersistence();
     }
 
     protected override async Task OnParametersSetAsync()
@@ -387,13 +396,6 @@ public partial class DataView<TItem> : ComponentBase, IAsyncDisposable
         await AttachColumnResizeAsync();
         await SyncFrozenCellsAsync();
         await NotifyUrlStateAsync();
-
-        if (firstRender && columnsInitialized && !initialLoadStarted)
-        {
-            // Remote sources load after the first interactive render, so prerendering does not query twice.
-            initialLoadStarted = true;
-            await engine.LoadAsync();
-        }
     }
 
     internal void StartCollectingColumns()
@@ -461,11 +463,31 @@ public partial class DataView<TItem> : ComponentBase, IAsyncDisposable
     // Called once, while the first render batch is still running.
     internal async Task OnColumnsCollectedAsync()
     {
-        if (!initialLoadStarted && engine.Source is InMemorySource<TItem>)
+        if (initialLoadStarted || (!RendererInfo.IsInteractive && !LoadsDuringPrerender && engine.Source is not InMemorySource<TItem>))
         {
-            // Local data loads synchronously during the first render, so the first paint (and prerendering) has rows.
-            initialLoadStarted = true;
-            await engine.LoadAsync();
+            return;
+        }
+
+        initialLoadStarted = true;
+        await engine.LoadAsync(TakePersistedFirstPage());
+        await engine.WhenIdleAsync();
+    }
+
+    private async Task NotifyPageLoadedAsync(DataPage<TItem> page)
+    {
+        if (RendererInfo.IsInteractive)
+        {
+            await OnPageLoaded.InvokeAsync(page);
+            return;
+        }
+
+        try
+        {
+            await OnPageLoaded.InvokeAsync(page);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "DataView OnPageLoaded failed during prerendering.");
         }
     }
 
@@ -627,6 +649,7 @@ public partial class DataView<TItem> : ComponentBase, IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         disposed = true;
+        persistingSubscription?.Dispose();
         engine?.Dispose();
         CancelFilterDelays();
         exportCts?.Cancel();
