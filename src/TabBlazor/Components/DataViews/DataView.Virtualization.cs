@@ -15,6 +15,7 @@ public partial class DataView<TItem>
     private bool virtualExhausted;
     private bool virtualResetPending;
     private int virtualGeneration;
+    private bool virtualMeasured;
 
     [Inject] private TablerService TablerService { get; set; } = default!;
 
@@ -36,6 +37,13 @@ public partial class DataView<TItem>
     internal Virtualize<TItem>? VirtualizeComponent { get; set; }
 
     internal ElementReference ScrollContainer { get; set; }
+
+    /// <summary>
+    /// The first page renders as plain rows until Virtualize has measured the scroll box: Virtualize renders no rows
+    /// before its JS runs, so prerender and the first interactive render would show an empty list. CSS hides the
+    /// plain rows as soon as Virtualize renders its own.
+    /// </summary>
+    internal bool ShowsStaticVirtualRows => IsVirtualized && !virtualMeasured && Status == DataViewStatus.Items;
 
     /// <summary>The number of rows in the scrolling list: the total, or the loaded rows when the total is unknown.</summary>
     internal int VirtualRowCount => virtualTotal ?? virtualCache.Count;
@@ -74,6 +82,12 @@ public partial class DataView<TItem>
         }
 
         virtualResetPending = false;
+        if (!virtualMeasured)
+        {
+            // Virtualize asks for the rows itself once it has measured; refreshing before that only sets a tall spacer.
+            return;
+        }
+
         await VirtualizeComponent.RefreshDataAsync();
         // RefreshDataAsync stores the rows without rendering; this runs after the last render.
         StateHasChanged();
@@ -101,6 +115,7 @@ public partial class DataView<TItem>
         // asks again. Fetching now would start the list from a stale position.
         if (!engine.HasLoaded || engine.Error != null || engine.Items.Count == 0 || virtualCache.Count == 0)
         {
+            virtualMeasured |= request.Count > 0;
             return new ItemsProviderResult<TItem>([], 0);
         }
 
@@ -168,6 +183,9 @@ public partial class DataView<TItem>
             // More rows were loaded: update the row count in the footer.
             StateHasChanged();
         }
+
+        // Set after that render, so the plain rows stay until Virtualize has rendered its own.
+        virtualMeasured |= request.Count > 0;
         var items = new List<TItem>(Math.Max(0, Math.Min(end, count) - start));
         for (var i = start; i < end && virtualCache.TryGetValue(i, out var item); i++)
         {

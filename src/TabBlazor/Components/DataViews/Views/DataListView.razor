@@ -12,17 +12,27 @@
     @switch (View.Status)
     {
         case DataViewStatus.Items when View.IsVirtualized:
-            <Virtualize @ref="View.VirtualizeComponent" TItem="TItem" ItemsProvider="View.ProvideVirtualItemsAsync"
-                        ItemSize="View.ItemSize" OverscanCount="View.OverscanCount" Context="item">
-                <ItemContent>
-                    <DataListRow @key="View.GetRenderKey(item)" TItem="TItem" Item="item" View="View" Columns="columns" Version="engine.RenderVersion" State="View.GetRowState(item)" ItemTemplate="ItemTemplate" />
-                </ItemContent>
-                <Placeholder>
-                    <div class="list-group-item dv-placeholder-row placeholder-glow" aria-hidden="true" style="height: @(View.ItemSize)px">
-                        <div class="placeholder col-5 mb-1"></div>
-                    </div>
-                </Placeholder>
-            </Virtualize>
+            @if (RendererInfo.IsInteractive)
+            {
+                <Virtualize @ref="View.VirtualizeComponent" TItem="TItem" ItemsProvider="View.ProvideVirtualItemsAsync"
+                            ItemSize="View.ItemSize" OverscanCount="View.OverscanCount" Context="item">
+                    <ItemContent>
+                        <DataListRow @key="View.GetRenderKey(item)" TItem="TItem" Item="item" View="View" Columns="columns" Version="engine.RenderVersion" State="View.GetRowState(item)" ItemTemplate="ItemTemplate" />
+                    </ItemContent>
+                    <Placeholder>
+                        <div class="list-group-item dv-placeholder-row placeholder-glow" aria-hidden="true" style="height: @(View.ItemSize)px">
+                            <div class="placeholder col-5 mb-1"></div>
+                        </div>
+                    </Placeholder>
+                </Virtualize>
+            }
+            @if (View.ShowsStaticVirtualRows)
+            {
+                foreach (var item in engine.Items)
+                {
+                    <DataListRow @key="View.GetRenderKey(item)" TItem="TItem" Item="item" View="View" Columns="columns" Version="engine.RenderVersion" State="View.GetRowState(item)" ItemTemplate="ItemTemplate" Class="dv-static-row" />
+                }
+            }
             break;
         case DataViewStatus.Items:
             foreach (var item in engine.Items)
