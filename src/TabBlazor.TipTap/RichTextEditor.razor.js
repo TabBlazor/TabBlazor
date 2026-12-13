@@ -356,8 +356,10 @@ function editorAttributes(state) {
 function buildExtensions(tiptap, state) {
     const { extensions: on, maxLength, placeholder } = state.options;
     const basic = !!on.basic;
+    const markdownParagraph = state.options.format === 'markdown' && tiptap.Paragraph;
     const extensions = [
         tiptap.StarterKit.configure({
+            paragraph: markdownParagraph ? false : {},
             heading: basic ? { levels: [1, 2, 3] } : false,
             bold: basic ? {} : false,
             italic: basic ? {} : false,
@@ -402,6 +404,16 @@ function buildExtensions(tiptap, state) {
 
     if (state.options.format === 'markdown') {
         extensions.push(tiptap.Markdown);
+    }
+    if (state.options.format === 'markdown' && !markdownParagraph) {
+        console.warn('RichTextEditor: the TipTap bundle does not export Paragraph, so markdown does not escape block markers at the start of a paragraph.');
+    }
+    if (markdownParagraph) {
+        extensions.push(markdownParagraph.extend({
+            renderMarkdown(node, helpers, context) {
+                return escapeBlockMarkers(this.parent(node, helpers, context));
+            }
+        }));
     }
     if (on.image) {
         extensions.push(tiptap.Image.configure({ allowBase64: false, inline: false }));
@@ -537,6 +549,20 @@ function serialize(state) {
         case 'markdown': return editor.getMarkdown().replace(/\s+$/, '');
         default: return editor.getHTML();
     }
+}
+
+/**
+ * Escapes paragraph lines that would load back as another block; TipTap escapes only inline syntax (#315).
+ * Leading whitespace (indented code), list and heading markers, `---` (rule, setext underline, table delimiter row)
+ * and `===` (setext underline).
+ */
+function escapeBlockMarkers(markdown) {
+    return markdown
+        .replace(/^[ \t]/, space => space === ' ' ? '&#32;' : '&#9;')
+        .replace(/^( {0,3})([-+]|#{1,6})(?=[ \t]|$)/gm, '$1\\$2')
+        .replace(/^( {0,3}\d{1,9})([.)])(?=[ \t]|$)/gm, '$1\\$2')
+        .replace(/^([ \t|:]*)-(?=[ \t|:-]*$)/gm, '$1\\-')
+        .replace(/^( {0,3})=(?==*[ \t]*$)/gm, '$1\\=');
 }
 
 function schedule(state) {
