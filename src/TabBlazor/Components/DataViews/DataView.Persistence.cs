@@ -57,6 +57,7 @@ public partial class DataView<TItem>
                 }
 
                 writer.WriteString("cursor", engine.NextCursor);
+                writer.WriteString("start", engine.StartCursor);
                 writer.WriteStartArray("items");
                 foreach (var item in engine.Items)
                 {
@@ -97,7 +98,8 @@ public partial class DataView<TItem>
 
             var items = root.GetProperty("items").EnumerateArray().Select(e => e.Deserialize(typeInfo)!).ToList();
             int? total = root.TryGetProperty("total", out var totalElement) ? totalElement.GetInt32() : null;
-            return new DataPage<TItem>(items, total, root.GetProperty("cursor").GetString());
+            var start = root.TryGetProperty("start", out var startElement) ? startElement.GetString() : null;
+            return new DataPage<TItem>(items, total, root.GetProperty("cursor").GetString(), start);
         }
         catch (Exception ex)
         {

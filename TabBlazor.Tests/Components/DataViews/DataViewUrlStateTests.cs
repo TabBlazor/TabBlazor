@@ -89,6 +89,20 @@ namespace TabBlazor.Tests.Components.DataViews
         }
 
         [Fact]
+        public void Cursors_are_written_and_read_with_the_page()
+        {
+            var query = DataViewUrlState.ToQuery("orders.", Defaults with { Page = 3, After = "abc" }, Defaults, []);
+            var firstPage = DataViewUrlState.ToQuery("orders.", Defaults with { After = "abc" }, Defaults, []);
+            var values = DataViewUrlState.FromUri("orders.", "https://x/?orders.page=2&orders.before=xyz", Defaults)!;
+
+            Assert.Equal("abc", query["orders.after"]);
+            Assert.Null(query["orders.before"]);
+            Assert.Null(firstPage["orders.after"]);
+            Assert.Equal("xyz", values.State.Before);
+            Assert.Null(values.State.After);
+        }
+
+        [Fact]
         public void Unknown_operators_are_ignored()
         {
             Assert.Null(DataViewUrlState.ParseFilter("status", "drop:table"));
@@ -108,11 +122,12 @@ namespace TabBlazor.Tests.Components.DataViews
     {
         private NavigationManager Navigation => Services.GetRequiredService<NavigationManager>();
 
-        private IRenderedComponent<DataView<Row>> RenderUrlView(FakeSource<Row> source, Action<ComponentParameterCollectionBuilder<DataView<Row>>>? configure = null) =>
+        private IRenderedComponent<DataView<Row>> RenderUrlView(FakeSource<Row> source, Action<ComponentParameterCollectionBuilder<DataView<Row>>>? configure = null,
+            string id = "orders") =>
             Render<DataView<Row>>(p =>
             {
                 p.Add(x => x.Source, source)
-                    .Add(x => x.Id, "orders")
+                    .Add(x => x.Id, id)
                     .Add(x => x.UrlState, true)
                     .Add(x => x.PageSize, 10)
                     .Add(x => x.SearchDelay, 0)
@@ -241,6 +256,28 @@ namespace TabBlazor.Tests.Components.DataViews
             RenderUrlView(FakeSource<Row>.Answering(Row.Many(1)));
 
             Assert.Throws<InvalidOperationException>(() => RenderUrlView(FakeSource<Row>.Answering(Row.Many(1))));
+        }
+
+        [Fact]
+        public void A_url_change_by_another_view_keeps_the_cursor_pages()
+        {
+            Navigation.NavigateTo("/");
+            var calculationsSource = CursorSource();
+            var projectsSource = CursorSource();
+            var calculations = RenderUrlView(calculationsSource, id: "calculations");
+            var projects = RenderUrlView(projectsSource, id: "projects");
+
+            calculations.Find(".dv-pager li:last-child button").Click();
+            projects.Find(".dv-pager li:last-child button").Click();
+
+            Assert.Equal(PageRequest.Cursor("10", 10), projectsSource.Last.Request.Page);
+            Assert.Contains("projects.page=2", Navigation.Uri);
+            Assert.Contains("calculations.page=2", Navigation.Uri);
+
+            calculations.Find(".dv-pager li:last-child button").Click();
+
+            Assert.Equal(PageRequest.Cursor("20", 10), calculationsSource.Last.Request.Page);
+            Assert.Contains("calculations.page=3", Navigation.Uri);
         }
 
         [Fact]
@@ -385,6 +422,122 @@ namespace TabBlazor.Tests.Components.DataViews
             await disposing;
 
             Assert.NotNull(second.Instance);
+        }
+
+        private static FakeSource<Row> CursorSource(int rows = 30, bool canPageBack = true)
+        {
+            var memory = new InMemorySource<Row>(Row.Many(rows), new InMemorySourceOptions { PagingMode = PagingMode.Cursor, IncludeTotalCount = false });
+            return new FakeSource<Row>
+            {
+                PagingMode = PagingMode.Cursor,
+                Respond = r => canPageBack ? memory.GetPage(r) : memory.GetPage(r) with { StartCursor = null }
+            };
+        }
+
+        [Fact]
+        public void Cursor_pages_write_their_cursor_to_the_url()
+        {
+            Navigation.NavigateTo("/orders");
+            var cut = RenderUrlView(CursorSource());
+
+            cut.Find(".dv-pager li:last-child button").Click();
+
+            Assert.Contains("orders.page=2", Navigation.Uri);
+            Assert.Contains("orders.after=10", Navigation.Uri);
+        }
+
+        [Fact]
+        public void A_cursor_page_in_the_url_loads_with_one_request()
+        {
+            Navigation.NavigateTo("/orders?orders.page=3&orders.after=20");
+            var source = CursorSource();
+
+            var cut = RenderUrlView(source);
+
+            Assert.Equal(PageRequest.Cursor("20", 10), source.Calls.Single().Request.Page);
+            Assert.Equal(3, cut.Instance.CurrentState.Page);
+            Assert.Contains("Row 21", cut.Markup);
+            Assert.Equal("http://localhost/orders?orders.page=3&orders.after=20", Navigation.Uri);
+        }
+
+        [Fact]
+        public void Previous_from_a_restored_cursor_page_pages_back_with_the_start_cursor()
+        {
+            Navigation.NavigateTo("/orders?orders.page=3&orders.after=20");
+            var source = CursorSource();
+            var cut = RenderUrlView(source);
+
+            cut.Find(".dv-pager li:first-child button").Click();
+
+            Assert.Equal(PageRequest.CursorBefore("21", 10), source.Last.Request.Page);
+            Assert.Contains("Showing 11–20", cut.Find(".dv-showing").TextContent);
+            Assert.Contains("orders.page=2", Navigation.Uri);
+            Assert.Contains("orders.before=21", Navigation.Uri);
+            Assert.DoesNotContain("orders.after", Navigation.Uri);
+
+            cut.Find(".dv-pager li:first-child button").Click();
+
+            Assert.Equal(PageRequest.Cursor(null, 10), source.Last.Request.Page);
+            Assert.Equal("http://localhost/orders", Navigation.Uri);
+
+            cut.Find(".dv-pager li:last-child button").Click();
+            Assert.Equal(PageRequest.Cursor("10", 10), source.Last.Request.Page);
+        }
+
+        [Fact]
+        public void Previous_goes_to_the_first_page_when_the_source_cannot_page_back()
+        {
+            Navigation.NavigateTo("/orders?orders.page=3&orders.after=20");
+            var source = CursorSource(canPageBack: false);
+            var cut = RenderUrlView(source);
+
+            cut.Find(".dv-pager li:first-child button").Click();
+
+            Assert.Equal(PageRequest.Cursor(null, 10), source.Last.Request.Page);
+            Assert.Equal(1, cut.Instance.CurrentState.Page);
+            Assert.Equal("http://localhost/orders", Navigation.Uri);
+        }
+
+        [Fact]
+        public void A_cursor_page_without_its_cursor_shows_the_first_page_and_corrects_the_url()
+        {
+            Navigation.NavigateTo("/orders?orders.page=2&orders.q=Row");
+            var source = CursorSource();
+
+            var cut = RenderUrlView(source);
+
+            Assert.Equal(PageRequest.Cursor(null, 10), source.Calls.Single().Request.Page);
+            Assert.Equal(1, cut.Instance.CurrentState.Page);
+            Assert.Equal("http://localhost/orders?orders.q=Row", Navigation.Uri);
+        }
+
+        [Theory]
+        [InlineData("bad")]
+        [InlineData("100")]
+        public void A_cursor_from_the_url_that_cannot_load_starts_over_on_the_first_page(string after)
+        {
+            Navigation.NavigateTo($"/orders?orders.page=4&orders.after={after}");
+            var source = CursorSource();
+
+            var cut = RenderUrlView(source);
+
+            cut.WaitForAssertion(() => Assert.Equal(PageRequest.Cursor(null, 10), source.Last.Request.Page));
+            cut.WaitForAssertion(() => Assert.Contains("Row 1", cut.Markup));
+            Assert.Equal(1, cut.Instance.CurrentState.Page);
+            Assert.Equal("http://localhost/orders", Navigation.Uri);
+        }
+
+        [Fact]
+        public async Task Back_to_a_cursor_page_loads_it_with_its_cursor()
+        {
+            Navigation.NavigateTo("/orders");
+            var source = CursorSource();
+            var cut = RenderUrlView(source);
+
+            await cut.InvokeAsync(() => Navigation.NavigateTo("/orders?orders.page=2&orders.before=21"));
+
+            cut.WaitForAssertion(() => Assert.Equal(PageRequest.CursorBefore("21", 10), source.Last.Request.Page));
+            Assert.Equal(2, cut.Instance.CurrentState.Page);
         }
     }
 }

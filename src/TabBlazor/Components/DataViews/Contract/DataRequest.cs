@@ -31,9 +31,12 @@ public sealed record DataRequest(
 
 /// <summary>
 /// The page to load. For <see cref="PagingMode.Offset"/> use <see cref="Skip"/> and <see cref="Take"/>; for
-/// <see cref="PagingMode.Cursor"/> use <see cref="After"/> and <see cref="First"/> (the same value as Take).
+/// <see cref="PagingMode.Cursor"/> use <see cref="After"/> and <see cref="First"/> (the same value as Take). When
+/// <see cref="Before"/> is set, load the <see cref="Take"/> rows just before that cursor instead (GraphQL
+/// <c>last</c>/<c>before</c>), in the same order as paging forward. Before is a
+/// <see cref="DataPage{TItem}.StartCursor"/> the source returned, so only sources that return one get it.
 /// </summary>
-public sealed record PageRequest(PagingMode Mode, int Skip, int Take, string? After = null)
+public sealed record PageRequest(PagingMode Mode, int Skip, int Take, string? After = null, string? Before = null)
 {
     /// <summary>The page size for cursor paging (same as <see cref="Take"/>).</summary>
     [JsonIgnore] public int First => Take;
@@ -41,6 +44,9 @@ public sealed record PageRequest(PagingMode Mode, int Skip, int Take, string? Af
     public static PageRequest Offset(int skip, int take) => new(PagingMode.Offset, skip, take);
 
     public static PageRequest Cursor(string? after, int first) => new(PagingMode.Cursor, 0, first, after);
+
+    /// <summary>The <paramref name="last"/> rows before a <see cref="DataPage{TItem}.StartCursor"/>.</summary>
+    public static PageRequest CursorBefore(string before, int last) => new(PagingMode.Cursor, 0, last, null, before);
 }
 
 /// <summary>Sort by one column, referred to by <see cref="DataColumnInfo.Id"/>.</summary>
@@ -262,7 +268,12 @@ public sealed record DataColumnInfo(
 /// <param name="Items">The rows of the page.</param>
 /// <param name="TotalCount">The total number of matching rows, or null when unknown (the pager then shows next/previous only).</param>
 /// <param name="NextCursor">For cursor paging: the cursor of the next page, or null when this is the last page.</param>
-public sealed record DataPage<TItem>(IReadOnlyList<TItem> Items, int? TotalCount, string? NextCursor = null)
+/// <param name="StartCursor">
+/// For cursor paging: the cursor of the page's first row (GraphQL <c>pageInfo.startCursor</c>), which the view sends as
+/// <see cref="PageRequest.Before"/> to load the page before it. Leave it null when the source cannot page back: the
+/// view then goes back only to pages whose cursor it has seen.
+/// </param>
+public sealed record DataPage<TItem>(IReadOnlyList<TItem> Items, int? TotalCount, string? NextCursor = null, string? StartCursor = null)
 {
     /// <summary>An empty page with a total of zero.</summary>
     public static DataPage<TItem> Empty { get; } = new([], 0);

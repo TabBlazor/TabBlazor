@@ -68,6 +68,7 @@ public partial class DataView<TItem>
         }
 
         notifyUrlStatePending = false;
+        RemoveUrlPageWhenNotShown();
         lastState = engine.GetState();
         await StateChanged.InvokeAsync(lastState);
         await NotifyFiltersChangedAsync(lastFiltersParameter ?? []);
@@ -140,6 +141,30 @@ public partial class DataView<TItem>
         Navigation.NavigateTo(uri, new NavigationOptions { ReplaceHistoryEntry = !push });
     }
 
+    // A cursor page in the URL without its cursor opens on the first page: the URL must not name another page. Only the
+    // page keys change, so a current item that has not loaded yet stays in the URL.
+    private void RemoveUrlPageWhenNotShown()
+    {
+        if (!UrlState || disposed || !RendererInfo.IsInteractive || engine.PageIndex > 0)
+        {
+            return;
+        }
+
+        var uri = Navigation.GetUriWithQueryParameters(new Dictionary<string, object?>
+        {
+            [urlPrefix + "page"] = null,
+            [urlPrefix + "after"] = null,
+            [urlPrefix + "before"] = null
+        });
+        if (uri == Navigation.Uri)
+        {
+            return;
+        }
+
+        lastWrittenUri = uri;
+        Navigation.NavigateTo(uri, new NavigationOptions { ReplaceHistoryEntry = true });
+    }
+
     // Back and forward: apply the state from the URL and reload.
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
@@ -159,6 +184,7 @@ public partial class DataView<TItem>
             var viewBefore = CurrentView;
             ApplyUrlValues(values);
             lastUrlState = engine.GetState();
+            RemoveUrlPageWhenNotShown();
             if (!lastUrlState.Equals(before))
             {
                 lastState = lastUrlState;

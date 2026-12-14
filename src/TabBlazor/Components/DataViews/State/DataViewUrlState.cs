@@ -19,6 +19,7 @@ public sealed record DataViewUrlValues(DataViewState State, string? View, string
 /// <summary>
 /// Reads and writes a DataView's state in the query string:
 /// <c>orders.q=odi&amp;orders.sort=-orderDate&amp;orders.page=3&amp;orders.size=50&amp;orders.f.status=in:Open,Closed</c>.
+/// With cursor paging the page's cursor is written too (<c>orders.after</c> or <c>orders.before</c>).
 /// Values use the invariant culture and ISO 8601 dates. Only values that differ from the defaults are written.
 /// </summary>
 public static partial class DataViewUrlState
@@ -58,6 +59,8 @@ public static partial class DataViewUrlState
             [prefix + "q"] = search == NormalizeSearch(defaults.Search) ? null : search ?? string.Empty,
             [prefix + "sort"] = state.Sorts.SequenceEqual(defaults.Sorts) ? null : FormatSorts(state.Sorts),
             [prefix + "page"] = state.Page <= 1 ? null : state.Page.ToString(CultureInfo.InvariantCulture),
+            [prefix + "after"] = state.Page <= 1 ? null : state.After,
+            [prefix + "before"] = state.Page <= 1 ? null : state.Before,
             [prefix + "size"] = state.PageSize == defaults.PageSize ? null : state.PageSize.ToString(CultureInfo.InvariantCulture),
             [prefix + "view"] = view,
             [prefix + "current"] = current,
@@ -152,13 +155,16 @@ public static partial class DataViewUrlState
             PageSize = size,
             Sorts = sorts,
             Search = query.TryGetValue(prefix + "q", out var search) ? search : defaults.Search,
-            Filters = filters
+            Filters = filters,
+            After = Get("after") is { Length: > 0 } after ? after : null,
+            Before = Get("before") is { Length: > 0 } before ? before : null
         };
         return new DataViewUrlValues(state, Get("view"), Get("current"));
     }
 
     private static bool IsOwnKey(string key) =>
-        key is "q" or "sort" or "page" or "size" or "view" or "current" or "f" || key.StartsWith("f.", StringComparison.Ordinal);
+        key is "q" or "sort" or "page" or "after" or "before" or "size" or "view" or "current" or "f" ||
+        key.StartsWith("f.", StringComparison.Ordinal);
 
     public static FilterSpec? ParseFilter(string column, string? text)
     {

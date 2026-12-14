@@ -66,7 +66,14 @@ public sealed class InMemorySource<TItem> : IDataViewSource<TItem>
         var all = query as IList<TItem> ?? query.ToList();
         int skip;
         int take = Math.Max(0, request.Page.Take);
-        if (request.Page.Mode == PagingMode.Cursor)
+        if (request.Page.Mode == PagingMode.Cursor && !string.IsNullOrEmpty(request.Page.Before))
+        {
+            // A row's cursor is its 1-based position: the rows before cursor n end at index n - 1.
+            var end = Math.Clamp(int.Parse(request.Page.Before, NumberStyles.Integer, CultureInfo.InvariantCulture) - 1, 0, all.Count);
+            skip = Math.Max(0, end - take);
+            take = end - skip;
+        }
+        else if (request.Page.Mode == PagingMode.Cursor)
         {
             skip = string.IsNullOrEmpty(request.Page.After)
                 ? 0
@@ -79,12 +86,18 @@ public sealed class InMemorySource<TItem> : IDataViewSource<TItem>
 
         var pageItems = all.Skip(skip).Take(take).ToList();
         string? nextCursor = null;
+        string? startCursor = null;
         if (request.Page.Mode == PagingMode.Cursor && skip + take < all.Count)
         {
             nextCursor = (skip + take).ToString(CultureInfo.InvariantCulture);
         }
 
-        return new DataPage<TItem>(pageItems, options.IncludeTotalCount ? all.Count : null, nextCursor);
+        if (request.Page.Mode == PagingMode.Cursor && pageItems.Count > 0)
+        {
+            startCursor = (skip + 1).ToString(CultureInfo.InvariantCulture);
+        }
+
+        return new DataPage<TItem>(pageItems, options.IncludeTotalCount ? all.Count : null, nextCursor, startCursor);
     }
 
     private IEnumerable<TItem> ApplySearch(IEnumerable<TItem> query, DataRequest request, SearchSpec search)
