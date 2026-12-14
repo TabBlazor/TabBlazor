@@ -18,6 +18,19 @@ public class CursorSourceTests(GraphQLServerFixture server)
                 .Include(c => c!.Nodes!.Select(i => i.Customer)));
 
     protected override int IdOf(TestItem item) => item.Id;
+
+    [Fact]
+    public async Task Pages_back_with_last_and_before()
+    {
+        var first = await Source.GetPageAsync(Request(PageRequest.Cursor(null, 5)), CancellationToken.None);
+        var second = await Source.GetPageAsync(Request(PageRequest.Cursor(first.NextCursor, 5)), CancellationToken.None);
+
+        var back = await Source.GetPageAsync(Request(PageRequest.CursorBefore(second.StartCursor!, 5)), CancellationToken.None);
+
+        Assert.NotNull(second.StartCursor);
+        Assert.Equal(Enumerable.Range(1, 5), back.Items.Select(IdOf));
+        Assert.Equal(first.NextCursor, back.NextCursor);
+    }
 }
 
 /// <summary>The shared source tests against HotChocolate, cursor paging without a total.</summary>

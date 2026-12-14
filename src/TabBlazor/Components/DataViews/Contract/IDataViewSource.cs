@@ -6,7 +6,10 @@ public enum PagingMode
 {
     /// <summary>Skip/take paging: numbered pages, jumping to any page is allowed.</summary>
     Offset,
-    /// <summary>Cursor paging: next and previous only; the view caches the cursor of each visited page.</summary>
+    /// <summary>
+    /// Cursor paging: next and previous only. The view caches the cursor of each visited page, and pages back from a
+    /// page it has not come forward to (one restored from a URL) with <see cref="DataPage{TItem}.StartCursor"/>.
+    /// </summary>
     Cursor
 }
 

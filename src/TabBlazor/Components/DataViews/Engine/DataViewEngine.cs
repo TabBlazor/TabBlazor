@@ -15,8 +15,13 @@ internal sealed class DataViewEngine<TItem> : IDisposable
     private readonly TimeProvider timeProvider;
     private readonly ILogger logger;
 
-    // Cursor of each visited page: cursors[i] is the "after" cursor for page i (null for the first page).
-    private readonly List<string?> cursors = [null];
+    // With cursor paging, how to load each known page after the first: after the end of the page before it, or before
+    // the start of the page after it. The first page always loads with no cursor.
+    private readonly Dictionary<int, PageRequest> cursorPages = [];
+
+    // The current page came from a state (a URL or a bound State) and has not loaded yet: if its cursor fails, the
+    // view starts over on the first page.
+    private bool pageFromState;
 
     // One call to the source at a time: loads and extra fetches (virtual scrolling) take turns.
     private readonly SemaphoreSlim sourceGate = new(1, 1);
@@ -67,6 +72,7 @@ internal sealed class DataViewEngine<TItem> : IDisposable
     public IReadOnlyList<TItem> Items { get; private set; } = [];
     public int? TotalCount { get; private set; }
     public string? NextCursor { get; private set; }
+    public string? StartCursor { get; private set; }
     public bool HasLoaded { get; private set; }
     public bool IsLoading { get; private set; }
     public Exception? Error { get; private set; }
@@ -199,8 +205,8 @@ internal sealed class DataViewEngine<TItem> : IDisposable
     {
         PageIndex = 0;
         lastKnownPageIndex = null;
-        cursors.Clear();
-        cursors.Add(null);
+        cursorPages.Clear();
+        pageFromState = false;
     }
 
     /// <summary>Builds the request for the current state, or for another page of it.</summary>
@@ -220,9 +226,9 @@ internal sealed class DataViewEngine<TItem> : IDisposable
         var searchColumns = Columns.Where(c => c.Searchable).Select(c => c.Id).ToList();
         var search = searchColumns.Count == 0 ? null : SearchSpec.Parse(SearchText, SearchMode, searchColumns, MaxSearchTerms);
 
-        var page = PagingMode == PagingMode.Cursor
-            ? PageRequest.Cursor(cursors[Math.Min(PageIndex, cursors.Count - 1)], PageSize)
-            : PageRequest.Offset(PageIndex * PageSize, PageSize);
+        var page = PagingMode == PagingMode.Offset
+            ? PageRequest.Offset(PageIndex * PageSize, PageSize)
+            : cursorPages.GetValueOrDefault(PageIndex) ?? PageRequest.Cursor(null, PageSize);
 
         return new DataRequest(pageOverride ?? page, sorts, search, Filters, requestColumns);
     }
@@ -318,6 +324,13 @@ internal sealed class DataViewEngine<TItem> : IDisposable
 
         IsLoading = false;
         LastRequest = request;
+        if (error != null && pageFromState && PageIndex > 0)
+        {
+            logger.LogWarning(error, "DataView could not load page {Page} with the cursor from its state; it shows the first page.", PageIndex + 1);
+            await StartOverOnFirstPageAsync();
+            return;
+        }
+
         if (error != null)
         {
             logger.LogError(error, "DataView failed to load data.");
@@ -327,20 +340,24 @@ internal sealed class DataViewEngine<TItem> : IDisposable
         }
 
         page ??= DataPage<TItem>.Empty;
+        pageFromState = false;
         Error = null;
         Items = page.Items ?? [];
         TotalCount = page.TotalCount;
         NextCursor = page.NextCursor;
+        StartCursor = page.StartCursor;
         HasLoaded = true;
         RenderVersion++;
         if (PagingMode == PagingMode.Cursor)
         {
-            while (cursors.Count <= PageIndex + 1)
+            if (Items.Count == 0 && PageIndex > 0)
             {
-                cursors.Add(null);
+                // A cursor past the end (rows were removed since the cursor was made).
+                await StartOverOnFirstPageAsync();
+                return;
             }
 
-            cursors[PageIndex + 1] = NextCursor;
+            RememberCursorPages();
         }
 
         // A page past the end (the last row of the last page was removed, or a full page had no successor):
@@ -368,6 +385,32 @@ internal sealed class DataViewEngine<TItem> : IDisposable
         {
             await PageLoaded(page);
         }
+    }
+
+    private void RememberCursorPages()
+    {
+        if (NextCursor == null)
+        {
+            cursorPages.Remove(PageIndex + 1);
+        }
+        else
+        {
+            cursorPages[PageIndex + 1] = PageRequest.Cursor(NextCursor, PageSize);
+        }
+
+        // A page reached forward keeps its "after" cursor: it loads the same rows the user saw.
+        if (PageIndex > 1 && StartCursor != null && !cursorPages.ContainsKey(PageIndex - 1))
+        {
+            cursorPages[PageIndex - 1] = PageRequest.CursorBefore(StartCursor, PageSize);
+        }
+    }
+
+    private async Task StartOverOnFirstPageAsync()
+    {
+        PageIndex = 0;
+        pageFromState = false;
+        await OnUserStateChangedAsync();
+        _ = LoadAsync();
     }
 
     /// <summary>
@@ -577,9 +620,8 @@ internal sealed class DataViewEngine<TItem> : IDisposable
         pageIndex = Math.Max(0, pageIndex);
         if (PagingMode == PagingMode.Cursor)
         {
-            // Only visited pages and the next one have a known cursor.
-            pageIndex = Math.Min(pageIndex, cursors.Count - 1);
-            if (pageIndex > 0 && pageIndex == cursors.Count - 1 && cursors[pageIndex] == null)
+            // Only the first page and the pages next to visited ones have a known cursor.
+            while (pageIndex > 0 && pageIndex != PageIndex && !cursorPages.ContainsKey(pageIndex))
             {
                 pageIndex--;
             }
@@ -618,21 +660,29 @@ internal sealed class DataViewEngine<TItem> : IDisposable
 
     private Task OnUserStateChangedAsync() => StateChanged?.Invoke() ?? Task.CompletedTask;
 
-    public DataViewState GetState() => new()
+    public DataViewState GetState()
     {
-        Page = PageIndex + 1,
-        PageSize = PageSize,
-        Sorts = Sort == null ? [] : [Sort],
-        Search = SearchText,
-        Filters = Filters
-    };
+        var cursorPage = PagingMode == PagingMode.Cursor ? cursorPages.GetValueOrDefault(PageIndex) : null;
+        return new DataViewState
+        {
+            Page = PageIndex + 1,
+            PageSize = PageSize,
+            Sorts = Sort == null ? [] : [Sort],
+            Search = SearchText,
+            Filters = Filters,
+            After = cursorPage?.After,
+            Before = cursorPage?.Before
+        };
+    }
 
     /// <summary>
-    /// Applies a state, ignoring sorts on unknown or non-sortable columns. With cursor paging only the first page
-    /// can be restored. Does not load.
+    /// Applies a state, ignoring sorts on unknown or non-sortable columns. With cursor paging a page after the first
+    /// is restored only with its cursor (<see cref="DataViewState.After"/> or <see cref="DataViewState.Before"/>).
+    /// The state the view already shows keeps its paging, with the cursors of the visited pages. Does not load.
     /// </summary>
     public void ApplyState(DataViewState state)
     {
+        var shown = GetState();
         if (state.PageSize > 0)
         {
             PageSize = state.PageSize;
@@ -655,10 +705,25 @@ internal sealed class DataViewEngine<TItem> : IDisposable
         SearchText = string.IsNullOrWhiteSpace(state.Search) ? null : state.Search;
         SearchInput = SearchText ?? string.Empty;
         Filters = SanitizeFilters(state.Filters);
+        var pageIndex = Math.Max(0, state.Page - 1);
+        if (GetState().Equals(shown) && pageIndex == PageIndex &&
+            (PagingMode == PagingMode.Offset || (state.After == shown.After && state.Before == shown.Before)))
+        {
+            return;
+        }
+
         ResetPaging();
         if (PagingMode == PagingMode.Offset)
         {
-            PageIndex = Math.Max(0, state.Page - 1);
+            PageIndex = pageIndex;
+        }
+        else if (pageIndex > 0 && (!string.IsNullOrEmpty(state.After) || !string.IsNullOrEmpty(state.Before)))
+        {
+            PageIndex = pageIndex;
+            cursorPages[pageIndex] = !string.IsNullOrEmpty(state.After)
+                ? PageRequest.Cursor(state.After, PageSize)
+                : PageRequest.CursorBefore(state.Before!, PageSize);
+            pageFromState = true;
         }
     }
 

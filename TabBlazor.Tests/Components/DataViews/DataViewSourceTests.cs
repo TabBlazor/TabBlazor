@@ -224,6 +224,29 @@ namespace TabBlazor.Tests.Components.DataViews
         }
 
         [Fact]
+        public async Task Cursor_paging_goes_back_with_the_start_cursor_when_reported()
+        {
+            if (Source.PagingMode != PagingMode.Cursor)
+            {
+                return;
+            }
+
+            var first = await Source.GetPageAsync(Request(PageRequest.Cursor(null, 7)), CancellationToken.None);
+            var second = await Source.GetPageAsync(Request(PageRequest.Cursor(first.NextCursor, 7)), CancellationToken.None);
+            var third = await Source.GetPageAsync(Request(PageRequest.Cursor(second.NextCursor, 7)), CancellationToken.None);
+            if (third.StartCursor == null)
+            {
+                return;
+            }
+
+            var back = await Source.GetPageAsync(Request(PageRequest.CursorBefore(third.StartCursor, 7)), CancellationToken.None);
+            var forward = await Source.GetPageAsync(Request(PageRequest.Cursor(back.NextCursor, 7)), CancellationToken.None);
+
+            Assert.Equal(second.Items.Select(IdOf), back.Items.Select(IdOf));
+            Assert.Equal(third.Items.Select(IdOf), forward.Items.Select(IdOf));
+        }
+
+        [Fact]
         public async Task Total_count_is_the_number_of_matching_rows_when_reported()
         {
             var all = await Source.GetPageAsync(Request(FirstPage(5)), CancellationToken.None);

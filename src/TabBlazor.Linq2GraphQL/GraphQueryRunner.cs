@@ -8,7 +8,8 @@ using System.Text.RegularExpressions;
 namespace TabBlazor.Linq2GraphQL;
 
 /// <summary>One page read from a generated connection (cursor) or collection segment (offset) type.</summary>
-internal sealed record GraphQLPageResult<TNode>(IReadOnlyList<TNode> Items, int? TotalCount, bool HasNextPage, string? EndCursor);
+internal sealed record GraphQLPageResult<TNode>(IReadOnlyList<TNode> Items, int? TotalCount, bool HasNextPage, string? EndCursor,
+    string? StartCursor = null);
 
 /// <summary>
 /// Runs the query a page function returns (<c>GraphCursorQuery&lt;TConnection&gt;</c> or <c>GraphQuery&lt;TSegment&gt;</c>)
@@ -55,7 +56,39 @@ internal static class GraphQueryRunner
         var pageInfo = shape.PageInfo?.GetValue(result);
         var hasNext = pageInfo?.GetType().GetProperty("HasNextPage")?.GetValue(pageInfo) is true;
         var endCursor = pageInfo?.GetType().GetProperty("EndCursor")?.GetValue(pageInfo) as string;
-        return new GraphQLPageResult<TNode>(items, total, hasNext, endCursor);
+        var startCursor = pageInfo?.GetType().GetProperty("StartCursor")?.GetValue(pageInfo) as string;
+        return new GraphQLPageResult<TNode>(items, total, hasNext, endCursor, startCursor);
+    }
+
+    /// <summary>True when a cursor query has the <c>last</c> and <c>before</c> arguments, so it can page back.</summary>
+    public static bool CanPageBack(object query) => Argument(query, "last") != null && Argument(query, "before") != null;
+
+    /// <summary>Asks a cursor query for the <paramref name="last"/> rows before a cursor, as Linq2GraphQL's own pager does.</summary>
+    public static void PageBack(object query, int last, string before)
+    {
+        SetArgument(query, "first", null);
+        SetArgument(query, "after", null);
+        SetArgument(query, "last", last);
+        SetArgument(query, "before", before);
+    }
+
+    private static object? Argument(object query, string graphName)
+    {
+        var node = query.GetType().GetProperty("QueryNode")?.GetValue(query);
+        if (node?.GetType().GetProperty("Arguments")?.GetValue(node) is not IEnumerable arguments)
+        {
+            return null;
+        }
+
+        return arguments.Cast<object?>().FirstOrDefault(a => a?.GetType().GetProperty("GraphName")?.GetValue(a) as string == graphName);
+    }
+
+    private static void SetArgument(object query, string graphName, object? value)
+    {
+        if (Argument(query, graphName) is { } argument)
+        {
+            argument.GetType().GetProperty("Value")!.SetValue(argument, value);
+        }
     }
 
     /// <summary>Executes a batch from a generated client's <c>CreateBatch()</c>.</summary>

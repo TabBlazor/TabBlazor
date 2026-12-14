@@ -23,10 +23,21 @@ public sealed record DataViewState
     /// <summary>The column filters.</summary>
     public IReadOnlyList<FilterSpec> Filters { get; init; } = [];
 
+    /// <summary>
+    /// With cursor paging: the cursor that loads <see cref="Page"/> (its <see cref="PageRequest.After"/>). A cursor
+    /// source restores a page after the first only with this or <see cref="Before"/>; without them it starts on page 1.
+    /// </summary>
+    public string? After { get; init; }
+
+    /// <summary>With cursor paging: the cursor that loads <see cref="Page"/> paging back (its <see cref="PageRequest.Before"/>).</summary>
+    public string? Before { get; init; }
+
     public bool Equals(DataViewState? other) =>
         other is not null &&
         Page == other.Page &&
         PageSize == other.PageSize &&
+        After == other.After &&
+        Before == other.Before &&
         string.Equals(Search ?? string.Empty, other.Search ?? string.Empty, StringComparison.Ordinal) &&
         Sorts.SequenceEqual(other.Sorts) &&
         Filters.SequenceEqual(other.Filters, FilterSpecComparer.Instance);

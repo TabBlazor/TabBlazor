@@ -152,11 +152,24 @@ public sealed class Linq2GraphQLSource<TNode, TFilter, TSort> : IDataViewSource<
         var sort = (List<TSort>?)convention.BuildSort(typeof(TSort), request.Sorts, paths);
         var graphQuery = query(request.Page, (TFilter?)filter, sort)
                          ?? throw new InvalidOperationException("The page function returned no query.");
+        var canPageBack = PagingMode == PagingMode.Cursor && GraphQueryRunner.CanPageBack(graphQuery);
+        if (request.Page.Before != null)
+        {
+            if (!canPageBack)
+            {
+                throw new InvalidOperationException("The page function's query has no 'last' and 'before' arguments, so it cannot page back.");
+            }
+
+            GraphQueryRunner.PageBack(graphQuery, request.Page.Take, request.Page.Before);
+        }
+
         var batch = createBatch?.Invoke(request);
         var result = await GraphQueryRunner.ExecuteAsync<TNode>(graphQuery, NodeFieldsFor(request), batch, cancellationToken).ConfigureAwait(false);
 
-        var nextCursor = PagingMode == PagingMode.Cursor && result.HasNextPage ? result.EndCursor : null;
-        return new DataPage<TNode>(result.Items, result.TotalCount, nextCursor);
+        // Paging back, the rows after 'before' exist whatever the server reports as hasNextPage.
+        var hasNextPage = result.HasNextPage || request.Page.Before != null;
+        var nextCursor = PagingMode == PagingMode.Cursor && hasNextPage ? result.EndCursor : null;
+        return new DataPage<TNode>(result.Items, result.TotalCount, nextCursor, canPageBack ? result.StartCursor : null);
     }
 
     private IReadOnlyList<PropertyInfo[]>? NodeFieldsFor(DataRequest request)
