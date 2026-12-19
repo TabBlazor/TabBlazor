@@ -10,7 +10,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\docs\Tabler.Docs\Tabler.Docs.csproj" />
+    <!-- The library only: referencing the docs site would make the generator
+         unbuildable whenever its own output does not compile. -->
+    <ProjectReference Include="..\..\src\TabBlazor\TabBlazor.csproj" />
   </ItemGroup>
 
 </Project>

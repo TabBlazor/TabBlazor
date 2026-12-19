@@ -36,7 +36,21 @@
   <RowCol Auto>
         <div class="form-group">
             <label>Search</label>
-            <input class="form-control" type="text" value="@searchText" @oninput="Search" />
+            <input class="form-control" type="text" placeholder="name, tag or category" value="@searchText" @oninput="Search" />
+        </div>
+      </RowCol>
+
+  <RowCol Auto>
+        <div class="form-group">
+            <label>Category</label>
+            <Select Items="categories" @bind-SelectedValue="category" Updated="SearchIcons" TextExpression="e => e" />
+        </div>
+      </RowCol>
+
+  <RowCol Auto>
+        <div class="form-group">
+            <label>Style</label>
+            <Select Items="styles" @bind-SelectedValue="style" Updated="SearchIcons" TextExpression="e => e" />
         </div>
       </RowCol>
 </Row>
@@ -83,7 +97,7 @@
             <Microsoft.AspNetCore.Components.Web.Virtualization.Virtualize Items="@filteredIcons.Batch(GetRowCount()).ToList()" Context="icons">
                 @foreach (var icon in icons)
                 {
-                    <span title="@($"{icon.Name} - {icon.IconType.Provider}")">
+                    <span title="@icon.Tooltip">
                         <label class="me-1 mt-1">
                             <input type="checkbox" class="form-selectgroup-input" checked="@IsSelected(icon)" @onchange="@((e) => SelectIcon(icon))">
                             <span class="form-selectgroup-label">
