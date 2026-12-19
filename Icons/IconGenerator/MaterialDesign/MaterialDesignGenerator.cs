@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,15 +9,15 @@ using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using TabBlazor;
-using Tabler.Docs.Icons;
 
 namespace IconGenerator.MaterialDesign
 {
     public static class MaterialDesignGenerator
     {
 
-        public static async Task<IEnumerable<GeneratedIcon>> GenerateIcons()
+        public static async Task<IEnumerable<GeneratedIcon>> GenerateIcons(string outputDirectory = null)
         {
+            outputDirectory ??= RepoPaths.DocsIcons;
             var icons = new List<GeneratedIcon>();
             var url = "https://raw.githubusercontent.com/Templarian/MaterialDesign-SVG/master/meta.json";
             var client = new HttpClient();
@@ -31,7 +31,12 @@ namespace IconGenerator.MaterialDesign
                 {
                     Name = iconMeta.Name,
                     Author = iconMeta.Author,
-                    Tags = iconMeta.Tags
+                    // Aliases are alternative names, so they search like tags.
+                    Tags = (iconMeta.Tags ?? new List<string>())
+                        .Concat(iconMeta.Aliases ?? new List<string>())
+                        .ToList(),
+                    Version = iconMeta.Version ?? "",
+                    Unicode = iconMeta.CodePoint ?? ""
                 };
 
                 var iconUrl = $"https://unpkg.com/@mdi/svg/svg/{iconMeta.Name}.svg";
@@ -41,7 +46,9 @@ namespace IconGenerator.MaterialDesign
                 Console.WriteLine($"Icon '{icon.Name}' added");
             }
 
-            Utilities.GenerateIconsFile("MaterialDesignIcons", icons);
+            const string source = "@mdi/svg via Templarian/MaterialDesign-SVG";
+            Utilities.WriteIconClass(outputDirectory, "MDIcons", source, icons);
+            Utilities.WriteIconMetadata(outputDirectory, "MDIconsMetadata", source, icons);
 
             return icons;
         }

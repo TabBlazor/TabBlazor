@@ -78,7 +78,7 @@ Tabler CSS framework. Custom styles in `src/TabBlazor/wwwroot/css/tabblazor.scss
 - `TabBlazor.Tests/` — xUnit tests
 - `TabBlazor.Linq2GraphQL.Tests/` — adapter tests against an in-process HotChocolate server (see its README to regenerate the client)
 - `TabBlazor.TrimTest/` — small Blazor WebAssembly app published with `TrimMode=full`. CI fails on TabBlazor trim warnings; `e2e/trimmed-app.spec.mjs` runs it
-- `Icons/IconGenerator/` — Tool to generate icon components
+- `Icons/IconGenerator/` — Regenerates the docs site's icon and flag classes from upstream; see its README. Monthly bump via `.github/workflows/update-icons.yml`
 
 ## Testing
 
@@ -96,6 +96,7 @@ xUnit + [bUnit](https://bunit.dev/) (Blazor component rendering) in `TabBlazor.T
 ## CI/CD
 
 - PRs + master push: build + test with coverage (`ci.yml`, ubuntu-latest)
+- Monthly: regenerate Tabler icons and open a PR (`update-icons.yml`)
 - Master push also publishes docs to GitHub Pages
 - Releases: manual workflow packs + pushes to NuGet (`create-release.yml`)
 
