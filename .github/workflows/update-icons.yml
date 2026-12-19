@@ -1,0 +1,73 @@
+name: Update Tabler icons
+
+on:
+  schedule:
+    # 05:00 UTC on the first of every month.
+    - cron: "0 5 1 * *"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Tabler release to generate, or "latest"'
+        required: false
+        default: latest
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Generate icons
+        id: generate
+        run: |
+          dotnet run --project Icons/IconGenerator -- tabler-icons \
+            --version "${{ inputs.version || 'latest' }}" | tee generator.log
+          version=$(grep -oP '(?<=^TABLER_ICONS_VERSION=).+' generator.log)
+          rm generator.log
+          if [ -z "$version" ]; then
+            echo "The generator did not report a version."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Stop if nothing changed
+        id: diff
+        run: |
+          if git diff --quiet; then
+            echo "Already on Tabler ${{ steps.generate.outputs.version }}."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build
+        if: steps.diff.outputs.changed == 'true'
+        run: dotnet build TabBlazor.slnx --configuration Release
+
+      - name: Open a pull request
+        if: steps.diff.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: icons/tabler-${{ steps.generate.outputs.version }}
+          commit-message: Update Tabler icons to ${{ steps.generate.outputs.version }}
+          title: Update Tabler icons to ${{ steps.generate.outputs.version }}
+          body: |
+            Regenerated from `@tabler/icons` ${{ steps.generate.outputs.version }}:
+
+                dotnet run --project Icons/IconGenerator -- tabler-icons --version ${{ steps.generate.outputs.version }}
+
+            Touches the generated files only. Names the release retired keep
+            compiling through the `[Obsolete]` shims at the bottom of
+            `TablerIcons.cs`; check that list before merging, since anything
+            upstream removed outright will not be there.
+          labels: icons
+          delete-branch: true

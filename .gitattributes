@@ -2,6 +2,40 @@
 # Set default behavior to automatically normalize line endings.
 ###############################################################################
 * binary
+
+###############################################################################
+# Restore textual diffs for the files that are text.
+#
+# The "binary" macro above expands to -diff -merge -text. The -text is what
+# keeps git from touching line endings, and it stays; re-enabling diff only
+# changes how these files are displayed, not how they are stored, so adding
+# this renormalizes nothing. Without it every diff and every pull request in
+# this repository reads as "Bin 1234 -> 5678 bytes".
+###############################################################################
+*.cs             diff
+*.razor          diff
+*.css            diff
+*.scss           diff
+*.js             diff
+*.mjs            diff
+*.json           diff
+*.md             diff
+*.yml            diff
+*.yaml           diff
+*.html           diff
+*.svg            diff
+*.graphql        diff
+*.csproj         diff
+*.props          diff
+*.targets        diff
+*.slnx           diff
+*.sln            diff
+*.txt            diff
+*.defaults       diff
+*.editorconfig   diff
+.gitattributes   diff
+.gitignore       diff
+LICENSE          diff
 ###############################################################################
 # Set default behavior for command prompt diff.
 #
