@@ -4,38 +4,39 @@
 * binary
 
 ###############################################################################
-# Restore textual diffs for the files that are text.
+# Restore textual diffs and three-way merges for the files that are text.
 #
 # The "binary" macro above expands to -diff -merge -text. The -text is what
-# keeps git from touching line endings, and it stays; re-enabling diff only
-# changes how these files are displayed, not how they are stored, so adding
-# this renormalizes nothing. Without it every diff and every pull request in
-# this repository reads as "Bin 1234 -> 5678 bytes".
+# keeps git from touching line endings, and it stays, so this renormalizes
+# nothing. Without "diff" every diff and pull request in this repository
+# reads as "Bin 1234 -> 5678 bytes". Without "merge" git refuses to merge
+# these files at all: any branch that touches the same file as another
+# conflicts as a whole, with no conflict markers to resolve.
 ###############################################################################
-*.cs             diff
-*.razor          diff
-*.css            diff
-*.scss           diff
-*.js             diff
-*.mjs            diff
-*.json           diff
-*.md             diff
-*.yml            diff
-*.yaml           diff
-*.html           diff
-*.svg            diff
-*.graphql        diff
-*.csproj         diff
-*.props          diff
-*.targets        diff
-*.slnx           diff
-*.sln            diff
-*.txt            diff
-*.defaults       diff
-*.editorconfig   diff
-.gitattributes   diff
-.gitignore       diff
-LICENSE          diff
+*.cs             diff merge
+*.razor          diff merge
+*.css            diff merge
+*.scss           diff merge
+*.js             diff merge
+*.mjs            diff merge
+*.json           diff merge
+*.md             diff merge
+*.yml            diff merge
+*.yaml           diff merge
+*.html           diff merge
+*.svg            diff merge
+*.graphql        diff merge
+*.csproj         diff merge
+*.props          diff merge
+*.targets        diff merge
+*.slnx           diff merge
+*.sln            diff merge
+*.txt            diff merge
+*.defaults       diff merge
+*.editorconfig   diff merge
+.gitattributes   diff merge
+.gitignore       diff merge
+LICENSE          diff merge
 ###############################################################################
 # Set default behavior for command prompt diff.
 #
