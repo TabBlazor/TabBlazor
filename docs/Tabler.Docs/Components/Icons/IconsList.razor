@@ -98,7 +98,7 @@
                 @foreach (var icon in icons)
                 {
                     <span title="@icon.Tooltip">
-                        <label class="me-1 mt-1">
+                        <label class="me-1 mt-1" style="position:relative">
                             <input type="checkbox" class="form-selectgroup-input" checked="@IsSelected(icon)" @onchange="@((e) => SelectIcon(icon))">
                             <span class="form-selectgroup-label">
                                 <Icon Size="@size" Animation=animation Rotate=@rotate IconType=icon.IconType Color="@color" />
