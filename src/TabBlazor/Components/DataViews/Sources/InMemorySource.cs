@@ -61,8 +61,6 @@ public sealed class InMemorySource<TItem> : IDataViewSource<TItem>
             query = ApplySearch(query, request, search);
         }
 
-        query = ApplySorts(query, request);
-
         var all = query as IList<TItem> ?? query.ToList();
         int skip;
         int take = Math.Max(0, request.Page.Take);
@@ -84,7 +82,7 @@ public sealed class InMemorySource<TItem> : IDataViewSource<TItem>
             skip = Math.Max(0, request.Page.Skip);
         }
 
-        var pageItems = all.Skip(skip).Take(take).ToList();
+        var pageItems = ApplySorts(all, request).Skip(skip).Take(take).ToList();
         string? nextCursor = null;
         string? startCursor = null;
         if (request.Page.Mode == PagingMode.Cursor && skip + take < all.Count)

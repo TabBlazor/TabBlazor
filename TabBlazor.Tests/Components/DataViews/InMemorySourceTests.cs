@@ -36,6 +36,39 @@ namespace TabBlazor.Tests.Components.DataViews
             Assert.Equal([2], page.Items.Select(i => i.Id));
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task Sorted_pages_join_to_the_full_stable_sort(bool descending)
+        {
+            var items = Enumerable.Range(0, 40).Select(i => new SourceTestItem { Id = i, FirstName = "abc"[i * 7 % 3].ToString() }).ToList();
+            var source = new InMemorySource<SourceTestItem>(items);
+            var expected = descending ? items.OrderByDescending(i => i.FirstName) : items.OrderBy(i => i.FirstName);
+
+            var ids = new List<int>();
+            for (var skip = 0; skip < 45; skip += 9)
+            {
+                var page = await source.GetPageAsync(Request(PageRequest.Offset(skip, 9), [new SortSpec("firstName", descending)]), CancellationToken.None);
+                Assert.Equal(40, page.TotalCount);
+                ids.AddRange(page.Items.Select(i => i.Id));
+            }
+
+            Assert.Equal(expected.Select(i => i.Id), ids);
+        }
+
+        [Fact]
+        public async Task Sorted_and_filtered_page_has_the_filtered_total()
+        {
+            var items = Enumerable.Range(0, 40).Select(i => new SourceTestItem { Id = i, FirstName = i % 2 == 0 ? "even" : "odd" }).ToList();
+            var source = new InMemorySource<SourceTestItem>(items);
+
+            var page = await source.GetPageAsync(Request(PageRequest.Offset(0, 3), [new SortSpec("firstName")],
+                filters: [new FilterSpec("firstName", FilterOperator.Equals, "odd")]), CancellationToken.None);
+
+            Assert.Equal(20, page.TotalCount);
+            Assert.Equal([1, 3, 5], page.Items.Select(i => i.Id));
+        }
+
         [Fact]
         public async Task Reads_the_list_on_every_request()
         {
