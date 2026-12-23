@@ -23,6 +23,13 @@
     animation: offcanvas-out .25s ease-in forwards;
 }
 
+/* Tabler falls back to blur(0px), which shows nothing but makes the browser filter the whole screen in every frame.
+   Without a fallback the filter is off until an app sets the variable. */
+.offcanvas-backdrop {
+    -webkit-backdrop-filter: blur(var(--tblr-offcanvas-backdrop-blur));
+    backdrop-filter: blur(var(--tblr-offcanvas-backdrop-blur));
+}
+
 .offcanvas-backdrop.show,
 dialog.offcanvas::backdrop {
     animation: offcanvas-fade-in .25s ease-out;
@@ -87,6 +94,12 @@ dialog.offcanvas-hiding::backdrop {
     dialog.offcanvas-hiding::backdrop {
         animation: none;
     }
+
+    .offcanvas.show.offcanvas-hiding,
+    .offcanvas-backdrop.offcanvas-backdrop-hiding,
+    dialog.offcanvas-hiding::backdrop {
+        opacity: 0;
+    }
 }
 
 /* Resets of the browser styles for a dialog and a popover. In a layer, so Tabler and app styles win. */
@@ -127,9 +140,11 @@ dialog.offcanvas:not([open], :popover-open) {
     display: none;
 }
 
+/* The backdrop has its own fade, so Tabler's transition must not run at the same time. */
 dialog.offcanvas::backdrop {
     overflow: hidden;
     overscroll-behavior: contain;
+    transition: none;
 }
 
 dialog.offcanvas-no-backdrop::backdrop {

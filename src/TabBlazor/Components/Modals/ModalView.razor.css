@@ -14,6 +14,11 @@
     dialog.modal::backdrop {
         background: rgb(0 0 0 / 32%);
     }
+
+    dialog.modal-blur::backdrop {
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+    }
 }
 
 dialog.modal[open] {
@@ -29,11 +34,6 @@ dialog.modal::backdrop {
 dialog.modal-blur {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-}
-
-dialog.modal-blur::backdrop {
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
 }
 
 dialog.modal-no-backdrop::backdrop {

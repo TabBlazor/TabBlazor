@@ -76,12 +76,18 @@ public partial class OffcanvasView : ComponentBase, IDisposable, IAsyncDisposabl
                 openedAsModal = await TablerService.ShowDialogAsync(panel, id, Backdrop);
             }
         }
-        else if (firstRender)
+        else if (!Hiding && !focusSaved)
         {
             // Remember what had focus, so it gets focus back when the panel closes.
-            await TablerService.SaveFocusAsync(id);
             focusSaved = true;
+            await TablerService.SaveFocusAsync(id);
             await panel.FocusAsync();
+        }
+        else if (Hiding && focusSaved)
+        {
+            // Before the closing animation, so the app can move the focus after it.
+            focusSaved = false;
+            await TablerService.RestoreFocusAsync(id);
         }
     }
 

@@ -9,8 +9,10 @@ namespace TabBlazor;
 /// </summary>
 public partial class Offcanvas : ComponentBase, IDisposable
 {
-    /// <summary>How long the closing animation plays before the panel is removed.</summary>
-    internal static readonly TimeSpan HideDuration = TimeSpan.FromMilliseconds(250);
+    /// <summary>
+    /// How long a closing panel stays before it is removed. Longer than the .25s animation, which starts a little later in the browser.
+    /// </summary>
+    internal static readonly TimeSpan HideDuration = TimeSpan.FromMilliseconds(300);
 
     private OffcanvasOptions options = new();
     private bool visible;
