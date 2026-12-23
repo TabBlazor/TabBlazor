@@ -8,7 +8,7 @@ using Microsoft.JSInterop;
 
 namespace TabBlazor
 {
-    public partial class ResizeObserver : TablerBaseComponent
+    public partial class ResizeObserver : TablerBaseComponent, IDisposable
     {
         [Inject] private IJSRuntime jSRuntime { get; set; }
         [Parameter] public string Tag { get; set; } = "div";
@@ -19,12 +19,14 @@ namespace TabBlazor
 
         private ElementReference elementRef;
         private ResizeObserverEntry currentEntry;
+        private DotNetObjectReference<ResizeObserver> selfReference;
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
             if (firstRender)
             {
-                await jSRuntime.InvokeVoidAsync("tabBlazor.addResizeObserver", elementRef, DotNetObjectReference.Create(this));
+                selfReference = DotNetObjectReference.Create(this);
+                await jSRuntime.InvokeVoidAsync("tabBlazor.addResizeObserver", elementRef, selfReference);
             }
         }
 
@@ -51,5 +53,7 @@ namespace TabBlazor
 
             currentEntry = resizeObserverEntry;
         }
+
+        public void Dispose() => selfReference?.Dispose();
     }
 }
