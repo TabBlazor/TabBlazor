@@ -21,6 +21,7 @@
                     <input class="@InputCssClasses" @ref="input" @bind="SearchText" type="text"
                            @bind:event="oninput"
                            @onkeyup="HandleKey"
+                           data-handles-escape="@(dropdown?.IsExpanded == true)"
                            placeholder="@SearchPlaceholderText" @onfocus="() => SetInput(true)"
                            @onblur="@(() => SetInput(false))">
                     <span class="input-icon-addon">

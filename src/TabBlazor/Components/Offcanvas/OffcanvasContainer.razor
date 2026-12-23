@@ -1,8 +1,9 @@
+
 @namespace TabBlazor
 
-@foreach (var offcanvasModel in offcanvasService.Models.Reverse())
+@foreach (var panel in panels)
 {
-    <OffcanvasView @key="offcanvasModel" Title="@offcanvasModel.Title" Options="@offcanvasModel.Options" OnClosed="@(() => offcanvasService.Close())">
-        @offcanvasModel.Contents
+    <OffcanvasView @key="panel" Title="@panel.Title" Options="@panel.Options" Hiding="@(!IsOpen(panel))" OnClosed="@(() => Close(panel))">
+        @panel.Contents
     </OffcanvasView>
 }

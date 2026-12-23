@@ -56,6 +56,7 @@ namespace TabBlazor.Tests.Components.DataViews
 
             var row = cut.Find("tr.dv-edit-row");
             Assert.Equal("Row 01", row.QuerySelector("input.form-control")!.GetAttribute("value"));
+            Assert.True(row.HasAttribute("data-handles-escape"));
             Assert.Equal("number", row.QuerySelectorAll("input")[1].GetAttribute("type"));
             Assert.NotNull(row.QuerySelector("button.dv-save"));
             Assert.Equal(1, cut.FindAll("tr.dv-edit-row").Count);
@@ -367,6 +368,17 @@ namespace TabBlazor.Tests.Components.DataViews
             form.Submit();
 
             Assert.Equal("From popup", items[0].Name);
+            Assert.Empty(cut.FindAll(".modal"));
+        }
+
+        [Fact]
+        public void Popup_close_button_closes_the_popup()
+        {
+            var cut = RenderEditable(Row.Many(1), p => p.Add(x => x.EditMode, DataEditMode.Popup));
+            StartEditing(cut);
+
+            cut.Find(".modal .btn-close").Click();
+
             Assert.Empty(cut.FindAll(".modal"));
         }
 

@@ -77,10 +77,10 @@
             }
         </div>
 
-        @if (EditSession != null && EffectiveEditMode == DataEditMode.Popup)
+        @if (EditSession is { } popupSession && EffectiveEditMode == DataEditMode.Popup)
         {
-            <ModalView Title="@(EditSession.IsNew ? Texts.NewItem : Texts.Edit)" Options="@(IsSmallScreen ? fullScreenPopupOptions : popupOptions)" OnClosed="() => CancelEditAsync(false)">
-                <DataViewEditForm TItem="TItem" View="this" Session="EditSession" />
+            <ModalView Title="@(popupSession.IsNew ? Texts.NewItem : Texts.Edit)" Options="@(IsSmallScreen ? fullScreenPopupOptions : popupOptions)" OnClosed="() => CancelEditAsync(false)">
+                <DataViewEditForm TItem="TItem" View="this" Session="popupSession" />
             </ModalView>
         }
 
@@ -138,6 +138,7 @@
     private static readonly ModalOptions popupOptions = new()
     {
         CloseOnEsc = true,
+        CloseOnClickOutside = false,
         Size = ModalSize.Large,
         Fullscreen = ModalFullscreen.BelowMedium
     };
@@ -145,6 +146,7 @@
     private static readonly ModalOptions fullScreenPopupOptions = new()
     {
         CloseOnEsc = true,
+        CloseOnClickOutside = false,
         Size = ModalSize.Large,
         Fullscreen = ModalFullscreen.Allways
     };

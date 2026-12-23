@@ -46,6 +46,12 @@ public class TablerOptions
     public TabsOptions Tabs { get; set; } = new();
 
     /// <summary>
+    /// Global defaults for modals and offcanvas panels (native dialog, close triggers, backdrop).
+    /// A value set on one modal or panel takes precedence.
+    /// </summary>
+    public OverlayOptions Overlays { get; set; } = new();
+
+    /// <summary>
     /// App-wide UI strings for <c>DataView</c>. A view's <c>Text</c> parameter takes precedence.
     /// </summary>
     public DataViewText DataViewText { get; set; } = DataViewText.Default;

@@ -1,16 +1,19 @@
 ﻿namespace TabBlazor
 {
+    /// <summary>Options for one offcanvas panel. A <c>null</c> setting uses the app default in <see cref="OverlayOptions"/>.</summary>
     public class OffcanvasOptions
     {
-        public bool Backdrop { get; set; } = true;
-        public bool CloseOnClickOutside { get; set; } = false;
+        /// <summary>Renders this panel as a native <c>&lt;dialog&gt;</c>. See <see cref="OverlayOptions.UseNativeDialog"/>.</summary>
+        public bool? UseNativeDialog { get; set; }
+        public bool? Backdrop { get; set; }
+        public bool? CloseOnClickOutside { get; set; }
         public string WrapperCssClass { get; set; }
         public OffcanvasPosition Position { get; set; }
-        public bool CloseOnEsc { get; set; } = false;
-        /// <summary>When <c>true</c>, renders a narrower panel. Defaults to <c>false</c>.</summary>
-        public bool Narrow { get; set; } = false;
-        /// <summary>When <c>true</c>, detaches the panel from the screen edge with a small gap, border and rounded corners. Defaults to <c>false</c>.</summary>
-        public bool Floating { get; set; } = false;
+        public bool? CloseOnEsc { get; set; }
+        /// <summary>When <c>true</c>, renders a narrower panel.</summary>
+        public bool? Narrow { get; set; }
+        /// <summary>When <c>true</c>, detaches the panel from the screen edge with a small gap, border and rounded corners.</summary>
+        public bool? Floating { get; set; }
         /// <summary>The panel's width (start/end) or height (top/bottom). Defaults to <see cref="OffcanvasSize.Default"/>.</summary>
         public OffcanvasSize Size { get; set; } = OffcanvasSize.Default;
         /// <summary>

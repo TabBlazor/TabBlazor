@@ -9,6 +9,7 @@
            @bind="@SearchText"
            @bind:event="oninput"
            @onkeyup="HandleKeyup"
+           data-handles-escape="@IsShowingSuggestions"
            @onfocus="OnFocus"
            @onblur="OnBlurTriggered"
            @onabort:stopPropagation

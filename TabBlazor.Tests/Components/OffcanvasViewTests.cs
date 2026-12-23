@@ -2,12 +2,14 @@ using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using TabBlazor.Services;
 
 namespace TabBlazor.Tests.Components
 {
     public class OffcanvasViewTests : TabBlazorTestContext
     {
+        private readonly FakeTimeProvider time = new();
         private OverlayLayerService OverlayLayers => Services.GetRequiredService<OverlayLayerService>();
 
         private IRenderedComponent<OffcanvasView> RenderOffcanvas(OffcanvasOptions options, Action? onClosed = null) =>
@@ -165,18 +167,73 @@ namespace TabBlazor.Tests.Components
             Assert.False(cut.FindComponent<ClickOutside>().Instance.Active);
         }
 
-        [Fact]
-        public void Releases_layer_when_closed_through_container()
+        private (IRenderedComponent<OffcanvasContainer> Container, IOffcanvasService Service) RenderContainer(params string[] titles)
         {
-            var offcanvasService = Services.GetRequiredService<IOffcanvasService>();
-            var cut = Render<OffcanvasContainer>();
-            cut.InvokeAsync(() => offcanvasService.ShowAsync("Title", new RenderComponent<Badge>()));
-            Assert.Single(cut.FindAll("div.offcanvas"));
+            var service = Services.GetRequiredService<IOffcanvasService>();
+            var container = Render<OffcanvasContainer>();
+            foreach (var title in titles)
+            {
+                container.InvokeAsync(() => service.ShowAsync(title, new RenderComponent<Badge>()));
+            }
+
+            return (container, service);
+        }
+
+        [Fact]
+        public void Panel_of_the_service_plays_the_closing_animation_and_releases_its_layer()
+        {
+            Services.AddSingleton<TimeProvider>(time);
+            var (cut, service) = RenderContainer("Title");
+            Assert.DoesNotContain("offcanvas-hiding", cut.Find("div.offcanvas").ClassList);
 
             cut.Find("button.btn-close").Click();
 
-            Assert.Empty(cut.FindAll("div.offcanvas"));
+            Assert.Empty(service.Models);
+            Assert.Contains("offcanvas-hiding", cut.Find("div.offcanvas").ClassList);
+
+            time.Advance(Offcanvas.HideDuration);
+            cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("div.offcanvas")));
             Assert.Equal(1200, OverlayLayers.Register(new object()));
+        }
+
+        [Fact]
+        public void Closing_a_panel_twice_keeps_the_panel_below_it()
+        {
+            Services.AddSingleton<TimeProvider>(time);
+            var (cut, service) = RenderContainer("Below", "Top");
+
+            cut.FindAll("button.btn-close")[1].Click();
+            cut.FindAll("button.btn-close")[1].Click();
+
+            Assert.Equal("Below", Assert.Single(service.Models).Title);
+            time.Advance(Offcanvas.HideDuration);
+            cut.WaitForAssertion(() => Assert.Equal("Below", cut.Find(".offcanvas-title").TextContent.Trim()));
+        }
+
+        [Fact]
+        public void Panel_opened_while_another_one_hides_stays_open()
+        {
+            Services.AddSingleton<TimeProvider>(time);
+            var (cut, service) = RenderContainer("First");
+
+            cut.Find("button.btn-close").Click();
+            cut.InvokeAsync(() => service.ShowAsync("Second", new RenderComponent<Badge>()));
+            Assert.Equal(2, cut.FindAll("div.offcanvas").Count);
+
+            time.Advance(Offcanvas.HideDuration);
+            cut.WaitForAssertion(() => Assert.Equal("Second", cut.Find(".offcanvas-title").TextContent.Trim()));
+        }
+
+        [Fact]
+        public void Gives_focus_back_when_the_closing_animation_starts()
+        {
+            Services.AddSingleton<TimeProvider>(time);
+            var (cut, _) = RenderContainer("Title");
+
+            cut.Find("button.btn-close").Click();
+
+            Assert.NotNull(cut.Find("div.offcanvas-hiding"));
+            JSInterop.VerifyInvoke("tabBlazor.restoreFocus");
         }
 
         [Theory]

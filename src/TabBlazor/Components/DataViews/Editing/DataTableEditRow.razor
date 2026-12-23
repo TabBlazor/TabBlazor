@@ -12,7 +12,7 @@
     {
         @FormValidatorHost.Render(View.ValidatorComponent, instance => validator = instance)
     }
-    <tr class="dv-edit-row @(Session.IsSaving ? "dv-saving" : null)" @onkeydown="OnKeyDownAsync" @onkeyup="OnKeyUpAsync" aria-busy="@(Session.IsSaving ? "true" : null)">
+    <tr class="dv-edit-row @(Session.IsSaving ? "dv-saving" : null)" @onkeydown="OnKeyDownAsync" @onkeyup="OnKeyUpAsync" data-handles-escape aria-busy="@(Session.IsSaving ? "true" : null)">
         @if (View.ShowCheckboxes)
         {
             <td class="@freeze.Select.AddClass("w-1")" style="@freeze.Select.Style"></td>

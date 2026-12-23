@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.Options;
 using Microsoft.JSInterop;
 using TabBlazor.Services;
 
@@ -12,6 +13,7 @@ public partial class OffcanvasView : ComponentBase, IDisposable, IAsyncDisposabl
 {
     [Inject] private OverlayLayerService OverlayLayers { get; set; }
     [Inject] private TablerService TablerService { get; set; }
+    [Inject] private IOptionsMonitor<TablerOptions> TablerOptions { get; set; }
 
     /// <summary>The offcanvas title.</summary>
     [Parameter] public string Title { get; set; }
@@ -40,13 +42,21 @@ public partial class OffcanvasView : ComponentBase, IDisposable, IAsyncDisposabl
     private bool clickOutsideActive;
     private bool focusSaved;
     private bool disposed;
+    private bool isNative;
+    private bool openedAsModal;
+    private bool closedByBrowser;
 
     private bool IsTopMost => OverlayLayers.IsTopMost(zIndex);
-    private bool ShouldCloseOnClickOutside => Options.CloseOnClickOutside && IsTopMost && !Hiding;
+    private OffcanvasDefaults Defaults => TablerOptions.CurrentValue.Overlays.Offcanvas;
+    private bool Backdrop => Options.Backdrop ?? Defaults.Backdrop;
+    private bool CloseOnEsc => Options.CloseOnEsc ?? Defaults.CloseOnEsc;
+    private bool CloseOnClickOutside => Options.CloseOnClickOutside ?? Defaults.CloseOnClickOutside;
+    private bool ShouldCloseOnClickOutside => CloseOnClickOutside && IsTopMost && !Hiding;
 
     protected override void OnInitialized()
     {
-        zIndex = OverlayLayers.Register(this);
+        isNative = OverlayLayers.HasNative || (Options.UseNativeDialog ?? TablerOptions.CurrentValue.Overlays.UseNativeDialog);
+        zIndex = OverlayLayers.Register(this, isNative);
         OverlayLayers.OnChanged += OnOverlayLayersChanged;
     }
 
@@ -57,24 +67,45 @@ public partial class OffcanvasView : ComponentBase, IDisposable, IAsyncDisposabl
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
+        if (isNative)
+        {
+            if (firstRender || (closedByBrowser && !Hiding && IsTopMost))
+            {
+                closedByBrowser = false;
+                focusSaved = true;
+                openedAsModal = await TablerService.ShowDialogAsync(panel, id, Backdrop);
+            }
+        }
+        else if (!Hiding && !focusSaved)
         {
             // Remember what had focus, so it gets focus back when the panel closes.
-            await TablerService.SaveFocusAsync(id);
             focusSaved = true;
+            await TablerService.SaveFocusAsync(id);
             await panel.FocusAsync();
+        }
+        else if (Hiding && focusSaved)
+        {
+            // Before the closing animation, so the app can move the focus after it.
+            focusSaved = false;
+            await TablerService.RestoreFocusAsync(id);
         }
     }
 
     private void OnOverlayLayersChanged()
     {
-        if (clickOutsideActive == ShouldCloseOnClickOutside)
+        if (clickOutsideActive == ShouldCloseOnClickOutside && !isNative)
         {
             return;
         }
 
         clickOutsideActive = ShouldCloseOnClickOutside;
         _ = InvokeAsync(StateHasChanged);
+    }
+
+    // A browser can close a dialog itself, for example on a second back gesture. Its owner decides, so it opens again.
+    private void OnClosedByBrowser()
+    {
+        closedByBrowser = true;
     }
 
     private async Task Close()
@@ -98,18 +129,20 @@ public partial class OffcanvasView : ComponentBase, IDisposable, IAsyncDisposabl
 
     private Task OnClickOutside() => ShouldCloseOnClickOutside ? Close() : Task.CompletedTask;
 
+    // A modal dialog raises cancel for Esc instead.
     private Task OnKeyDown(KeyboardEventArgs e) =>
-        e.Key == "Escape" && Options.CloseOnEsc && IsTopMost ? Close() : Task.CompletedTask;
+        !openedAsModal && e.Key == "Escape" && CloseOnEsc && IsTopMost ? Close() : Task.CompletedTask;
 
     private string ClassNames => new ClassBuilder()
         .Add("offcanvas")
         .Add($"offcanvas-{Options.Position.ToString().ToLower()}")
-        .AddIf("offcanvas-narrow", Options.Narrow)
-        .AddIf("offcanvas-floating", Options.Floating)
+        .AddIf("offcanvas-narrow", Options.Narrow ?? Defaults.Narrow)
+        .AddIf("offcanvas-floating", Options.Floating ?? Defaults.Floating)
         .AddIf($"offcanvas-size-{Options.Size.ToString().ToLower()}", Options.Size != OffcanvasSize.Default)
         .Add(Options.WrapperCssClass)
         .Add("show")
         .AddIf("offcanvas-hiding", Hiding)
+        .AddIf("offcanvas-no-backdrop", isNative && !Backdrop)
         .ToString();
 
     private string Style
@@ -158,7 +191,7 @@ public partial class OffcanvasView : ComponentBase, IDisposable, IAsyncDisposabl
 
         try
         {
-            await TablerService.RestoreFocusAsync(id);
+            await (isNative ? TablerService.CloseDialogAsync(panel, id) : TablerService.RestoreFocusAsync(id));
         }
         catch (JSDisconnectedException)
         {

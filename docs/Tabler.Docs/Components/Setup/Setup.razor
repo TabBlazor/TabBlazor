@@ -32,6 +32,18 @@
             </Description>
         </CodeSnippet>
 
+        <CodeSnippet Component="@typeof(SetupOverlayDefaults)" Title="Modal and offcanvas defaults">
+            <Description>
+                <code>Overlays.UseNativeDialog</code> renders modals and offcanvas panels as the browser's own
+                <code>dialog</code> element. The page behind is then inert, Esc works from every field and focus
+                returns to the opener. Set <code>UseNativeDialog</code> on one modal or panel to change only that one.
+                An overlay that opens above a native one is always native.
+                <code>Overlays.Modal</code> and <code>Overlays.Offcanvas</code> set the values that
+                <code>ModalOptions</code> and <code>OffcanvasOptions</code> leave unset.
+                The <code>Offcanvas</code> component uses its own parameters, except for <code>UseNativeDialog</code>.
+            </Description>
+        </CodeSnippet>
+
         <CodeSnippet Component="@typeof(SetupFullOptions)" Title="All options">
             <Description>
                 Full configuration surface.

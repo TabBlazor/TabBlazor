@@ -1,15 +1,18 @@
 ﻿namespace TabBlazor
 {
+    /// <summary>Options for one modal. A <c>null</c> setting uses the app default in <see cref="OverlayOptions"/>.</summary>
     public class ModalOptions
     {
-        public bool ShowHeader { get; set; } = true;
-        public bool ShowCloseButton { get; set; } = true;
-        public bool Scrollable { get; set; } = true;
-        public bool CloseOnClickOutside { get; set; } = false;
-        public bool BlurBackground { get; set; } = true;
-        public bool Backdrop { get; set; } = true;
-        public bool CloseOnEsc { get; set; } = false;
-        public bool Draggable { get; set; } = false;
+        /// <summary>Renders this modal as a native <c>&lt;dialog&gt;</c>. See <see cref="OverlayOptions.UseNativeDialog"/>.</summary>
+        public bool? UseNativeDialog { get; set; }
+        public bool? ShowHeader { get; set; }
+        public bool? ShowCloseButton { get; set; }
+        public bool? Scrollable { get; set; }
+        public bool? CloseOnClickOutside { get; set; }
+        public bool? BlurBackground { get; set; }
+        public bool? Backdrop { get; set; }
+        public bool? CloseOnEsc { get; set; }
+        public bool? Draggable { get; set; }
         public string ModalCssClass { get; set; }
         public string ModalBodyCssClass { get; set; }
 

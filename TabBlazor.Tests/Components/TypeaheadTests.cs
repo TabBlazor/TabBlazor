@@ -49,6 +49,19 @@ namespace TabBlazor.Tests.Components
         }
 
         [Fact]
+        public void Handles_escape_only_while_the_list_is_open()
+        {
+            var cut = RenderTypeahead();
+            Assert.False(cut.Find("input").HasAttribute("data-handles-escape"));
+
+            TypeAndWaitForResults(cut, "alp");
+            Assert.True(cut.Find("input").HasAttribute("data-handles-escape"));
+
+            cut.Find("input").KeyUp(new KeyboardEventArgs { Key = "Escape" });
+            cut.WaitForAssertion(() => Assert.False(cut.Find("input").HasAttribute("data-handles-escape")));
+        }
+
+        [Fact]
         public void Keyboard_selection_shows_selected_value_immediately()
         {
             string selected = null;

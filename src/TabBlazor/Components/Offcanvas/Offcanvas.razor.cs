@@ -9,8 +9,10 @@ namespace TabBlazor;
 /// </summary>
 public partial class Offcanvas : ComponentBase, IDisposable
 {
-    /// <summary>How long the closing animation plays before the panel is removed.</summary>
-    internal static readonly TimeSpan HideDuration = TimeSpan.FromMilliseconds(250);
+    /// <summary>
+    /// How long a closing panel stays before it is removed. Longer than the .25s animation, which starts a little later in the browser.
+    /// </summary>
+    internal static readonly TimeSpan HideDuration = TimeSpan.FromMilliseconds(300);
 
     private OffcanvasOptions options = new();
     private bool visible;
@@ -43,6 +45,8 @@ public partial class Offcanvas : ComponentBase, IDisposable
     [Parameter] public bool CloseOnClickOutside { get; set; }
     /// <summary>Detaches the panel from the screen edge.</summary>
     [Parameter] public bool Floating { get; set; }
+    /// <summary>Renders the panel as a native <c>&lt;dialog&gt;</c>. When omitted, uses <see cref="OverlayOptions.UseNativeDialog"/>.</summary>
+    [Parameter] public bool? UseNativeDialog { get; set; }
     /// <summary>Extra CSS classes for the panel.</summary>
     [Parameter] public string Class { get; set; }
     /// <summary>
@@ -57,12 +61,14 @@ public partial class Offcanvas : ComponentBase, IDisposable
     {
         options = new OffcanvasOptions
         {
+            UseNativeDialog = UseNativeDialog,
             Position = Position,
             Size = Size,
             Backdrop = Backdrop,
             CloseOnEsc = CloseOnEsc,
             CloseOnClickOutside = CloseOnClickOutside,
             Floating = Floating,
+            Narrow = false,
             WrapperCssClass = Class
         };
 

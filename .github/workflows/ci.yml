@@ -76,7 +76,7 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Browser smoke tests (RichTextEditor, trimmed app)
+      - name: Browser smoke tests (RichTextEditor, native dialogs, trimmed app)
         working-directory: ./e2e
         run: |
           npm ci

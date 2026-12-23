@@ -1,13 +1,34 @@
 ﻿@namespace TabBlazor
-@if (Options.Backdrop)
+@if (IsNative)
 {
-    <div class="modal-backdrop fade show" style="z-index: @(modalViewSettings.ZIndex - 1)" />
+    <dialog class="modal @GetModalWrapperClasses() show" @ref="BlurContainer" tabindex="-1"
+            aria-labelledby="@(ShowHeader ? titleId : null)" aria-label="@(ShowHeader ? null : Title)"
+            closedby="@(CloseOnEsc ? "closerequest" : "none")"
+            @oncancel="OnCancel" @oncancel:preventDefault @onclose="OnClosedByBrowser" @onclick="OnClickOutside" @onkeydown:stopPropagation>
+        @ModalDialog
+        @if (isTopMost)
+        {
+            <div @onclick:stopPropagation>
+                <ToastContainer InNativeDialog="true" />
+            </div>
+        }
+    </dialog>
+}
+else
+{
+    @if (Backdrop)
+    {
+        <div class="modal-backdrop fade show" style="z-index: @(modalViewSettings.ZIndex - 1)" />
+    }
+
+    <div class="modal @GetModalWrapperClasses() fade show" id="tabblazor-modal-container" @ref="BlurContainer" @onkeydown="OnKeyDown" @onclick="OnClickOutside"
+         tabindex="-1" style="display: block; z-index: @modalViewSettings.ZIndex" aria-state="modal">
+        @ModalDialog
+    </div>
 }
 
-
-<div class="modal @GetModalWrapperClasses() fade show" id="tabblazor-modal-container" @ref="BlurContainer" @onkeydown="OnKeyDown" @onclick="OnClickOutside"
-     tabindex="-1" style="display: block; z-index: @modalViewSettings.ZIndex" aria-state="modal">
-    <div class="@GetModalCss()" role="document" @ondragend="OnDragEnd" @ondragstart="OnDragStart"
+@code {
+    private RenderFragment ModalDialog => @<div class="@GetModalCss()" role="@(IsNative ? null : "document")" @ondragend="OnDragEnd" @ondragstart="OnDragStart"
          style=@(GetModalStyle()) @ref="dragContainer" @onclick:stopPropagation>
         <div class="modal-content border">
 
@@ -16,11 +37,11 @@
                 <div class="modal-status @(((TablerColor)Options.StatusColor).GetColorClass("bg"))"></div>
             }
 
-            @if (Options.ShowHeader)
+            @if (ShowHeader)
             {
-                <div class="modal-header @(Options.Draggable ? "cursor-move": "")">
-                    <h5 class="modal-title">@Title</h5>
-                    @if (Options.ShowCloseButton)
+                <div class="modal-header @(Draggable ? "cursor-move": "")">
+                    <h5 class="modal-title" id="@(IsNative ? titleId : null)">@Title</h5>
+                    @if (ShowCloseButton)
                     {
                         <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close" @onclick="Close"></button>
                     }
@@ -31,5 +52,5 @@
                 @ChildContent
             </div>
         </div>
-    </div>
-</div>
+    </div>;
+}

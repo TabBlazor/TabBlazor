@@ -30,6 +30,73 @@
         window.tabBlazor.savedFocus[key] = document.activeElement;
     },
 
+    showDialog: (dialog, focusKey, modal) => {
+        if (!dialog?.isConnected) return false;
+
+        window.tabBlazor.saveFocus(focusKey);
+        window.addEventListener('keydown', window.tabBlazor.onDialogEscape, true);
+
+        // A modal dialog makes the rest of the page inert, so a panel above one must be modal too.
+        const topModal = window.tabBlazor.topModalDialog();
+        const asModal = modal || (topModal !== undefined && !topModal.contains(dialog));
+        if (asModal) {
+            dialog.showModal();
+            window.tabBlazor.modalDialogs.push(dialog);
+        } else {
+            dialog.showPopover();
+        }
+
+        if (!dialog.querySelector('[autofocus]')) {
+            dialog.focus();
+        }
+
+        return asModal;
+    },
+
+    // Blazor calls this before it removes the dialog. The opener is inert until the dialog has closed.
+    closeDialog: (dialog, focusKey) => {
+        if (dialog?.open) {
+            dialog.close();
+        }
+        window.tabBlazor.restoreFocus(focusKey);
+    },
+
+    modalDialogs: [],
+
+    topModalDialog: () => {
+        window.tabBlazor.modalDialogs = window.tabBlazor.modalDialogs.filter(dialog => dialog.isConnected && dialog.open);
+        return window.tabBlazor.modalDialogs.at(-1);
+    },
+
+    // The browser lets a page prevent an Esc close only once per user action, then closes the dialog anyway.
+    // So Esc raises cancel here instead. What has the focus is read before the handlers of the content run,
+    // because they can remove it, and Esc is handled after them, because they can prevent it.
+    onDialogEscape: (e) => {
+        if (e.key !== 'Escape' || e.isComposing) return;
+        const dialog = window.tabBlazor.topModalDialog();
+        if (!dialog || dialog.querySelector(':popover-open:not([popover=manual])')) return;
+
+        // The browser closes a modal dialog that the app opened itself.
+        const focusedModal = e.target.closest?.('dialog:modal');
+        if (focusedModal && focusedModal !== dialog) return;
+
+        const handler = e.target.closest?.('[data-handles-escape], dialog:popover-open');
+        const handledInside = dialog.contains(handler ?? null);
+        window.addEventListener('keydown', (bubbled) => {
+            if (bubbled !== e || e.defaultPrevented) return;
+            e.preventDefault();
+            if (!handledInside && dialog.getAttribute('closedby') !== 'none') {
+                dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+            }
+        }, { once: true });
+    },
+
+    isDialogBackdropClick: (e) => {
+        if (e.target.tagName !== 'DIALOG') return false;
+        const rect = e.target.getBoundingClientRect();
+        return e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom;
+    },
+
     // Tells .NET when a media query starts or stops matching. Returns whether it matches now.
     watchMedia: function (id, query, dotNetRef) {
         window.tabBlazor.mediaWatchers = window.tabBlazor.mediaWatchers || {};
@@ -587,7 +654,8 @@
 
                 var element = document.getElementById(elementId);
                 if (e != null && element != null) {
-                    if (e.target.isConnected === true && e.target !== element && (!element.contains(e.target))) {
+                    const isOutside = !element.contains(e.target) || window.tabBlazor.isDialogBackdropClick(e);
+                    if (e.target.isConnected === true && isOutside) {
                         if (unregisterAfterClick) {
                             window.tabBlazor.clickOutsideHandler.removeEvent(elementId);
                         }

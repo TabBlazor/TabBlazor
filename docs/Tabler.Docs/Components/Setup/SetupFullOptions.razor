@@ -15,6 +15,9 @@
             options.Tabs.PreloadDelay = 0;
             options.Tabs.KeepAlive = false;
             options.Tabs.UrlHistory = TabUrlHistory.Replace;
+            options.Overlays.UseNativeDialog = false;
+            options.Overlays.Modal.CloseOnEsc = false;
+            options.Overlays.Offcanvas.CloseOnEsc = false;
         });
     }
 }

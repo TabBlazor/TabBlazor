@@ -8,6 +8,7 @@
 
         public async Task AddToastAsync(ToastModel toast)
         {
+            toast.PercentComplete = 0;
             AddToast(toast);
             await UpdateAsync();
         }

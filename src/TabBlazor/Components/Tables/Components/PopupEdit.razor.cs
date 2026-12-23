@@ -15,7 +15,7 @@ public partial class PopupEdit<TItem>
     {
         popupOptions.Title = Table.IsAddInProgress ? "Add" : "Edit";
         popupOptions.IsAddInProgress = Table.IsAddInProgress;
-        popupOptions.ModalOptions = new ModalOptions { Size = ModalSize.Large };
+        popupOptions.ModalOptions = new ModalOptions { Size = ModalSize.Large, CloseOnClickOutside = false };
         popupOptions.CurrentEditItem = Table.CurrentEditItem;
 
         Table.EditPopupMutator?.Invoke(popupOptions);

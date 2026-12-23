@@ -2,7 +2,8 @@
 
 @namespace TabBlazor
 
-@{
+@if (InNativeDialog || !OverlayLayers.HasNative)
+{
 
     var topEndToasts = ToastService.Toasts.Where(e => e.Options.Position == ToastPosition.TopEnd).ToList();
     var topStartToasts = ToastService.Toasts.Where(e => e.Options.Position == ToastPosition.TopStart).ToList();
@@ -11,7 +12,7 @@
 
     if (topEndToasts.Any())
     {
-        <div class="mt-1 end-0 position-fixed toast-container" style="z-index: 999999;">
+        <div class="mt-1 @TopClass end-0 position-fixed toast-container" style="z-index: 999999;">
             @foreach (var toast in topEndToasts)
             {
                 <TabBlazor.Components.Toasts.ToastView Toast="toast" @key="toast" />
@@ -21,7 +22,7 @@
 
     if (topStartToasts.Any())
     {
-        <div class="mt-1 position-fixed toast-container" style="z-index: 999999;">
+        <div class="mt-1 @TopClass position-fixed toast-container" style="z-index: 999999;">
             @foreach (var toast in topStartToasts)
             {
                 <TabBlazor.Components.Toasts.ToastView Toast="toast" @key="toast" />
