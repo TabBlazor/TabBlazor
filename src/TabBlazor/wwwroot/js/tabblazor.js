@@ -294,8 +294,12 @@
         resizeObserver.observe(element);
 
         function onResize(entries) {
+            // Removal from the page also reports a resize, after .NET has disposed the component.
+            if (!element.isConnected) {
+                resizeObserver.disconnect();
+                return;
+            }
             const entry = entries[0];
-            console.log(entry);
             const result = {
                 contentRect: entry.contentRect,
             };

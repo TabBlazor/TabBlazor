@@ -8,7 +8,7 @@ namespace TabBlazor.Components.QuickTables;
 public class PropertyColumn<TGridItem, TProp> : ColumnBase<TGridItem>, ISortBuilderColumn<TGridItem>
 {
     private Func<TGridItem, string> _cellTextFunc;
-    private Expression<Func<TGridItem, TProp>> _lastAssignedProperty;
+    private ExpressionKey lastPropertyKey;
     private GridSort<TGridItem> _sortBuilder;
 
     /// <summary>The property expression to display and sort by, e.g. <c>@(p => p.Name)</c>. Required.</summary>
@@ -21,9 +21,10 @@ public class PropertyColumn<TGridItem, TProp> : ColumnBase<TGridItem>, ISortBuil
     protected override void OnParametersSet()
     {
         // We have to do a bit of pre-processing on the lambda expression. Only do that if it's new or changed.
-        if (_lastAssignedProperty != Property)
+        var propertyKey = ExpressionKey.Create(Property, Format);
+        if (!propertyKey.Equals(lastPropertyKey))
         {
-            _lastAssignedProperty = Property;
+            lastPropertyKey = propertyKey;
             var compiledPropertyExpression = Property.Compile();
 
             if (!string.IsNullOrEmpty(Format))

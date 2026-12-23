@@ -65,12 +65,10 @@ namespace TabBlazor
 
         private void Validate()
         {
-            if (fieldIdentifier is not { } fid)
+            if (fieldIdentifier != null)
             {
-                return;
+                CascadedEditContext?.Validate();
             }
-            CascadedEditContext?.NotifyFieldChanged(fid);
-            CascadedEditContext?.Validate();
         }
         
         private void SetValidationClasses(object sender, ValidationStateChangedEventArgs args)
@@ -172,6 +170,15 @@ namespace TabBlazor
             }
 
             return dates;
+        }
+
+        private async Task PickDate(DateTimeOffset date)
+        {
+            await SetSelected(date);
+            if (fieldIdentifier is { } fid)
+            {
+                CascadedEditContext?.NotifyFieldChanged(fid);
+            }
         }
 
         private async Task SetSelected(DateTimeOffset? date)

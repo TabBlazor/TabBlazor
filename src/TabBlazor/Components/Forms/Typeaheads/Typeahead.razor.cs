@@ -119,7 +119,10 @@ public partial class Typeahead<TItem, TValue> : TablerBaseComponent, IDisposable
 
     protected override void OnAfterRender(bool firstRender)
     {
-        Validate();
+        if (fieldIdentifier != null)
+        {
+            CascadedEditContext?.Validate();
+        }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

@@ -126,9 +126,10 @@ public partial class ItemSelect<TItem, TValue> : TablerBaseComponent, IDisposabl
             FocusSearch = false;
         }
             
-        if (fieldIdentifier is not FieldIdentifier fid) { return; }
-        CascadedEditContext?.NotifyFieldChanged(fid);
-        CascadedEditContext?.Validate();
+        if (fieldIdentifier != null)
+        {
+            CascadedEditContext?.Validate();
+        }
     }
 
     private void SetValidationClasses(object sender, ValidationStateChangedEventArgs args)

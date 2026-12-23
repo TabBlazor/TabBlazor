@@ -104,5 +104,67 @@ namespace TabBlazor.Tests.Components
                 .Add(d => d.Positioning, Positioning.Absolute)
                 .AddChildContent("Trigger")));
         }
+
+        private static RenderFragment SubMenus(params string[] titles) => builder =>
+        {
+            builder.OpenComponent<DropdownMenu>(0);
+            builder.AddAttribute(1, nameof(DropdownMenu.ChildContent), (RenderFragment)(b =>
+            {
+                foreach (var title in titles)
+                {
+                    b.OpenComponent<DropdownItem>(0);
+                    b.SetKey(title);
+                    b.AddAttribute(1, nameof(DropdownItem.ChildContent), (RenderFragment)(c => c.AddContent(0, title)));
+                    b.AddAttribute(2, nameof(DropdownItem.SubMenu), (RenderFragment)(c => c.AddContent(0, $"inside {title}")));
+                    b.CloseComponent();
+                }
+            }));
+            builder.CloseComponent();
+        };
+
+        [Fact]
+        public void Opening_a_submenu_closes_the_other_submenu()
+        {
+            var cut = Render<Dropdown>(p => p
+                .AddChildContent("Trigger")
+                .Add(d => d.DropdownTemplate, SubMenus("One", "Two")));
+            cut.Find("div.dropdown").Click();
+
+            cut.FindAll("a.dropdown-toggle")[0].Click();
+            Assert.Equal("inside One", cut.Find(".dropdown-menu .dropdown-menu").TextContent.Trim());
+
+            cut.FindAll("a.dropdown-toggle")[1].Click();
+            Assert.Equal("inside Two", cut.Find(".dropdown-menu .dropdown-menu").TextContent.Trim());
+
+            cut.FindAll("a.dropdown-toggle")[1].Click();
+            Assert.Empty(cut.FindAll(".dropdown-menu .dropdown-menu"));
+        }
+
+        [Fact]
+        public void Items_use_the_changed_submenu_direction()
+        {
+            var cut = Render<Dropdown>(p => p
+                .AddChildContent("Trigger")
+                .Add(d => d.DropdownTemplate, SubMenus("One")));
+            cut.Find("div.dropdown").Click();
+            Assert.Single(cut.FindAll(".dropdown-menu > .dropend"));
+
+            cut.Render(p => p.Add(d => d.SubMenusDirection, DropdownDirection.Down));
+
+            Assert.Single(cut.FindAll(".dropdown-menu > .dropdown"));
+        }
+
+        [Fact]
+        public void Item_renders_once_when_the_dropdown_renders()
+        {
+            var cut = RenderDropdown();
+            cut.Find("div.dropdown").Click();
+            var item = cut.FindComponent<DropdownItem>().FindComponent<HtmlElement>();
+            var before = item.RenderCount;
+
+            cut.Render(p => p.AddChildContent("Trigger"));
+
+            Assert.Equal(before + 1, item.RenderCount);
+        }
     }
 }

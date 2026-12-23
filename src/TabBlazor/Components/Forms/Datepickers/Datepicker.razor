@@ -67,7 +67,7 @@
 
                 @foreach (var date in GetDates())
                 {
-                    <span @key="date" @onclick="(() => SetSelected(date))" class="@DayCss(date)">@date.Day</span>
+                    <span @key="date" @onclick="(() => PickDate(date))" class="@DayCss(date)">@date.Day</span>
                 }
 
             </div>
