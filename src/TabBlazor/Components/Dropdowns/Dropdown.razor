@@ -1,7 +1,7 @@
 @inherits TablerBaseComponent
 @namespace TabBlazor
 <ClickOutside OnClickOutside="OnClickOutside" Active="isExpanded">
-    <CascadingValue Name=Dropdown Value=this>
+    <CascadingValue Name=Dropdown Value=this IsFixed="true">
     <HtmlElement Tag="@(Direction==DropdownDirection.Down ? "div": "span")"
                  class="@ClassNames"
                  @onclick="OnDropdownClick"
