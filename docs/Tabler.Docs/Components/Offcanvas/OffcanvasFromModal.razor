@@ -2,13 +2,16 @@
 
 <Row>
     <RowCol Sm="12" Md="6" Lg="3">
-        <Checkbox @bind-Value="@offcanvasOptions.CloseOnClickOutside" Label="Close on click outside"/>
+        <Checkbox @bind-Value="@closeOnClickOutside" Label="Close on click outside"/>
     </RowCol>
     <RowCol Sm="12" Md="6" Lg="3">
-        <Checkbox @bind-Value="@offcanvasOptions.CloseOnEsc" Label="Close on Esc"/>
+        <Checkbox @bind-Value="@closeOnEsc" Label="Close on Esc"/>
     </RowCol>
     <RowCol Sm="12" Md="6" Lg="3">
-        <Checkbox @bind-Value="@offcanvasOptions.Backdrop" Label="Backdrop"/>
+        <Checkbox @bind-Value="@backdrop" Label="Backdrop"/>
+    </RowCol>
+    <RowCol Sm="12" Md="6" Lg="3">
+        <Checkbox @bind-Value="@useNativeDialog" Label="Native dialog"/>
     </RowCol>
 </Row>
 <Row class="mt-2">
@@ -18,16 +21,21 @@
 </Row>
 
 @code {
-    private OffcanvasOptions offcanvasOptions = new()
-    {
-        Position = OffcanvasPosition.End,
-        CloseOnClickOutside = true,
-        CloseOnEsc = true
-    };
+    private bool closeOnClickOutside = true;
+    private bool closeOnEsc = true;
+    private bool backdrop = true;
+    private bool useNativeDialog;
 
     private async Task ShowModal()
     {
+        var offcanvasOptions = new OffcanvasOptions
+        {
+            Position = OffcanvasPosition.End,
+            CloseOnClickOutside = closeOnClickOutside,
+            CloseOnEsc = closeOnEsc,
+            Backdrop = backdrop
+        };
         var component = new RenderComponent<ModalWithOffcanvasContent>().Set(e => e.OffcanvasOptions, offcanvasOptions);
-        await ModalService.ShowAsync("Modal", component, new ModalOptions { CloseOnClickOutside = true, CloseOnEsc = true });
+        await ModalService.ShowAsync("Modal", component, new ModalOptions { CloseOnClickOutside = true, CloseOnEsc = true, UseNativeDialog = useNativeDialog });
     }
 }

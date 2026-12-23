@@ -1141,6 +1141,11 @@ function onTextareaKeyDown(state, event) {
         return;
     }
 
+    if (event.key === 'Escape' && !escaped && caretInTable(state)) {
+        event.preventDefault();
+        return;
+    }
+
     if (event.key === 'Enter' && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) {
         continueBlock(state, event);
         return;
@@ -1433,6 +1438,7 @@ function onToolbarKeyDown(state, event) {
     }
 
     if (event.key === 'Escape') {
+        event.preventDefault();
         closeMenu(state, false);
         state.textarea.focus();
         return;

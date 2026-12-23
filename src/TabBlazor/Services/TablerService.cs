@@ -107,6 +107,22 @@ namespace TabBlazor.Services
             await jsRuntime.InvokeVoidAsync("tabBlazor.disableDraggable", container, element);
         }
 
+        /// <summary>
+        /// Opens a native <c>&lt;dialog&gt;</c> and remembers the focused element under <paramref name="focusKey"/>.
+        /// With <paramref name="modal"/> false the page stays usable, except above another modal dialog.
+        /// Returns whether it opened as a modal.
+        /// </summary>
+        public async Task<bool> ShowDialogAsync(ElementReference dialog, string focusKey, bool modal)
+        {
+            return await jsRuntime.InvokeAsync<bool>("tabBlazor.showDialog", dialog, focusKey, modal);
+        }
+
+        /// <summary>Closes a dialog opened with <see cref="ShowDialogAsync"/> and gives focus back.</summary>
+        public async Task CloseDialogAsync(ElementReference dialog, string focusKey)
+        {
+            await jsRuntime.InvokeVoidAsync("tabBlazor.closeDialog", dialog, focusKey);
+        }
+
         /// <summary>Remembers the focused element under <paramref name="key"/>.</summary>
         public async Task SaveFocusAsync(string key)
         {

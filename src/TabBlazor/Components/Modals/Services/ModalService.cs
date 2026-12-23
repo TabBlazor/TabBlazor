@@ -49,7 +49,7 @@ namespace TabBlazor.Services
         {
             var component = new RenderComponent<DialogModal>().
                 Set(e=> e.Options, options);
-            var result = await ShowAsync("", component, new ModalOptions { ModalBodyCssClass="p-0", Size = ModalSize.Small, ShowHeader = false, StatusColor = options.StatusColor });
+            var result = await ShowAsync(options.MainText, component, new ModalOptions { ModalBodyCssClass="p-0", Size = ModalSize.Small, ShowHeader = false, StatusColor = options.StatusColor });
             return !result.Cancelled;
         }
          
@@ -117,7 +117,7 @@ namespace TabBlazor.Services
 
         public ModalViewSettings RegisterModalView(ModalView modalView)
         {
-            var settings = new ModalViewSettings { TopOffset = topOffset, ZIndex = overlayLayers.Register(modalView) };
+            var settings = new ModalViewSettings { TopOffset = topOffset, ZIndex = overlayLayers.Register(modalView, modalView.IsNative) };
             topOffset += topOffsetIncrement;
 
             return settings;

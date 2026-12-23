@@ -23,11 +23,13 @@
     animation: offcanvas-out .25s ease-in forwards;
 }
 
-.offcanvas-backdrop.show {
+.offcanvas-backdrop.show,
+dialog.offcanvas::backdrop {
     animation: offcanvas-fade-in .25s ease-out;
 }
 
-.offcanvas-backdrop.offcanvas-backdrop-hiding {
+.offcanvas-backdrop.offcanvas-backdrop-hiding,
+dialog.offcanvas-hiding::backdrop {
     animation: offcanvas-fade-out .25s ease-in forwards;
 }
 
@@ -80,7 +82,56 @@
     .offcanvas.show,
     .offcanvas.show.offcanvas-hiding,
     .offcanvas-backdrop.show,
-    .offcanvas-backdrop.offcanvas-backdrop-hiding {
+    .offcanvas-backdrop.offcanvas-backdrop-hiding,
+    dialog.offcanvas::backdrop,
+    dialog.offcanvas-hiding::backdrop {
         animation: none;
     }
+}
+
+/* Resets of the browser styles for a dialog and a popover. In a layer, so Tabler and app styles win. */
+@layer tabblazor-dialog {
+    dialog.offcanvas {
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        border: 0 solid var(--tblr-offcanvas-border-color);
+    }
+
+    dialog.offcanvas-start {
+        inset-inline-end: auto;
+        height: auto;
+    }
+
+    dialog.offcanvas-end {
+        inset-inline-start: auto;
+        height: auto;
+    }
+
+    dialog.offcanvas-top,
+    dialog.offcanvas-bottom {
+        width: auto;
+    }
+
+    dialog.offcanvas-bottom {
+        top: auto;
+    }
+
+    /* Only for Tabler before 1.6, which has no dialog styles. */
+    dialog.offcanvas::backdrop {
+        background: rgb(0 0 0 / 32%);
+    }
+}
+
+dialog.offcanvas:not([open], :popover-open) {
+    display: none;
+}
+
+dialog.offcanvas::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+dialog.offcanvas-no-backdrop::backdrop {
+    background: transparent;
 }

@@ -1,0 +1,41 @@
+/* Resets of the browser styles for a dialog. In a layer, so Tabler and app styles win. */
+@layer tabblazor-dialog {
+    dialog.modal {
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        color: inherit;
+        background: transparent;
+    }
+
+    /* Only for Tabler before 1.6, which has no dialog styles. */
+    dialog.modal::backdrop {
+        background: rgb(0 0 0 / 32%);
+    }
+}
+
+dialog.modal[open] {
+    display: block;
+}
+
+dialog.modal::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+/* A filter on the dialog makes fixed toasts inside it scroll with its content. */
+dialog.modal-blur {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+dialog.modal-blur::backdrop {
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+
+dialog.modal-no-backdrop::backdrop {
+    background: transparent;
+}

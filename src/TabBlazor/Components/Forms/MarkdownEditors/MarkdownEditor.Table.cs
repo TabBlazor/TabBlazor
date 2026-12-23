@@ -26,7 +26,8 @@ public partial class MarkdownEditor
     {
         Size = ModalSize.Large,
         Fullscreen = ModalFullscreen.BelowMedium,
-        CloseOnEsc = true
+        CloseOnEsc = true,
+        CloseOnClickOutside = false
     };
 
     private MarkdownTable? tableEdit;

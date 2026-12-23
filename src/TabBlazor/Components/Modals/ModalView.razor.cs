@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.Options;
+using Microsoft.JSInterop;
 using System;
 using System.Threading.Tasks;
 using TabBlazor.Services;
@@ -10,12 +12,13 @@ namespace TabBlazor
     /// Renders a single open modal's chrome (header, body, sizing, dragging). Created internally by
     /// <see cref="IModalService"/>; you usually don't place this directly.
     /// </summary>
-    public partial class ModalView : ComponentBase, IDisposable
+    public partial class ModalView : ComponentBase, IDisposable, IAsyncDisposable
     {
 
         [Inject] protected TablerService TablerService { get; set; }
         [Inject] private IModalService ModalService { get; set; }
         [Inject] private OverlayLayerService OverlayLayers { get; set; }
+        [Inject] private IOptionsMonitor<TablerOptions> TablerOptions { get; set; }
         /// <summary>The modal title.</summary>
         [Parameter] public string Title { get; set; }
         /// <summary>The modal appearance/behavior options (size, draggable, close triggers, etc.).</summary>
@@ -32,24 +35,53 @@ namespace TabBlazor
 
         private bool isDragged;
         private bool isInitialized;
+        private bool isTopMost;
+        private bool closedByBrowser;
+        private bool dialogShown;
+        private bool disposed;
+        private readonly string titleId = $"modal-title-{Guid.CreateVersion7():N}";
 
         private double startX, startY, offsetX, offsetY;
         private ModalViewSettings modalViewSettings;
 
+        internal bool IsNative { get; private set; }
+        private ModalDefaults Defaults => TablerOptions.CurrentValue.Overlays.Modal;
+        private bool ShowHeader => Options.ShowHeader ?? Defaults.ShowHeader;
+        private bool ShowCloseButton => Options.ShowCloseButton ?? Defaults.ShowCloseButton;
+        private bool Scrollable => Options.Scrollable ?? Defaults.Scrollable;
+        private bool CloseOnClickOutside => Options.CloseOnClickOutside ?? Defaults.CloseOnClickOutside;
+        private bool BlurBackground => Options.BlurBackground ?? Defaults.BlurBackground;
+        private bool Backdrop => Options.Backdrop ?? Defaults.Backdrop;
+        private bool CloseOnEsc => Options.CloseOnEsc ?? Defaults.CloseOnEsc;
+        private bool Draggable => Options.Draggable ?? Defaults.Draggable;
+
         protected override void OnInitialized()
         {
+            IsNative = OverlayLayers.HasNative || (Options.UseNativeDialog ?? TablerOptions.CurrentValue.Overlays.UseNativeDialog);
             modalViewSettings = ModalService.RegisterModalView(this);
+            isTopMost = OverlayLayers.IsTopMost(modalViewSettings.ZIndex);
+            OverlayLayers.OnChanged += OnOverlayLayersChanged;
         }
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
             await base.OnAfterRenderAsync(firstRender);
 
+            if (IsNative && (firstRender || (closedByBrowser && isTopMost)))
+            {
+                closedByBrowser = false;
+                dialogShown = true;
+                await TablerService.ShowDialogAsync(BlurContainer, titleId, modal: true);
+            }
+
             if (!isInitialized)
             {
+                if (!IsNative)
+                {
+                    await BlurContainer.FocusAsync();
+                }
 
-                await BlurContainer.FocusAsync();
-                if (Options.Draggable)
+                if (Draggable)
                 {
                     await TablerService.SetElementProperty(dragContainer, "draggable", true);
                     await TablerService.DisableDraggable(dragContainer, contentContainer);
@@ -70,7 +102,7 @@ namespace TabBlazor
 
         private void OnDragStart(DragEventArgs args)
         {
-            if (!Options.Draggable) { return; }
+            if (!Draggable) { return; }
 
             if (!isDragged)
             {
@@ -83,16 +115,40 @@ namespace TabBlazor
 
         private void OnDragEnd(DragEventArgs args)
         {
-            if (!Options.Draggable) { return; }
+            if (!Draggable) { return; }
 
             isDragged = true;
             offsetX += args.ClientX - startX;
             offsetY += args.ClientY - startY;
         }
 
+        private void OnOverlayLayersChanged()
+        {
+            var isNowTopMost = OverlayLayers.IsTopMost(modalViewSettings.ZIndex);
+            if (IsNative && isTopMost != isNowTopMost)
+            {
+                isTopMost = isNowTopMost;
+                _ = InvokeAsync(StateHasChanged);
+            }
+        }
+
+        private void OnCancel()
+        {
+            if (CloseOnEsc)
+            {
+                Close();
+            }
+        }
+
+        // A browser can close a dialog itself, for example on a second back gesture. Its owner decides, so it opens again.
+        private void OnClosedByBrowser()
+        {
+            closedByBrowser = true;
+        }
+
         protected void OnKeyDown(KeyboardEventArgs e)
         {
-            if (e.Key == "Escape" && Options.CloseOnEsc && OverlayLayers.IsTopMost(modalViewSettings.ZIndex))
+            if (e.Key == "Escape" && CloseOnEsc && OverlayLayers.IsTopMost(modalViewSettings.ZIndex))
             {
                 Close();
             }
@@ -100,7 +156,7 @@ namespace TabBlazor
 
         protected void OnClickOutside(MouseEventArgs e)
         {
-            if (Options.CloseOnClickOutside && OverlayLayers.IsTopMost(modalViewSettings.ZIndex))
+            if (CloseOnClickOutside && OverlayLayers.IsTopMost(modalViewSettings.ZIndex))
             {
                 Close();
             }
@@ -108,7 +164,8 @@ namespace TabBlazor
 
         protected string GetModalWrapperClasses() => new ClassBuilder()
             .AddIf(Options.ModalCssClass, Options.ModalCssClass != null)
-            .AddIf("modal-blur", Options.BlurBackground)
+            .AddIf("modal-blur", BlurBackground)
+            .AddIf("modal-no-backdrop", IsNative && !Backdrop)
             .ToString();
 
         protected string GetModalBodyCss() => new ClassBuilder()
@@ -128,13 +185,40 @@ namespace TabBlazor
                 .AddIf("modal-fullscreen-lg-down", Options.Fullscreen == ModalFullscreen.BelowLarge)
                 .AddIf("modal-fullscreen-xl-down", Options.Fullscreen == ModalFullscreen.BelowXLarge)
                 .AddIf("modal-fullscreen-xxl-down", Options.Fullscreen == ModalFullscreen.BelowXXLarge)
-                .AddIf("modal-dialog-scrollable", Options.Scrollable)
+                .AddIf("modal-dialog-scrollable", Scrollable)
                 .AddIf("modal-dialog-centered", Options.VerticalPosition == ModalVerticalPosition.Centered)
                 .ToString();
 
         public void Dispose()
         {
+            if (disposed)
+            {
+                return;
+            }
+
+            disposed = true;
+            OverlayLayers.OnChanged -= OnOverlayLayersChanged;
             ModalService.UnRegisterModalView(this);
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            Dispose();
+            if (!dialogShown)
+            {
+                return;
+            }
+
+            try
+            {
+                await TablerService.CloseDialogAsync(BlurContainer, titleId);
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+            catch (TaskCanceledException)
+            {
+            }
         }
     }
 }

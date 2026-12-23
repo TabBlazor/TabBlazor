@@ -34,5 +34,8 @@ namespace TabBlazor
         public string Message { get; set; }
         public ToastOptions Options { get; set; } = new ToastOptions();
         public RenderFragment Contents { get; internal set; }
+
+        /// <summary>How much of the delay has passed. Kept here because a toast moves to another container when a native dialog opens or closes.</summary>
+        internal int PercentComplete { get; set; }
     }
 }

@@ -23,25 +23,28 @@
 
     <Row class="mt-2">
         <RowCol Sm="12" Md="4" Lg="3">
-            <Checkbox @bind-Value="@modalOptions.BlurBackground" Label="Blur background"/>
+            <Checkbox @bind-Value="@blurBackground" Label="Blur background"/>
         </RowCol>
         <RowCol Sm="12" Md="4" Lg="3">
-            <Checkbox @bind-Value="@modalOptions.Backdrop" Label="Backdrop"/>
+            <Checkbox @bind-Value="@backdrop" Label="Backdrop"/>
         </RowCol>
         <RowCol Sm="12" Md="4" Lg="3">
-            <Checkbox @bind-Value="@modalOptions.CloseOnClickOutside" Label="Close on click outside"/>
+            <Checkbox @bind-Value="@closeOnClickOutside" Label="Close on click outside"/>
         </RowCol>
         <RowCol Sm="12" Md="4" Lg="3">
-            <Checkbox @bind-Value="@modalOptions.CloseOnEsc" Label="Close on Esc"/>
+            <Checkbox @bind-Value="@closeOnEsc" Label="Close on Esc"/>
         </RowCol>
         <RowCol Sm="12" Md="4" Lg="3">
-            <Checkbox @bind-Value="@modalOptions.ShowHeader" Label="Show Header"/>
+            <Checkbox @bind-Value="@showHeader" Label="Show Header"/>
         </RowCol>
         <RowCol Sm="12" Md="4" Lg="3">
-            <Checkbox @bind-Value="@modalOptions.Draggable" Label="Draggable"/>
+            <Checkbox @bind-Value="@draggable" Label="Draggable"/>
         </RowCol>
         <RowCol Sm="12" Md="4" Lg="3">
-            <Checkbox @bind-Value="@modalOptions.Scrollable" Label="Scrollable"/>
+            <Checkbox @bind-Value="@scrollable" Label="Scrollable"/>
+        </RowCol>
+        <RowCol Sm="12" Md="4" Lg="3">
+            <Checkbox @bind-Value="@useNativeDialog" Label="Native dialog"/>
         </RowCol>
     </Row>
 </Row>
@@ -56,6 +59,14 @@
 
 @code {
     private string message;
+    private bool blurBackground = true;
+    private bool backdrop = true;
+    private bool closeOnClickOutside;
+    private bool closeOnEsc;
+    private bool showHeader = true;
+    private bool draggable;
+    private bool scrollable = true;
+    private bool useNativeDialog;
     private ModalOptions modalOptions = new ModalOptions
     {
         ModalCssClass = "test-class"
@@ -64,6 +75,14 @@
     protected async Task ShowModal()
     {
         message = string.Empty;
+        modalOptions.BlurBackground = blurBackground;
+        modalOptions.Backdrop = backdrop;
+        modalOptions.CloseOnClickOutside = closeOnClickOutside;
+        modalOptions.CloseOnEsc = closeOnEsc;
+        modalOptions.ShowHeader = showHeader;
+        modalOptions.Draggable = draggable;
+        modalOptions.Scrollable = scrollable;
+        modalOptions.UseNativeDialog = useNativeDialog;
         var component = new RenderComponent<TestModalContent>();
         var result = await ModalService.ShowAsync("This is a Title", component, modalOptions);
 

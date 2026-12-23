@@ -1,0 +1,14 @@
+@using Microsoft.Extensions.DependencyInjection
+
+@code {
+    private static void Configure(IServiceCollection services)
+    {
+        services.AddTabBlazor(options =>
+        {
+            options.Overlays.UseNativeDialog = true;
+            options.Overlays.Modal.CloseOnEsc = true;
+            options.Overlays.Modal.CloseOnClickOutside = true;
+            options.Overlays.Offcanvas.CloseOnEsc = true;
+        });
+    }
+}

@@ -9,19 +9,22 @@
         </div>
     </RowCol>
     <RowCol Sm="12" Md="6" Lg="3">
-        <Checkbox @bind-Value="@canvasOptions.CloseOnClickOutside" Label="Close on click outside"/>
+        <Checkbox @bind-Value="@closeOnClickOutside" Label="Close on click outside"/>
     </RowCol>
     <RowCol Sm="12" Md="6" Lg="3">
-        <Checkbox @bind-Value="@canvasOptions.CloseOnEsc" Label="Close on Esc"/>
+        <Checkbox @bind-Value="@closeOnEsc" Label="Close on Esc"/>
     </RowCol>
     <RowCol Sm="12" Md="6" Lg="3">
-        <Checkbox @bind-Value="@canvasOptions.Backdrop" Label="Backdrop"/>
+        <Checkbox @bind-Value="@backdrop" Label="Backdrop"/>
     </RowCol>
     <RowCol Sm="12" Md="6" Lg="3">
-        <Checkbox @bind-Value="@canvasOptions.Narrow" Label="Narrow"/>
+        <Checkbox @bind-Value="@narrow" Label="Narrow"/>
     </RowCol>
     <RowCol Sm="12" Md="6" Lg="3">
-        <Checkbox @bind-Value="@canvasOptions.Floating" Label="Floating"/>
+        <Checkbox @bind-Value="@floating" Label="Floating"/>
+    </RowCol>
+    <RowCol Sm="12" Md="6" Lg="3">
+        <Checkbox @bind-Value="@useNativeDialog" Label="Native dialog"/>
     </RowCol>
 </Row>
 <Row class="mt-2">
@@ -35,6 +38,12 @@
 
 @code {
     private string message;
+    private bool closeOnClickOutside;
+    private bool closeOnEsc;
+    private bool backdrop = true;
+    private bool narrow;
+    private bool floating;
+    private bool useNativeDialog;
 
     private OffcanvasOptions canvasOptions = new()
     {
@@ -45,6 +54,12 @@
     protected async Task Show()
     {
         message = string.Empty;
+        canvasOptions.CloseOnClickOutside = closeOnClickOutside;
+        canvasOptions.CloseOnEsc = closeOnEsc;
+        canvasOptions.Backdrop = backdrop;
+        canvasOptions.Narrow = narrow;
+        canvasOptions.Floating = floating;
+        canvasOptions.UseNativeDialog = useNativeDialog;
         var component = new RenderComponent<TestOffcanvasContent>();
         var result = await Offcanvas.ShowAsync("This is a Title", component, canvasOptions);
 

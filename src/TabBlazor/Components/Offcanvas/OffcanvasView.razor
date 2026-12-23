@@ -1,7 +1,32 @@
 @namespace TabBlazor
 
 <ClickOutside OnClickOutside="OnClickOutside" Active="clickOutsideActive">
-    <div class="@ClassNames" style="@Style" id="@id" @ref="panel" @onkeydown="OnKeyDown" tabindex="-1" aria-labelledby="@titleId" aria-modal="@(Options.Backdrop ? "true" : null)" role="dialog">
+    @if (isNative)
+    {
+        <dialog class="@ClassNames" style="@Style" id="@id" @ref="panel" popover="manual" @onkeydown="OnKeyDown" tabindex="-1" aria-labelledby="@titleId"
+                closedby="@(CloseOnEsc ? "closerequest" : "none")" @oncancel="Close" @oncancel:preventDefault @onclose="OnClosedByBrowser">
+            @PanelContent
+            @if (IsTopMost)
+            {
+                <ToastContainer InNativeDialog="true" />
+            }
+        </dialog>
+    }
+    else
+    {
+        <div class="@ClassNames" style="@Style" id="@id" @ref="panel" @onkeydown="OnKeyDown" tabindex="-1" aria-labelledby="@titleId" aria-modal="@(Backdrop ? "true" : null)" role="dialog">
+            @PanelContent
+        </div>
+    }
+</ClickOutside>
+
+@if (!isNative && Backdrop)
+{
+    <div class="offcanvas-backdrop fade show @(Hiding ? "offcanvas-backdrop-hiding" : null)" style="z-index: @(zIndex - 1)"/>
+}
+
+@code {
+    private RenderFragment PanelContent => @<text>
         <div class="offcanvas-header" @onclick:stopPropagation>
             <h2 class="offcanvas-title" id="@titleId">
                 @if (TitleTemplate != null)
@@ -24,10 +49,5 @@
                 @FooterTemplate
             </div>
         }
-    </div>
-</ClickOutside>
-
-@if (Options.Backdrop)
-{
-    <div class="offcanvas-backdrop fade show @(Hiding ? "offcanvas-backdrop-hiding" : null)" style="z-index: @(zIndex - 1)"/>
+    </text>;
 }

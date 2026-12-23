@@ -16,7 +16,7 @@ namespace TabBlazor.Components.Toasts
         internal Action<int> OnTick;
         
 
-        internal CountdownTimer(int timeout)
+        internal CountdownTimer(int timeout, int percentComplete = 0)
         {
             _timer = new Timer(timeout)
             {
@@ -26,7 +26,7 @@ namespace TabBlazor.Components.Toasts
 
             _timer.Elapsed += HandleTick;
 
-            _percentComplete = 0;
+            _percentComplete = percentComplete;
         }
 
         internal void Start()

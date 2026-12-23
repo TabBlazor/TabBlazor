@@ -1152,6 +1152,7 @@ function onToolbarKeyDown(state, event) {
     }
 
     if (event.key === 'Escape') {
+        event.preventDefault();
         closeMenu(state, false);
         state.editor?.commands.focus();
         return;

@@ -9,7 +9,7 @@
 }
 
 <Dimmer Active="Disabled" ShowSpinner="false">
-    <div @onkeydown="OnKey" @onkeydown:stopPropagation="dropdown?.IsExpanded==true" class="@FieldCssClasses">
+    <div @onkeydown="OnKey" @onkeydown:stopPropagation="dropdown?.IsExpanded==true" data-handles-escape="@(dropdown?.IsExpanded == true)" class="@FieldCssClasses">
         <Dropdown @ref="dropdown" CloseOnClick="false" OnExpanded="DropdownExpanded" Positioning="Positioning" Placement="Placement">
             <ChildContent>
                 <div @onkeydown:preventDefault="dropdown?.IsExpanded==true">

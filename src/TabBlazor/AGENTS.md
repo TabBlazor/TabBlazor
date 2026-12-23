@@ -375,6 +375,16 @@ Set in `AddTabBlazor(options => …)`:
   with `Positioning="Positioning.Fixed"` also works without Popper; DataView's table menus use it
   so a scroll box does not clip them.
 - `Tabs` — app-wide `Preload`, `PreloadDelay`, `KeepAlive`, `UrlHistory` for Tabs.
+- `Overlays.UseNativeDialog` — render modals and offcanvas panels as a native `<dialog>` (default
+  `false`). `UseNativeDialog` on `ModalOptions`, `OffcanvasOptions` or `<Offcanvas>` overrides it for
+  one overlay, but an overlay above a native one is always native. Handwritten overlays (`z-index`)
+  do not show above a native dialog; CSS and tests must not depend on `div.modal` or `.modal-backdrop`.
+- `Overlays.Modal` / `Overlays.Offcanvas` — app-wide `CloseOnEsc`, `CloseOnClickOutside`, `Backdrop`, …
+  for settings that `ModalOptions` / `OffcanvasOptions` leave `null`. `<Offcanvas>` ignores them.
+  With `CloseOnClickOutside` on, set it to `false` on modals that hold a form. The settings on
+  `ModalOptions` / `OffcanvasOptions` are `bool?`, so `@bind-Value` needs a `bool` of your own.
+- In a native dialog, Esc raises `cancel` on the dialog. Content that uses Esc itself (an open list) must
+  set `data-handles-escape` while it does, or call `preventDefault()` on the `keydown`.
 - `DataViewText` — app-wide DataView UI strings.
 - `DataViewTextResource` — a resource marker type to translate DataView strings through
   `IStringLocalizerFactory` (`services.AddLocalization()`); keys are the `DataViewText` property names.

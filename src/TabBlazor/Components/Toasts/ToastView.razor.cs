@@ -16,13 +16,13 @@ namespace TabBlazor.Components.Toasts
         [Parameter] public ToastModel Toast { get; set; }
 
         private CountdownTimer _countdownTimer;
-        private int _progress = 100;
+        private int _progress => 100 - Toast.PercentComplete;
 
         protected override void OnInitialized()
         {
             if (Toast.Options.AutoClose)
             {
-                _countdownTimer = new CountdownTimer(Toast.Options.Delay * 1000);
+                _countdownTimer = new CountdownTimer(Toast.Options.Delay * 1000, Toast.PercentComplete);
                 _countdownTimer.OnTick += CalculateProgress;
                 _countdownTimer.Start();
             } 
@@ -30,7 +30,7 @@ namespace TabBlazor.Components.Toasts
 
         private async void CalculateProgress(int percentComplete)
         {
-            _progress = 100 - percentComplete;
+            Toast.PercentComplete = percentComplete;
             if (percentComplete >= 100)
             {
                 await Close();
