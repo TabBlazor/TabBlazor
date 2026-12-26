@@ -269,6 +269,7 @@ public partial class DataView<TItem> : ComponentBase, IAsyncDisposable
         {
             StateChanged = OnEngineStateChangedAsync,
             BeforeUserStateChange = CanChangeStateAsync,
+            ShowsRowsLater = () => ShowsLoadedRowsLater,
             PageLoaded = page =>
             {
                 OnPageLoadedInteraction(page);
@@ -364,10 +365,16 @@ public partial class DataView<TItem> : ComponentBase, IAsyncDisposable
 
         OnParametersSetInteraction();
 
-        // A parent re-render may have changed templates or styling functions.
-        engine.InvalidateRows();
+        reload &= initialLoadStarted;
 
-        if (reload && initialLoadStarted)
+        // A parent re-render may have changed templates, styling functions or the items in place. In-memory rows that
+        // reload now re-render once, when Virtualize shows them.
+        if (!(reload && Items != null && ShowsLoadedRowsLater))
+        {
+            engine.InvalidateRows();
+        }
+
+        if (reload)
         {
             await engine.LoadAsync();
         }

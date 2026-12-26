@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -243,6 +244,77 @@ namespace TabBlazor.Tests.Components.DataViews
 
             cut.WaitForAssertion(() => Assert.Equal(19, cut.Instance.VirtualRowCount));
             cut.WaitForAssertion(() => Assert.Equal(all, RenderedNames()));
+        }
+
+        private IRenderedComponent<DataView<Row>> RenderCountingRows(List<string> drawn, Action<ComponentParameterCollectionBuilder<DataView<Row>>> configure)
+        {
+            var cut = Render<DataView<Row>>(p =>
+            {
+                configure(p);
+                p
+                    .Add(x => x.Virtualize, true)
+                    .Add(x => x.Height, "400px")
+                    .Add(x => x.KeySelector, r => r.Id)
+                    .AddChildContent<DataColumn<Row, string>>(c => c
+                        .Add(x => x.Value, r => r.Name).Add(x => x.Sortable, true)
+                        .Add(x => x.Template, r => b => { drawn.Add(r.Name); b.AddContent(0, r.Name); }));
+            });
+            cut.Render();
+            Assert.Empty(cut.FindAll(".dv-static-rows, .dv-static-row"));
+            drawn.Clear();
+            return cut;
+        }
+
+        [Theory]
+        [InlineData(DataViewKind.Table)]
+        [InlineData(DataViewKind.List)]
+        public async Task Sorting_draws_each_row_once(DataViewKind view)
+        {
+            var drawn = new List<string>();
+            // A remote source returns new objects on every load.
+            var source = new FakeSource<Row> { Respond = r => new InMemorySource<Row>(Row.Many(20)).GetPage(r) };
+            var cut = RenderCountingRows(drawn, p => p.Add(x => x.Source, source).Add(x => x.View, view));
+
+            await cut.InvokeAsync(() => cut.Instance.SetSortAsync("name", descending: true));
+
+            cut.WaitForAssertion(() => Assert.Equal("Row 20", cut.Find("tbody tr:not(.dv-placeholder-row) td, .dv-list-title").TextContent.Trim()));
+            Assert.Equal(Row.Many(20).Select(r => r.Name), drawn.Order());
+        }
+
+        [Fact]
+        public void A_new_items_list_draws_only_the_new_rows()
+        {
+            var drawn = new List<string>();
+            var rows = Row.Many(20);
+            var cut = RenderCountingRows(drawn, p => p.Add(x => x.Items, rows));
+
+            cut.Render(p => p.Add(x => x.Items, rows.Take(5).ToList()));
+
+            cut.WaitForAssertion(() => Assert.Equal(rows.Take(5).Select(r => r.Name), drawn));
+        }
+
+        [Fact]
+        public async Task Sorting_shows_rows_that_changed_in_place()
+        {
+            var rows = Row.Many(20);
+            var cut = RenderCountingRows([], p => p.Add(x => x.Items, rows));
+
+            rows[3].Name = "Row 99";
+            await cut.InvokeAsync(() => cut.Instance.SetSortAsync("name", descending: true));
+
+            cut.WaitForAssertion(() => Assert.Equal("Row 99", cut.Find("tbody tr:not(.dv-placeholder-row) td").TextContent.Trim()));
+        }
+
+        [Fact]
+        public void A_parent_render_shows_rows_that_changed_in_place()
+        {
+            var rows = Row.Many(20);
+            var cut = RenderCountingRows([], p => p.Add(x => x.Items, rows));
+
+            rows[0].Name = "Row 99";
+            cut.Render(p => p.Add(x => x.Items, rows));
+
+            cut.WaitForAssertion(() => Assert.Equal("Row 99", cut.Find("tbody tr:not(.dv-placeholder-row) td").TextContent.Trim()));
         }
     }
 }
