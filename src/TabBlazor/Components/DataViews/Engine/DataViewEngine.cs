@@ -81,6 +81,9 @@ internal sealed class DataViewEngine<TItem> : IDisposable
     /// <summary>Bumped when rows must re-render even though their item did not change.</summary>
     public int RenderVersion { get; private set; }
 
+    /// <summary>True when the view shows the loaded rows in a later render, and calls <see cref="InvalidateRows"/> then.</summary>
+    public Func<bool>? ShowsRowsLater { get; set; }
+
     /// <summary>Raised after a page has loaded.</summary>
     public Func<DataPage<TItem>, Task>? PageLoaded { get; set; }
 
@@ -347,7 +350,11 @@ internal sealed class DataViewEngine<TItem> : IDisposable
         NextCursor = page.NextCursor;
         StartCursor = page.StartCursor;
         HasLoaded = true;
-        RenderVersion++;
+        if (ShowsRowsLater?.Invoke() != true)
+        {
+            InvalidateRows();
+        }
+
         if (PagingMode == PagingMode.Cursor)
         {
             if (Items.Count == 0 && PageIndex > 0)

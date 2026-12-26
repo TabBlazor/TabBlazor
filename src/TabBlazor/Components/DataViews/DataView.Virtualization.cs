@@ -45,6 +45,9 @@ public partial class DataView<TItem>
     /// </summary>
     internal bool ShowsStaticVirtualRows => IsVirtualized && !virtualMeasured && Status == DataViewStatus.Items;
 
+    // Virtualize keeps the old rows until it is refreshed after a load, so rendering them again before that is wasted.
+    private bool ShowsLoadedRowsLater => IsVirtualized && virtualMeasured;
+
     /// <summary>The number of rows in the scrolling list: the total, or the loaded rows when the total is unknown.</summary>
     internal int VirtualRowCount => virtualTotal ?? virtualCache.Count;
 
@@ -88,6 +91,7 @@ public partial class DataView<TItem>
             return;
         }
 
+        engine.InvalidateRows();
         await VirtualizeComponent.RefreshDataAsync();
         // RefreshDataAsync stores the rows without rendering; this runs after the last render.
         StateHasChanged();
