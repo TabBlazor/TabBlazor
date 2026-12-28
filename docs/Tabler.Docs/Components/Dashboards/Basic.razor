@@ -1,6 +1,7 @@
 ﻿@using System.IO
 @using ClosedXML.Excel
 @using TabBlazor.Dashboards
+
 <Dashboard TItem="Order" Items="orders" Debug>
     <h2 class="page-title mb-2">
         Dashboard
@@ -12,27 +13,25 @@
 
     <span class="text-secondary">
         <Icon IconType="MDIcons.Microsoft_excel" OnClick="@(() => DownloadExcel(context.FilteredItems))"
-              Color="#1D6F42"/>
+              Color="#1D6F42" />
     </span>
 
     <Row>
         <RowCol Lg="2">
             <Card Size="CardSize.Small" class="h-100">
-                <EqualFacet TItem="Order" Expression="e => e.OrderType" Name="Order Type:"/>
-                <EqualFacet TItem="Order" Expression="e=> e.OrderStatus" Name="Order Status:"
-                            SortFilters="@(f => f.OrderBy(e => e.CountAll))"/>
-                <EqualFacet TItem="Order" Expression="e=> e.Country" Name="Country:"/>
-                <GroupFacet TItem="Order" Expression="e=> e.NetValue" Name="Net Value:"/>
-                <RangeFilter TItem="Order" Expression="e=> e.DiscountPercentage" Name="Discount %"/>
-                <DateFacet TItem="Order" Expression="e=> e.OrderDate.DateTime" Name="Order Date:"/>
-                <DateFacet TItem="Order" Expression="e=> e.OrderDate.DateTime" Name="Order Date:"/>
-                <StringContainsFacet TItem="Order" Expression="e=> e.Cultures" Name="Culture:"
-                                     StringComparer="StringComparer.InvariantCultureIgnoreCase"/>
+                <EqualFacet TItem="Order" Expression="e => e.OrderType" Name="Order Type:" />
+                <EqualFacet TItem="Order" Expression="e => e.OrderStatus" Name="Order Status:"
+                            SortFilters="@(f => f.OrderBy(e => e.CountAll))" />
+                <EqualFacet TItem="Order" Expression="e => e.Country" Name="Country:" />
+                <GroupFacet TItem="Order" Expression="e => e.NetValue" Name="Net Value:" />
+                <RangeFilter TItem="Order" Expression="e => e.DiscountPercentage" Name="Discount %" />
+                <DateFacet TItem="Order" Expression="e => e.OrderDate.DateTime" Name="Order Date:" />
+                <DateFacet TItem="Order" Expression="e => e.OrderDate.DateTime" Name="Order Date:" />
+                <StringContainsFacet TItem="Order" Expression="e => e.Cultures" Name="Culture:"
+                                     StringComparer="StringComparer.InvariantCultureIgnoreCase" />
             </Card>
-
         </RowCol>
         <RowCol Lg="10">
-
             <Row class="row-deck row-cards">
                 <RowCol Sm="6" Lg="3">
                     <Card Size="CardSize.Small">
@@ -40,7 +39,7 @@
                             <div class="row align-items-center">
                                 <RowCol Auto>
                                     <span class="bg-primary text-white avatar">
-                                        <Icon IconType="TablerIcons.Currency_dollar"/>
+                                        <Icon IconType="TablerIcons.Currency_dollar" />
                                     </span>
                                 </RowCol>
 
@@ -63,7 +62,7 @@
                             <div class="row align-items-center">
                                 <RowCol Auto>
                                     <span class="bg-success text-white avatar">
-                                        <Icon IconType="TablerIcons.Shopping_cart"/>
+                                        <Icon IconType="TablerIcons.Shopping_cart" />
                                     </span>
                                 </RowCol>
 
@@ -86,7 +85,7 @@
                             <div class="row align-items-center">
                                 <RowCol Auto>
                                     <span class="bg-azure text-white avatar">
-                                        <Icon IconType="TablerIcons.Users"/>
+                                        <Icon IconType="TablerIcons.Users" />
                                     </span>
                                 </RowCol>
 
@@ -109,7 +108,7 @@
                             <div class="row align-items-center">
                                 <RowCol Auto>
                                     <span class="bg-yellow text-white avatar">
-                                        <Icon IconType="TablerIcons.Star"/>
+                                        <Icon IconType="TablerIcons.Star" />
                                     </span>
                                 </RowCol>
 
@@ -124,8 +123,6 @@
                                             @topCustomer?.Value.ToString("n0")
                                         </div>
                                     }
-
-
                                 </div>
                             </div>
                         </CardBody>
@@ -136,7 +133,6 @@
                     <Card Size="CardSize.Small">
                         <CardBody>
                             <div class="row align-items-top">
-
                                 <RowCol Lg="7" Xs="12">
                                     <div class="d-flex align-items-center">
                                         <div class="subheader">Net Sales</div>
@@ -146,7 +142,6 @@
                                     <div class="d-flex align-items-baseline">
                                         <div
                                             class="h1 mb-3 me-2"> @context.FilteredItems.Sum(e => e.NetValue).ToString("c0")</div>
-
                                     </div>
                                 </RowCol>
 
@@ -160,13 +155,10 @@
                                         </RioChart>
                                     </div>
                                 </RowCol>
-
-
                             </div>
                         </CardBody>
                     </Card>
                 </RowCol>
-
 
                 <RowCol Sm="12" Lg="4">
                     <Card Size="CardSize.Small">
@@ -181,7 +173,6 @@
                                     var discount = CalculateDiscount(context.FilteredItems.Sum(e => e.GrossValue), context.FilteredItems.Sum(e => e.NetValue));
 
                                     <div class="h1 mb-3 me-2">
-
                                         @if (discount != null)
                                         {
                                             <span>@((decimal)discount)%</span>
@@ -190,20 +181,19 @@
                                         {
                                             <span>-</span>
                                         }
-
                                     </div>
 
                                     @if (discount != null)
                                     {
                                         <div class="me-auto">
-                                                    <span class="text-green d-inline-flex align-items-center lh-1">
-                                                        8%
-                                                        <Icon class="icon ms-1" IconType="TablerIcons.Trending_up"/>
-                                                    </span>
+                                            <span class="text-green d-inline-flex align-items-center lh-1">
+                                                8%
+                                                <Icon class="icon ms-1" IconType="TablerIcons.Trending_up" />
+                                            </span>
                                         </div>
-                                    }}
+                                    }
+                                }
                             </div>
-
 
                             <div class="justify-content-end">
                                 <RioChart TItem="Order" Height="60" Compact="true">
@@ -215,22 +205,17 @@
                                                Color="var(--tblr-primary)" />
                                 </RioChart>
                             </div>
-
-
                         </CardBody>
                     </Card>
                 </RowCol>
 
-
                 <RowCol Sm="12" Lg="4">
                     <Card Size="CardSize.Small">
                         <CardBody>
-
                             @{
                                 var topCustomers = GetTopCustomers(context.FilteredItems);
                                 var filteredNetValue = context.FilteredItems.Sum(e => e.NetValue);
                                 <div class="row align-items-top">
-
                                     <RowCol Lg="7" Xs="12">
                                         <div class="d-flex align-items-center">
                                             <div class="subheader">Top 5 Customers</div>
@@ -249,14 +234,12 @@
                                                 {
                                                     <span>-</span>
                                                 }
-
                                             </div>
                                         </div>
                                     </RowCol>
 
                                     <RowCol Lg="5" Xs="12">
                                         <div>
-
                                             <RioChart TItem="TopCustomer" Height="120" Compact="true" Horizontal="true">
                                                 <BarSeries Items="@topCustomers"
                                                            Name="Customer"
@@ -264,22 +247,16 @@
                                                            YValue="@(e => (double)e.NetValue)"
                                                            Sort="ChartSort.Descending" />
                                             </RioChart>
-
                                         </div>
                                     </RowCol>
-
-
                                 </div>
                             }
                         </CardBody>
                     </Card>
                 </RowCol>
 
-
                 <RowCol>
-
                     <Card>
-
                         <CardBody>
                             <h3 class="card-title">Orders Value</h3>
                             <RioChart TItem="Order" Height="200" YAxis="@(new AxisOptions { Format = "#,0" })">
@@ -300,43 +277,35 @@
                                            MaxBarWidth="32" />
                             </RioChart>
                         </CardBody>
-
                     </Card>
-
-
                 </RowCol>
 
                 <RowCol>
-
                     <Table PageSize="10" Item="Order" Items="context.FilteredItems?.ToList()">
-                        <Column Item="Order" Property="e=>e.Customer.CustomerName" Searchable Sortable/>
-                        <Column Item="Order" Property="e=>e.OrderDate" Searchable Sortable>
+                        <Column Item="Order" Property="e => e.Customer.CustomerName" Searchable Sortable />
+                        <Column Item="Order" Property="e => e.OrderDate" Searchable Sortable>
                             <Template Context="order">
                                 @order.OrderDate.ToString("d")
                             </Template>
                         </Column>
-                        <Column Item="Order" Property="e=>e.Country" Searchable Sortable/>
-                        <Column Item="Order" Property="e=>e.OrderType" Searchable Sortable/>
-                        <Column Item="Order" Property="e=>e.OrderStatus" Searchable Sortable/>
-                        <Column Item="Order" Property="e=>e.NetValue" Searchable Sortable>
+                        <Column Item="Order" Property="e => e.Country" Searchable Sortable />
+                        <Column Item="Order" Property="e => e.OrderType" Searchable Sortable />
+                        <Column Item="Order" Property="e => e.OrderStatus" Searchable Sortable />
+                        <Column Item="Order" Property="e => e.NetValue" Searchable Sortable>
                             <Template Context="order">
                                 @order.NetValue.ToString("c")
                             </Template>
                         </Column>
-                        <Column Item="Order" Property="e=>e.NetValue" Searchable Sortable>
+                        <Column Item="Order" Property="e => e.NetValue" Searchable Sortable>
                             <Template Context="order">
                                 @string.Join(", ", order.Cultures)
                             </Template>
                         </Column>
                     </Table>
-
                 </RowCol>
             </Row>
-
-
         </RowCol>
     </Row>
-
 </Dashboard>
 
 @code {
@@ -402,5 +371,4 @@
         public Customer Customer { get; set; }
         public decimal NetValue { get; set; }
     }
-
 }

@@ -6,8 +6,6 @@
 <Button BackgroundColor=TablerColor.Primary OnClick="SaveAsBinary">SaveAsBinary</Button>
 
 @code {
-  
-
     private async Task SaveAsBinary()
     {
         using (var memoryStream = new MemoryStream())
@@ -26,9 +24,7 @@
             memoryStream.Seek(0, SeekOrigin.Begin);
             var bytes = memoryStream.ToArray();
 
-
             await tabService.SaveAsBinary("Testfile.zip", "application/zip", bytes);
         }
     }
 }
-

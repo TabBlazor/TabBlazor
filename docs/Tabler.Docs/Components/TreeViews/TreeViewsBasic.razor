@@ -3,7 +3,11 @@
     <Button Size="ButtonSize.Small" class="ms-2" BackgroundColor=TablerColor.Primary OnClick="CollapseAll">Collapse All</Button>
 </div>
 
-<TreeView @ref="treeView" Items="@folders" ChildSelector="e=> e.SubFolders" DefaultExpanded="e=>e.FolderName.StartsWith('D')" @bind-SelectedItem="selectedFolder">
+<TreeView @ref="treeView"
+          Items="@folders"
+          ChildSelector="e => e.SubFolders"
+          DefaultExpanded="e => e.FolderName.StartsWith('D')"
+          @bind-SelectedItem="selectedFolder">
     <Template>
         <Card StatusStart="TablerColor.Danger" Size="CardSize.Small">
             <CardBody>
@@ -22,9 +26,9 @@
     private TreeView<FileFolder> treeView;
     List<FileFolder> folders = new List<FileFolder>();
     public FileFolder selectedFolder { get; set; }
+
     protected override void OnInitialized()
     {
-
         var drawings = new FileFolder("Drawings");
 
         var architecture = new FileFolder("Arcitecture");
@@ -44,7 +48,6 @@
         folders.Add(new FileFolder("Images"));
 
         selectedFolder = architecture;
-
     }
 
     private void ExpandAll()
@@ -68,7 +71,5 @@
 
         public string FolderName { get; set; }
         public List<FileFolder> SubFolders { get; set; } = new List<FileFolder>();
-
     }
-
 }

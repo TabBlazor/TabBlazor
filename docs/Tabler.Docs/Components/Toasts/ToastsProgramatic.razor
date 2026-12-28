@@ -6,22 +6,19 @@
     {
         <Button BackgroundColor="TablerColor.Primary" @onclick="ShowToast">Show Toast</Button>
     }
-
     else
     {
         <Button BackgroundColor="TablerColor.Success" @onclick="UpdateToast">Update</Button>
         <Button BackgroundColor="TablerColor.Danger" @onclick="RemoveToast">Remove</Button>
     }
-    </ButtonList>
+</ButtonList>
 
 @code {
-
     private ToastModel toast;
     private int counter;
 
     private async Task ShowToast()
     {
-
         toast = new ToastModel { Title = "Toast", SubTitle = DateTimeOffset.Now.ToString("T"), Message = "Starting Operation", Options = new ToastOptions { Delay = 0, AllowUserRemove = false, ShowProgress = true } };
         await ToastService.AddToastAsync(toast);
     }

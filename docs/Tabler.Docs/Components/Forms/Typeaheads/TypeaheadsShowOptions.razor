@@ -5,7 +5,7 @@
 <Typeahead SearchMethod="SearchCustomers" @bind-SelectedValue="selectedCustomer"
            Debounce="1" MinimumLength="1" SearchPlaceholderText="Search customer..."
            ListWidth="100%"
-           SelectedTextExpression="e=>e.CustomerName" ShowOptionOnFocus="true">
+           SelectedTextExpression="e => e.CustomerName" ShowOptionOnFocus="true">
 
     <ListTemplate>
         @context.CustomerName

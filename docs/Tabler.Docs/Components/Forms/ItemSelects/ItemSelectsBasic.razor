@@ -1,5 +1,4 @@
-﻿
-<ItemSelect Items="customers" @bind-SelectedValue="selectedCustomer" SelectedTextExpression="e=>e.CustomerName">
+﻿<ItemSelect Items="customers" @bind-SelectedValue="selectedCustomer" SelectedTextExpression="e => e.CustomerName">
     <ListTemplate>
         @context.CustomerName
     </ListTemplate>
@@ -15,5 +14,4 @@
 @code {
     List<Customer> customers = Data.SampleData.GetCustomers();
     Customer selectedCustomer;
-
 }

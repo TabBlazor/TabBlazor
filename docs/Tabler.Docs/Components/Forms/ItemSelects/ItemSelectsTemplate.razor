@@ -1,13 +1,10 @@
-﻿
-<ItemSelect SelectedValues="selectedCustomers" Items="customers" @ref="select" MaxListHeight="200px" RemoveSelectedFromList MultiSelect>
-
+﻿<ItemSelect SelectedValues="selectedCustomers" Items="customers" @ref="select" MaxListHeight="200px" RemoveSelectedFromList MultiSelect>
     <ListTemplate>
         @context.CustomerName
     </ListTemplate>
 
     <SelectedTemplate>
         <Button @onkeydown:preventDefault>
-
             @if (context == null || !context.Any())
             {
                 <span>Customers</span>
@@ -20,12 +17,10 @@
                     <Icon class="ms-2 icon" IconType="@TablerIcons.Trash" />
                 </span>
             }
-
         </Button>
     </SelectedTemplate>
 
     <HeaderTemplate>
-  
         <div class="d-flex justify-content-center">
             <h3>Header <Badge BackgroundColor=TablerColor.Green>New</Badge></h3>
         </div>
@@ -40,7 +35,6 @@
             </Button>
         </div>
     </FooterTemplate>
-
 </ItemSelect>
 
 @code {
@@ -48,5 +42,4 @@
     List<Customer> selectedCustomers = new List<Customer>();
 
     ItemSelect<Customer, Customer> select;
-
 }

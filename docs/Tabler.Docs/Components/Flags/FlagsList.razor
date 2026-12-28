@@ -1,12 +1,11 @@
 ﻿<Row>
-<RowCol Auto>
+    <RowCol Auto>
         <div class="form-group">
             <label>Search</label>
             <input class="form-control" type="text" value="@searchText" @oninput="Search" />
         </div>
-      </RowCol>
+    </RowCol>
 </Row>
-
 
 <div class="row mt-3 mb-3">
     <div class="col-auto">
@@ -29,25 +28,25 @@
     </RowCol>
 </Row>
 
-
-
 <div class="row mb-3">
     <div style="height:500px;overflow-y:auto">
         <ResizeObserver OnWidthResized=FlagContainerResized>
-            <Microsoft.AspNetCore.Components.Web.Virtualization.Virtualize Items="@filteredFlags.Batch(GetRowCount()).ToList()" Context="flags">
+            <Microsoft.AspNetCore.Components.Web.Virtualization.Virtualize Items="@filteredFlags.Batch(GetRowCount()).ToList()"
+                                                                           Context="flags">
                 @foreach (var flagMember in flags)
                 {
                     <span title="@($"{flagMember.Name}")">
                         <label class="me-1 mt-1">
-                            <input type="checkbox" class="form-selectgroup-input" checked="@IsSelected(flagMember)" @onchange="@((e) => SelectFlag(flagMember))">
+                            <input type="checkbox"
+                                   class="form-selectgroup-input"
+                                   checked="@IsSelected(flagMember)"
+                                   @onchange="@((e) => SelectFlag(flagMember))">
                             <span class="form-selectgroup-label">
                                 <Flag Size=FlagSize.Medium FlagType="flagMember.FlagType" />
-
                             </span>
                         </label>
                     </span>
                 }
-
             </Microsoft.AspNetCore.Components.Web.Virtualization.Virtualize>
         </ResizeObserver>
     </div>

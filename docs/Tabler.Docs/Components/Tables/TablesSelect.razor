@@ -1,5 +1,4 @@
-﻿
-<Table Item="Order" Items="orders" PageSize="10" 
+﻿<Table Item="Order" Items="orders" PageSize="10"
        @bind-SelectedItems="selectedOrders" Selectable
        MultiSelect Hover Responsive
        >
@@ -8,25 +7,27 @@
     </HeaderTemplate>
 
     <ChildContent>
-        <Column Item="Order" Property="e=>e.Customer.CustomerName" Title="Customer" Sortable Searchable Groupable>
+        <Column Item="Order" Property="e => e.Customer.CustomerName" Title="Customer" Sortable Searchable Groupable>
             <EditorTemplate>
                 <input type="text" class="form-control" @bind-value="@context.Customer.CustomerName" />
             </EditorTemplate>
         </Column>
-        <Column Item="Order" Property="e=>e.Country" Title="Country" Sortable Searchable Groupable>
+        <Column Item="Order" Property="e => e.Country" Title="Country" Sortable Searchable Groupable>
             <EditorTemplate>
                 <input type="text" class="form-control" @bind-value="@context.Country" />
             </EditorTemplate>
         </Column>
-        <Column Item="Order" Property="e=>e.OrderType" Title="Order type" Sortable Searchable Groupable>
+        <Column Item="Order" Property="e => e.OrderType" Title="Order type" Sortable Searchable Groupable>
             <EditorTemplate>
-                <Select Items="EnumHelper.GetList<OrderType>()" @bind-SelectedValue="@context.OrderType" TextExpression="e=> e.ToString()" ValueExpression="e=> e" Clearable />
+                <Select Items="EnumHelper.GetList<OrderType>()"
+                        @bind-SelectedValue="@context.OrderType"
+                        TextExpression="e => e.ToString()"
+                        ValueExpression="e => e"
+                        Clearable />
             </EditorTemplate>
         </Column>
     </ChildContent>
-
 </Table>
-
 
 <ul class="mt-2">
     @foreach (var order in selectedOrders)
@@ -37,7 +38,6 @@
 </ul>
 
 @code {
-
     [Inject] TabBlazor.Services.TablerService TablerService { get; set; }
     private static List<Order> orders = SampleData.GetOrders();
     private static List<Order> selectedOrders = new List<Order>();
@@ -59,8 +59,6 @@
 
     private Task<Order> AddItem()
     {
-
         return Task.FromResult(new Order { Customer = new Customer { CustomerName = "New customer" } });
-
     }
 }

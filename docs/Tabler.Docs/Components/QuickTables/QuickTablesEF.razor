@@ -4,14 +4,14 @@
 
 <div class="card">
     <QuickTable Items="DbContext.Countries" Pagination="@pagination" Class="quick-table-example">
-        <PropertyColumn Property="@(c => c.Name)" Sortable="true"/>
-        <PropertyColumn Property="@(c => c.Code)" Sortable="true"/>
-        <PropertyColumn Property="@(c => c.Medals.Gold)" Sortable="true"/>
-        <PropertyColumn Property="@(c => c.Medals.Silver)" Sortable="true"/>
-        <PropertyColumn Property="@(c => c.Medals.Bronze)" Sortable="true"/>
-        <PropertyColumn Property="@(c => c.Medals.Total)"/>
+        <PropertyColumn Property="@(c => c.Name)" Sortable="true" />
+        <PropertyColumn Property="@(c => c.Code)" Sortable="true" />
+        <PropertyColumn Property="@(c => c.Medals.Gold)" Sortable="true" />
+        <PropertyColumn Property="@(c => c.Medals.Silver)" Sortable="true" />
+        <PropertyColumn Property="@(c => c.Medals.Bronze)" Sortable="true" />
+        <PropertyColumn Property="@(c => c.Medals.Total)" />
     </QuickTable>
-    <Paginator Value="@pagination"/>
+    <Paginator Value="@pagination" />
 </div>
 
 @code {
