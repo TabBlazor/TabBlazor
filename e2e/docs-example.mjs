@@ -1,7 +1,7 @@
-// Locators for the docs examples: each example is a <section> whose h4 carries a stable, slugified id
-// (see DocsExample.Slugify) plus the anchor link, so match on the id rather than the heading text.
+// Helpers for the docs examples. A docs page shows one example at a time; ?example=<slug> in the URL selects it
+// (see DocsExample.Slugify).
 
-/** The id the docs give an example's heading, slugified from its title. */
+/** The slug the docs give an example, from its title. */
 export function anchor(title) {
     return title
         .normalize('NFD')
@@ -13,5 +13,11 @@ export function anchor(title) {
 
 /** The docs example with the given title. */
 export function section(page, title) {
-    return page.locator('section', { has: page.locator(`h4.docs-heading#${anchor(title)}`) });
+    return page.getByRole('region', { name: title, exact: true });
+}
+
+/** Opens a docs page with the given example selected, and returns the example. */
+export async function openExample(page, path, title) {
+    await page.goto(`${path}?example=${anchor(title)}`);
+    return section(page, title);
 }

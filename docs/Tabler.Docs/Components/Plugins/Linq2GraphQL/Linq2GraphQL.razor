@@ -3,16 +3,15 @@
 <Page>
     <PageTitle>Linq2GraphQL</PageTitle>
 
-    <DocsExample Title="Linq2GraphQL">
-
-        <p>
+    <DocsExample Title="Linq2GraphQL" Pretitle="Plugins">
+        <Description>
             <code>TabBlazor.Linq2GraphQL</code> is a <a href="docs/data-views">DataView</a> source for HotChocolate
             servers. It sends paging, sorts, search and column filters through your generated
             <a href="https://linq2graphql.com" target="_blank" rel="noopener">Linq2GraphQL</a> client.
             The server needs <code>[UsePaging]</code> or <code>[UseOffsetPaging]</code>, <code>[UseFiltering]</code>
             and <code>[UseSorting]</code>.
-        </p>
-
+        </Description>
+        <ChildContent>
         <CodeSnippet Title="Install" Source="@InstallCode" SourceLanguage="shell" ShowExample="false">
             <Description>
                 The package does not reference <code>Linq2GraphQL.Client</code>. It works with a client that uses
@@ -20,7 +19,7 @@
             </Description>
         </CodeSnippet>
 
-        <CodeSnippet SetBackground Component="@typeof(Linq2GraphQLOrders)" Title="Cursor source">
+        <CodeSnippet Wide Component="@typeof(Linq2GraphQLOrders)" Title="Cursor source">
             <Description>
                 The page function gets <code>first</code>, <code>after</code>, the filter and the sort, and returns
                 the query. The rows are the generated types. The source includes the nodes, the total count and the
@@ -43,7 +42,7 @@
             </Description>
         </CodeSnippet>
 
-        <CodeSnippet SetBackground Component="@typeof(Linq2GraphQLBatch)" Title="Send the page in a batch with your queries">
+        <CodeSnippet Wide Component="@typeof(Linq2GraphQLBatch)" Title="Send the page in a batch with your queries">
             <Description>
                 A page often shows other numbers that use the same filters as the DataView. <code>WithBatch</code>
                 sends the page query and your queries in one request. The function gets the page's
@@ -69,6 +68,7 @@
             </Description>
         </CodeSnippet>
 
+        </ChildContent>
     </DocsExample>
 </Page>
 

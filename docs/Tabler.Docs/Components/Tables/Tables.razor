@@ -2,28 +2,31 @@
 
 <Page>
     <DocsExample Title="Table" ComponentType="typeof(Table<>)">
-        <div class="alert alert-info">For new screens, use <a href="docs/data-views">DataView</a>. Table keeps working; <a href="docs/data-views/migration">Moving to DataView</a> maps its parameters.</div>
-        <CodeSnippet SetBackground Component="@typeof(TablesBasic)" Title="Basics"/>
+        <Description>
+            For new screens, use <a href="docs/data-views">DataView</a>. Table keeps working; <a href="docs/data-views/migration">Moving to DataView</a> maps its parameters.
+        </Description>
+        <ChildContent>
+        <CodeSnippet Wide Component="@typeof(TablesBasic)" Title="Basics"/>
 
-         <CodeSnippet SetBackground Component="@typeof(TablesRowDetails)" Title="Details Template">
+         <CodeSnippet Wide Component="@typeof(TablesRowDetails)" Title="Details Template">
             <Description>
                 The details template makes it easy to show more details for a row by clicking on it
             </Description>
         </CodeSnippet>
 
-        <CodeSnippet SetBackground Component="@typeof(TablesColumnHeaderTemplate)" Title="Header Template"/>
+        <CodeSnippet Wide Component="@typeof(TablesColumnHeaderTemplate)" Title="Header Template"/>
 
-        <CodeSnippet SetBackground Component="@typeof(TablesSelect)" Title="Select"/>
+        <CodeSnippet Wide Component="@typeof(TablesSelect)" Title="Select"/>
 
-        <CodeSnippet SetBackground Component="@typeof(TablesKeyboard)" Title="Keyboard Navigation"/>
+        <CodeSnippet Wide Component="@typeof(TablesKeyboard)" Title="Keyboard Navigation"/>
 
-        <CodeSnippet SetBackground Component="@typeof(TablesMethods)" Title="Methods"/>
+        <CodeSnippet Wide Component="@typeof(TablesMethods)" Title="Methods"/>
 
-        <CodeSnippet SetBackground Component="@typeof(TableCustomRowAction)" Title="Custom Row Actions"/>
+        <CodeSnippet Wide Component="@typeof(TableCustomRowAction)" Title="Custom Row Actions"/>
 
-        <CodeSnippet SetBackground Component="@typeof(TablesEdit)" Title="Edit"/>
+        <CodeSnippet Wide Component="@typeof(TablesEdit)" Title="Edit"/>
 
-        <CodeSnippet SetBackground Component="@typeof(TablesCustomEdit)" Title="Custom edit modal">
+        <CodeSnippet Wide Component="@typeof(TablesCustomEdit)" Title="Custom edit modal">
             <Description>
                 Set <code>EditMode="TableEditMode.Custom"</code> and supply a <code>CustomEdit</code> delegate that
                 shows your own component as a modal and returns a <code>ModalResult</code>. Your component owns the
@@ -32,7 +35,7 @@
             </Description>
         </CodeSnippet>
 
-        <CodeSnippet SetBackground Component="@typeof(TablesEditWithCancelStrategy)" Title="Edit with cancel strategy">
+        <CodeSnippet Wide Component="@typeof(TablesEditWithCancelStrategy)" Title="Edit with cancel strategy">
             <Description>
                 When editing a row and the cancelled button is clicked, the state of the line will be reverted to how it initially was.<br/>
                 This is an experimental feature that uses reflection to set the values, use with caution.<br/>
@@ -40,17 +43,18 @@
             </Description>
         </CodeSnippet>
 
-        <CodeSnippet SetBackground Component="@typeof(TablesNaturalSort)" Title="Natural Sort order">
+        <CodeSnippet Wide Component="@typeof(TablesNaturalSort)" Title="Natural Sort order">
             <Description>
                 UseNaturalSort makes the table use a more natural sorting order
             </Description>
         </CodeSnippet>
 
-        <CodeSnippet SetBackground Component="@typeof(TablesExternalDataSourceWithSortingAndPaging)" Title="External data source for table">
+        <CodeSnippet Wide Component="@typeof(TablesExternalDataSourceWithSortingAndPaging)" Title="External data source for table">
             <Description>
                 External Data Provider with sorting and paging for those who need to get data prepared on server side with control of Table built in pagination and sorting functionalities
             </Description>
         </CodeSnippet> 
 
+        </ChildContent>
     </DocsExample>
 </Page>

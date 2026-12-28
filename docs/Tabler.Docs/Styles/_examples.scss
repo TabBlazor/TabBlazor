@@ -24,10 +24,6 @@
     max-width: 100%;
 }
 
-.example-bg {
-    background-color: var(--tblr-body-bg);
-}
-
 .example-code {
     margin: 2rem 0;
     border-top: none;
@@ -58,21 +54,412 @@
     max-width: 40rem;
 }
 
-.docs-heading {
-    scroll-margin-top: 5rem;
+// The page parts run from edge to edge, so the layout container must not add its own padding.
+.page-wrapper > .container-fluid:has(.docs-workbench) {
+    margin-top: 0 !important;
+    padding: 0;
+}
 
-    .docs-anchor {
-        opacity: 0;
-        margin-left: 0.35rem;
-        font-weight: 400;
-        text-decoration: none;
-        color: var(--tblr-primary);
-        transition: opacity 0.15s ease-in-out;
+.docs-workbench {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    min-height: 100vh;
+    background: var(--tblr-bg-surface);
+}
+
+.docs-list {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    padding: 1.5rem 0;
+    overflow-y: auto;
+    border-right: 1px solid var(--tblr-border-color);
+}
+
+.docs-intro {
+    padding: 0 1.25rem 1.25rem;
+
+    .page-title {
+        font-size: 1.5rem;
+        letter-spacing: -0.02em;
+    }
+}
+
+.docs-text {
+    max-width: 75ch;
+
+    > :last-child {
+        margin-bottom: 0;
+    }
+}
+
+.docs-examples {
+    ul {
+        margin: 0;
     }
 
-    // :focus-visible, not :focus - a clicked link keeps focus, which would leave the # stuck on.
-    &:hover .docs-anchor,
-    .docs-anchor:focus-visible {
-        opacity: 1;
+    .nav-link {
+        display: block;
+        padding: 0.625rem 1.25rem;
+        color: var(--tblr-secondary);
+
+        &:hover {
+            color: var(--tblr-body-color);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--tblr-primary);
+            outline-offset: -2px;
+        }
+
+        &.active {
+            background: var(--tblr-primary-lt);
+            box-shadow: inset 3px 0 var(--tblr-primary);
+            color: var(--tblr-link-color);
+            font-weight: 600;
+        }
+    }
+}
+
+.docs-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    // Always the top of the page, also when a horizontal navbar is above the workbench.
+    scroll-margin-top: 100vh;
+}
+
+.docs-section {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.docs-bar {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    min-height: 4rem;
+    padding: 0.75rem 1.5rem;
+
+    > :first-child {
+        min-width: 0;
+    }
+
+    h2 {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 2.5rem;
+    }
+}
+
+.docs-tools {
+    display: flex;
+    flex: none;
+    gap: 0.25rem;
+
+    [aria-pressed="true"] {
+        background: var(--tblr-active-bg);
+        color: var(--tblr-link-color);
+    }
+}
+
+.docs-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.5rem 1.25rem;
+    padding: 0.75rem 1.5rem;
+    border-top: 1px solid var(--tblr-border-color);
+    background: color-mix(in srgb, var(--tblr-body-color) 6%, var(--tblr-bg-surface));
+
+    > label:not(.form-check) {
+        flex: 0 1 11rem;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.25rem;
+        color: var(--tblr-secondary);
+        font-size: 0.75rem;
+    }
+
+    // Starts a new row for the check boxes below the fields.
+    &:has(> label:not(.form-check))::after {
+        content: "";
+        order: 1;
+        width: 100%;
+    }
+
+    > .form-check {
+        display: flex;
+        order: 2;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 1.75rem;
+        margin: 0;
+        padding: 0;
+        white-space: nowrap;
+
+        .form-check-input {
+            flex: none;
+            margin: 0;
+        }
+    }
+
+    @media (min-width: 992px) {
+        .form-control,
+        .form-select {
+            min-height: 0;
+            padding-block: 0.3125rem;
+            font-size: 0.8125rem;
+        }
+
+        .form-check-label {
+            font-size: 0.8125rem;
+        }
+    }
+}
+
+.docs-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    min-height: 10rem;
+    padding: 2rem 1.5rem;
+    border-top: 1px solid var(--tblr-border-color);
+    background: var(--tblr-body-bg) radial-gradient(light-dark(#d4d4d8, #404040) 1px, transparent 1px) 0 0 / 20px 20px;
+    color: var(--tblr-body-color);
+
+    // Hides the dots behind content without its own background. No specificity, so a component keeps its color.
+    :where(& > div > *) {
+        background-color: var(--tblr-body-bg);
+    }
+
+    > div {
+        width: 100%;
+        min-width: 0;
+        max-width: 52rem;
+        text-align: center;
+
+        > :not(.btn) {
+            text-align: start;
+        }
+
+        // The colors of these are translucent, so the background goes behind them.
+        &:has(> :is(.badge, .status)) {
+            width: fit-content;
+            background: var(--tblr-body-bg);
+        }
+
+        > .btn-list {
+            justify-content: center;
+            width: fit-content;
+            margin-inline: auto;
+        }
+
+        > span > .dropdown:has(> .btn) {
+            width: fit-content;
+            margin-inline: auto;
+        }
+    }
+
+    &-wide > div {
+        max-width: none;
+    }
+
+    &-phone > div {
+        max-width: 22rem;
+    }
+}
+
+.docs-dock {
+    flex: 1;
+    min-width: 0;
+    border-top: 1px solid var(--tblr-border-color);
+}
+
+.docs-dock-bar {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 0 1.5rem;
+    border-bottom: 1px solid var(--tblr-border-color);
+}
+
+.docs-tab {
+    margin-bottom: -1px;
+    padding: 0.625rem 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--tblr-secondary);
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover,
+    &.active {
+        color: var(--tblr-body-color);
+    }
+
+    &.active {
+        border-bottom-color: var(--tblr-primary);
+    }
+}
+
+.docs-api {
+    padding: 1rem 1.5rem;
+    overflow-x: auto;
+
+    .card {
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    .card-body {
+        padding: 0;
+    }
+}
+
+.docs-pager {
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    .docs-workbench {
+        display: flex;
+        flex-direction: column;
+        min-height: calc(100svh - 4rem);
+    }
+
+    .docs-list {
+        display: contents;
+    }
+
+    .docs-intro {
+        padding: 1.25rem 1rem 0.5rem;
+    }
+
+    .docs-examples {
+        position: sticky;
+        top: 0;
+        z-index: 1020;
+        border-bottom: 1px solid var(--tblr-border-color);
+        background: var(--tblr-bg-surface);
+
+        ul {
+            display: flex;
+            padding: 0 0.5rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+            scroll-behavior: smooth;
+
+            @media (prefers-reduced-motion: reduce) {
+                scroll-behavior: auto;
+            }
+        }
+
+        .nav-item {
+            flex: none;
+        }
+
+        .nav-link {
+            margin: 0 0.25rem;
+            padding: 0.875rem 0.5rem;
+            font-weight: 500;
+            white-space: nowrap;
+
+            &.active {
+                background: none;
+                box-shadow: inset 0 -2px var(--tblr-primary);
+                font-weight: 500;
+            }
+        }
+    }
+
+    // Fills the screen below the tab row, so that the row stays at the top when the next example is short.
+    .docs-main {
+        flex: 1;
+        min-height: calc(100lvh - 3.0625rem);
+        scroll-margin-top: 3.0625rem;
+        overflow-anchor: none;
+    }
+
+    .docs-bar {
+        min-height: 0;
+        padding: 0.75rem 1rem 1rem;
+    }
+
+    .docs-width {
+        display: none;
+    }
+
+    .docs-options {
+        padding: 0.75rem 1rem 1rem;
+        column-gap: 1rem;
+
+        > label:not(.form-check),
+        > .form-check {
+            flex: 1 1 9rem;
+        }
+
+        > .form-check {
+            min-height: 2.5rem;
+        }
+    }
+
+    .docs-stage:has(+ .docs-options) {
+        min-height: 10rem;
+    }
+
+    .docs-stage {
+        min-height: 38svh;
+        padding: 2rem 1rem;
+        overflow-x: auto;
+
+        // A scroll container would cut off an open menu at the bottom of the preview.
+        &:has(.dropdown-menu.show) {
+            overflow: clip visible;
+        }
+    }
+
+    .docs-dock-bar,
+    .docs-api {
+        padding-inline: 1rem;
+    }
+
+    .docs-pager {
+        position: sticky;
+        bottom: 0;
+        z-index: 1020;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.375rem 0.5rem calc(0.375rem + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--tblr-border-color);
+        background: var(--tblr-bg-surface);
+
+        a {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            min-height: 2.75rem;
+            font-weight: 500;
+            text-decoration: none;
+
+            span {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+        }
+
+        [rel="next"] {
+            justify-content: flex-end;
+        }
     }
 }

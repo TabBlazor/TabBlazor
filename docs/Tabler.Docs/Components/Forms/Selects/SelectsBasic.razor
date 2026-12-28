@@ -1,15 +1,12 @@
 ﻿<Select Items="customers"
-            @bind-SelectedValue="selectedCustomer"
-            TextExpression="e=>e.CustomerName"
-            NoSelectedText="*Select Customer*"
-            DisabledExpression="@(e=>e.CustomerName.StartsWith("A"))"
-             />
-
+        @bind-SelectedValue="selectedCustomer"
+        TextExpression="e => e.CustomerName"
+        NoSelectedText="*Select Customer*"
+        DisabledExpression="@(e => e.CustomerName.StartsWith("A"))" />
 
 @if (selectedCustomer != null)
 {
-    <div class="mt-3">Selected Customer : </div>
-    @selectedCustomer.CustomerName
+    <div class="mt-3">Selected Customer: @selectedCustomer.CustomerName</div>
 }
 
 @code {

@@ -1,104 +1,99 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
+using Microsoft.JSInterop;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using TabBlazor;
+using System.Web;
 using TabBlazor.Services;
-using Tabler.Docs.Components.TypeBrowsers;
+using Tabler.Docs.Services;
 
 namespace Tabler.Docs.Components
 {
     public partial class DocsExample : ComponentBase, IDisposable
     {
         [Inject] public TablerService TablerService { get; set; }
-        [Inject] private IModalService modalService { get; set; }
         [Inject] private NavigationManager navigationManager { get; set; }
+        [Inject] private AppService appService { get; set; }
+        [Inject] private IJSRuntime jsRuntime { get; set; }
 
         [Parameter] public string Title { get; set; }
+        [Parameter] public string Pretitle { get; set; } = "Components";
         [Parameter] public RenderFragment ChildContent { get; set; }
         [Parameter] public RenderFragment Description { get; set; }
         [Parameter] public Type ComponentType { get; set; }
 
         public List<CodeSnippet> CodeSnippets = new List<CodeSnippet>();
 
-        private string pendingFragment;
+        private const string ExampleParameter = "example";
+
+        private ElementReference exampleList;
+        private CodeSnippet shownSnippet;
+        private bool allRegistered;
+        private string pagePath;
+
+        internal bool PhonePreview { get; set; }
+        internal bool InvertedPreview { get; set; }
+
+        internal bool DarkPreview => appService.Settings.DarkMode != InvertedPreview;
+
+        /// <summary>
+        /// The example named in the URL (<c>?example=colors</c>, or <c>#colors</c> in older links), else the first one.
+        /// </summary>
+        internal CodeSnippet Selected
+        {
+            get
+            {
+                var anchor = GetRequestedAnchor(navigationManager.Uri);
+                var requested = CodeSnippets.FirstOrDefault(snippet => string.Equals(snippet.Anchor, anchor, StringComparison.OrdinalIgnoreCase));
+                return requested ?? (string.IsNullOrEmpty(anchor) || allRegistered ? CodeSnippets.FirstOrDefault() : null);
+            }
+        }
 
         protected override void OnInitialized()
         {
-            pendingFragment = GetFragment(navigationManager.Uri);
+            pagePath = new Uri(navigationManager.Uri).AbsolutePath;
             navigationManager.LocationChanged += OnLocationChanged;
         }
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
-            if (string.IsNullOrEmpty(pendingFragment))
+            if (firstRender)
+            {
+                allRegistered = true;
+                StateHasChanged();
+                await jsRuntime.InvokeVoidAsync("import", "./_content/Tabler.Docs/js/docs-example.js");
+            }
+
+            var selected = Selected;
+            if (selected == shownSnippet)
             {
                 return;
             }
 
-            // Wait until the snippet owning the fragment has registered, and until every example on
-            // the page has loaded its code listing - scrolling earlier lands short, because the
-            // examples above the target still grow as their listings arrive.
-            if (!CodeSnippets.Any(snippet => string.Equals(snippet.Anchor, pendingFragment, StringComparison.OrdinalIgnoreCase))
-                || !CodeSnippets.All(snippet => snippet.Loaded))
-            {
-                return;
-            }
-
-            var fragment = pendingFragment;
-            pendingFragment = null;
-
-            // Not smooth: on load the examples are still settling, and a smooth scroll gets cancelled.
-            await TablerService.ScrollToFragment(fragment, smooth: false);
+            shownSnippet = selected;
+            await TablerService.CenterActiveNavItem(exampleList);
         }
 
         private void OnLocationChanged(object sender, LocationChangedEventArgs e)
         {
-            var fragment = GetFragment(e.Location);
-            if (string.IsNullOrEmpty(fragment))
-            {
-                return;
-            }
-
-            pendingFragment = fragment;
-            StateHasChanged();
-        }
-
-        /// <summary>
-        /// Scrolls to an example. Used by the in-page links, which Blazor turns into a
-        /// push-state navigation that scrolls neither natively nor through <see cref="OnLocationChanged"/>.
-        /// </summary>
-        public async Task ScrollToAnchor(string anchor)
-        {
-            pendingFragment = null;
-
-            // Not smooth: Blazor scrolls on the same click, which cancels an animated scroll midway.
-            await TablerService.ScrollToFragment(anchor, smooth: false);
-        }
-
-        /// <summary>
-        /// Link to a single example, e.g. <c>docs/buttons#colors</c>.
-        /// </summary>
-        public string AnchorHref(CodeSnippet codeSnippet)
-        {
-            var path = navigationManager.ToBaseRelativePath(new Uri(navigationManager.Uri).GetLeftPart(UriPartial.Path));
-            return $"{path}#{codeSnippet.Anchor}";
-        }
-
-        /// <summary>
-        /// Called by a <see cref="CodeSnippet"/> once its code listing has loaded, so that a pending
-        /// deep link is re-evaluated against the settled page.
-        /// </summary>
-        internal void NotifySnippetLoaded()
-        {
-            if (!string.IsNullOrEmpty(pendingFragment))
+            if (new Uri(e.Location).AbsolutePath == pagePath)
             {
                 StateHasChanged();
             }
+        }
+
+        /// <summary>
+        /// Link to a single example, e.g. <c>docs/buttons?example=colors</c>. A query and not a fragment: Blazor does
+        /// not tell .NET about a click that changes only the fragment.
+        /// </summary>
+        private string ExampleHref(CodeSnippet codeSnippet)
+        {
+            var path = navigationManager.ToBaseRelativePath(new Uri(navigationManager.Uri).GetLeftPart(UriPartial.Path));
+            return $"{path}?{ExampleParameter}={codeSnippet.Anchor}";
         }
 
         public void AddCodeSnippet(CodeSnippet codeSnippet)
@@ -106,22 +101,6 @@ namespace Tabler.Docs.Components
             codeSnippet.Anchor = CreateUniqueAnchor(codeSnippet.Title);
             CodeSnippets.Add(codeSnippet);
             StateHasChanged();
-        }
-
-        public void RemoveCodeSnippet(CodeSnippet codeSnippet)
-        {
-            CodeSnippets.Remove(codeSnippet);
-            StateHasChanged();
-        }
-
-        private async Task OpenComponentModal()
-        {
-            if (ComponentType != null)
-            {
-                var component = new RenderComponent<TypeBrowser>().Set(e => e.Type, ComponentType);
-                var result = await modalService.ShowAsync("Component API", component, new ModalOptions { Size = ModalSize.Large });
-
-            }
         }
 
         private string CreateUniqueAnchor(string title)
@@ -169,10 +148,11 @@ namespace Tabler.Docs.Components
             return string.IsNullOrEmpty(slug) ? "example" : slug;
         }
 
-        private static string GetFragment(string uri)
+        private static string GetRequestedAnchor(string uri)
         {
-            var index = uri.IndexOf('#');
-            return index < 0 ? null : Uri.UnescapeDataString(uri.Substring(index + 1));
+            var location = new Uri(uri);
+            return HttpUtility.ParseQueryString(location.Query)[ExampleParameter]
+                ?? Uri.UnescapeDataString(location.Fragment.TrimStart('#'));
         }
 
         public void Dispose()

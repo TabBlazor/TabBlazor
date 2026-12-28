@@ -1,40 +1,22 @@
 ﻿@using Tabler.Docs.Components.Modals
 @inject IOffcanvasService Offcanvas
 
-<Row>
-    <RowCol Sm="12" Md="6" Lg="3">
-        <div>
-            <label class="form-label">Position</label>
-            <Select Items="EnumHelper.GetList<OffcanvasPosition>()" @bind-SelectedValue="@canvasOptions.Position" TextExpression="e => e.ToString()"/>
-        </div>
-    </RowCol>
-    <RowCol Sm="12" Md="6" Lg="3">
-        <Checkbox @bind-Value="@closeOnClickOutside" Label="Close on click outside"/>
-    </RowCol>
-    <RowCol Sm="12" Md="6" Lg="3">
-        <Checkbox @bind-Value="@closeOnEsc" Label="Close on Esc"/>
-    </RowCol>
-    <RowCol Sm="12" Md="6" Lg="3">
-        <Checkbox @bind-Value="@backdrop" Label="Backdrop"/>
-    </RowCol>
-    <RowCol Sm="12" Md="6" Lg="3">
-        <Checkbox @bind-Value="@narrow" Label="Narrow"/>
-    </RowCol>
-    <RowCol Sm="12" Md="6" Lg="3">
-        <Checkbox @bind-Value="@floating" Label="Floating"/>
-    </RowCol>
-    <RowCol Sm="12" Md="6" Lg="3">
-        <Checkbox @bind-Value="@useNativeDialog" Label="Native dialog"/>
-    </RowCol>
-</Row>
-<Row class="mt-2">
-    <RowCol>
-        <Button @onclick="Show" BackgroundColor="TablerColor.Primary">Show Offcanvas</Button>
-    </RowCol>
-</Row>
+<ExampleOptions>
+    <label>
+        <span class="form-label">Position</span>
+        <Select Items="EnumHelper.GetList<OffcanvasPosition>()" @bind-SelectedValue="canvasOptions.Position" TextExpression="e => e.ToString()" />
+    </label>
+    <Checkbox @bind-Value="closeOnClickOutside" Label="Close on click outside" />
+    <Checkbox @bind-Value="closeOnEsc" Label="Close on Esc" />
+    <Checkbox @bind-Value="backdrop" Label="Backdrop" />
+    <Checkbox @bind-Value="narrow" Label="Narrow" />
+    <Checkbox @bind-Value="floating" Label="Floating" />
+    <Checkbox @bind-Value="useNativeDialog" Label="Native dialog" />
+</ExampleOptions>
+
+<Button @onclick="Show" BackgroundColor="TablerColor.Primary">Show Offcanvas</Button>
 
 <div>@message</div>
-
 
 @code {
     private string message;
@@ -72,5 +54,4 @@
             message = "Offcanvas as ok!";
         }
     }
-
 }

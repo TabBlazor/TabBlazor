@@ -1,16 +1,14 @@
 // When the TipTap bundle cannot load (blocked by a proxy or CSP, missing), RichTextEditor must fall back to a plain
 // text area and keep the Blazor Server circuit alive.
 import { expect, test } from '@playwright/test';
-import { section as docsExample } from './docs-example.mjs';
+import { openExample } from './docs-example.mjs';
 
 test('a blocked tiptap.js falls back to a text area and keeps the page working', async ({ page }) => {
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
     await page.route('**/TabBlazor.TipTap/tiptap.js', route => route.abort());
 
-    await page.goto('/docs/forms/rich-text-editors');
-
-    const section = docsExample(page, 'Basic');
+    const section = await openExample(page, '/docs/forms/rich-text-editors', 'Basic');
     const editor = section.locator('.rich-text-editor').first();
     const fallback = editor.locator('textarea.rich-text-editor-fallback');
     await expect(fallback).toBeVisible();

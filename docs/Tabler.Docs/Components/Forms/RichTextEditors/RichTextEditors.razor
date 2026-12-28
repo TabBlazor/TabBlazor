@@ -2,21 +2,16 @@
 
 <Page>
     <DocsExample Title="RichTextEditor" ComponentType="typeof(RichTextEditor)">
-        <Alert BackgroundColor="TablerColor.Info" Title="Needs the TabBlazor.TipTap package" class="mb-5">
-            <div>
-                <p class="mb-2">RichTextEditor and RichTextView are not in the TabBlazor package. Add the package and register it next to TabBlazor:</p>
-                <ol class="mb-2">
-                    <li><code>dotnet add package TabBlazor.TipTap</code></li>
-                    <li><code>builder.Services.AddTabBlazorTipTap(o =&gt; o.AllowHtml(html =&gt; sanitizer.Sanitize(html)));</code></li>
-                </ol>
-                <p class="mb-0">
-                    The sanitizer removes unsafe markup before saved HTML is shown; RichTextView needs it, the editor itself works
-                    without it. See Sanitizing HTML below for why and how to set it up. No script tag is needed:
-                    the editor loads TipTap when it first renders. For markdown text with a preview, see
-                    <a href="docs/forms/markdown-editors">Markdown Editor</a>, which is in TabBlazor itself.
-                </p>
-            </div>
-        </Alert>
+        <CodeSnippet Title="Install" Source="@InstallCode" SourceLanguage="csharp" ShowExample="false">
+            <Description>
+                RichTextEditor and RichTextView are not in the TabBlazor package. Add the package with
+                <code>dotnet add package TabBlazor.TipTap</code> and register it next to TabBlazor.
+                The sanitizer removes unsafe markup before saved HTML is shown; RichTextView needs it, the editor itself works
+                without it. See <a href="docs/forms/rich-text-editors?example=sanitizing-html">Sanitizing HTML</a> for why and
+                how to set it up. No script tag is needed: the editor loads TipTap when it first renders. For markdown text
+                with a preview, see <a href="docs/forms/markdown-editors">Markdown Editor</a>, which is in TabBlazor itself.
+            </Description>
+        </CodeSnippet>
         <CodeSnippet Component="@typeof(RichTextEditorBasic)" Title="Basic">
             <Description>A WYSIWYG editor built on TipTap, from the TabBlazor.TipTap package. The value is HTML and is sent to .NET when you pause typing (DebounceMs, 300 ms by default) or leave the editor. The toolbar, keyboard shortcuts and undo work in the browser without round trips. Alt+F10 moves to the toolbar and Escape goes back to the text. Ctrl+K edits the link at the caret.</Description>
         </CodeSnippet>
@@ -88,3 +83,7 @@ builder.Services.AddTabBlazorTipTap(o =&gt; o.AllowHtml(html =&gt; sanitizer.San
         </CodeSnippet>
     </DocsExample>
 </Page>
+
+@code {
+    private const string InstallCode = "builder.Services.AddTabBlazorTipTap(o => o.AllowHtml(html => sanitizer.Sanitize(html)));";
+}

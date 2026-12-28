@@ -12,7 +12,6 @@ namespace Tabler.Docs.Components.TypeBrowsers
 {
     public partial class TypeBrowser : ComponentBase
     {
-        [Inject] private IModalService modalService { get; set; }
         [Parameter] public Type Type { get; set; }
 
         private IList<PropertyView> properties;
@@ -25,8 +24,6 @@ namespace Tabler.Docs.Components.TypeBrowsers
                 return;
             }
 
-            modalService.UpdateTitle(Type.GetFriendlyName());
-
             properties = Type.GetProperties().Select(e => new PropertyView(e)).ToList();
 
             //methods = BadgeType
@@ -35,7 +32,7 @@ namespace Tabler.Docs.Components.TypeBrowsers
 
             methods = Type
                 .GetMethods()
-                .Where(m => !m.IsSpecialName && !m.IsVirtual && m.MethodImplementationFlags != MethodImplAttributes.InternalCall)
+                .Where(m => !m.IsSpecialName && !m.IsVirtual && m.DeclaringType != typeof(object) && m.MethodImplementationFlags != MethodImplAttributes.InternalCall)
                 .ToList();
         }
 

@@ -1,10 +1,9 @@
 // Browser side of ClickOutside, through an ItemSelect on the docs pages.
 import { expect, test } from '@playwright/test';
-import { section } from './docs-example.mjs';
+import { openExample } from './docs-example.mjs';
 
 test('a click outside closes the list each time it opens', async ({ page }) => {
-    await page.goto('/docs/forms/item-selects');
-    const example = section(page, 'Basic');
+    const example = await openExample(page, '/docs/forms/item-selects', 'Basic');
     const items = example.locator('a.dropdown-item');
 
     for (let i = 0; i < 2; i++) {
