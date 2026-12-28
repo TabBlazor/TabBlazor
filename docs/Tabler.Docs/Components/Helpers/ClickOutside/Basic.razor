@@ -1,12 +1,13 @@
-﻿
-<ClickOutside OnClickOutside=@(()=>OutsideClicked("Basic")) Strategy="ClickOutside.RegisterStrategy.OnRender" Concurrence="ClickOutside.ConcurrenceStrategy.Many">
+﻿<ClickOutside OnClickOutside=@(() => OutsideClicked("Basic"))
+              Strategy="ClickOutside.RegisterStrategy.OnRender"
+              Concurrence="ClickOutside.ConcurrenceStrategy.Many">
     <div class="p-1 border">
         <h3>Here is some content</h3>
         Try to click outside
     </div>
 </ClickOutside>
 
-<br/>
+<br />
 
 @code {
     [Inject] private ToastService toastService { get; set; }
@@ -21,5 +22,4 @@
     {
         await toastService.AddToastAsync(new ToastModel { Title = @DateTime.Now.ToString("T"), Message = $"You clicked outside container {component}..." });
     }
-
 }

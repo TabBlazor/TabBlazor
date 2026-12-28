@@ -1,4 +1,4 @@
-﻿<TreeView Items="@folders" ChildSelectorAsync="e=> GetSubFoldersAsync(e)" @bind-SelectedItem="selectedFolder">
+﻿<TreeView Items="@folders" ChildSelectorAsync="e => GetSubFoldersAsync(e)" @bind-SelectedItem="selectedFolder">
     <Template>
         <Card StatusStart="TablerColor.Danger" Size="CardSize.Small">
             <CardBody>
@@ -52,5 +52,4 @@
         public string FolderName { get; set; }
         public List<FileFolder> SubFolders { get; set; }
     }
-
 }

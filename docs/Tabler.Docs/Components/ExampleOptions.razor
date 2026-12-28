@@ -1,0 +1,16 @@
+@using Microsoft.AspNetCore.Components.Sections
+
+<SectionContent SectionId="Snippet">
+    <div class="docs-options" role="group" aria-label="Options">
+        @ChildContent
+    </div>
+</SectionContent>
+
+@code {
+    [CascadingParameter] private CodeSnippet Snippet { get; set; }
+
+    /// <summary>
+    /// Controls that change the example. They show below the preview and are not part of the code that the page shows.
+    /// </summary>
+    [Parameter] public RenderFragment ChildContent { get; set; }
+}

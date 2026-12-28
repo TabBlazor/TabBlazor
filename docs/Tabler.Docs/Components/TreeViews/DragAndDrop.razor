@@ -1,7 +1,12 @@
 ﻿@using TabBlazor.Components.TreeViews
 
-
-<TreeView DefaultExpanded="_=> true" Items="@folders" ChildSelector="e=> e.SubFolders" EnableDragAndDrop TItem=FileFolder ItemDragged="ItemDragged" ItemDropped="ItemDropped">
+<TreeView DefaultExpanded="_ => true"
+          Items="@folders"
+          ChildSelector="e => e.SubFolders"
+          EnableDragAndDrop
+          TItem=FileFolder
+          ItemDragged="ItemDragged"
+          ItemDropped="ItemDropped">
     <Template>
         <Card StatusStart="TablerColor.Success" Size="CardSize.Small">
             <CardBody>
@@ -13,9 +18,6 @@
 
 <h3>@message</h3>
 
-
-
-
 @code {
     List<FileFolder> folders = new List<FileFolder>();
     public FileFolder draggedFolder { get; set; }
@@ -23,7 +25,6 @@
 
     protected override void OnInitialized()
     {
-
         var drawings = new FileFolder("Drawings");
 
         var architecture = new FileFolder("Arcitecture");
@@ -50,10 +51,8 @@
 
     private void ItemDropped(ItemDropped<FileFolder> itemDropped)
     {
-        
         message = $"You dropped '{itemDropped.Item.FolderName}' on '{itemDropped.TargetItem.FolderName}' {itemDropped.DragEventArgs.CtrlKey}";
-      //  await Task.Delay(1000);
-
+        //  await Task.Delay(1000);
     }
 
     public class FileFolder
@@ -67,7 +66,5 @@
 
         public string FolderName { get; set; }
         public List<FileFolder> SubFolders { get; set; } = new List<FileFolder>();
-
     }
-
 }

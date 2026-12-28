@@ -1,5 +1,7 @@
-﻿
-<ItemSelect Items="customers" @bind-SelectedValue="selectedCustomer" DisabledExpression="e => e.CustomerName.StartsWith('A')" SelectedTextExpression="e=>e.CustomerName">
+﻿<ItemSelect Items="customers"
+            @bind-SelectedValue="selectedCustomer"
+            DisabledExpression="e => e.CustomerName.StartsWith('A')"
+            SelectedTextExpression="e => e.CustomerName">
     <ListTemplate>
         @context.CustomerName
     </ListTemplate>

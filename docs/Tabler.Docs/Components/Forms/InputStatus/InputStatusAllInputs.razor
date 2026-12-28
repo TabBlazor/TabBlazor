@@ -33,7 +33,8 @@
     </div>
     <div class="col-sm-6">
         <label class="form-label">ItemSelect</label>
-        <InputStatus Value="model.ItemSelectCustomer" Save="() => SaveAsync(nameof(model.ItemSelectCustomer), model.ItemSelectCustomer?.CustomerName)">
+        <InputStatus Value="model.ItemSelectCustomer"
+                     Save="() => SaveAsync(nameof(model.ItemSelectCustomer), model.ItemSelectCustomer?.CustomerName)">
             <ItemSelect TItem="Customer" TValue="Customer" Items="customers" @bind-SelectedValue="model.ItemSelectCustomer"
                         SelectedTextExpression="c => c.CustomerName" NoSelectedText="Pick customer">
                 <ListTemplate>@context.CustomerName</ListTemplate>
@@ -51,7 +52,8 @@
     </div>
     <div class="col-sm-6">
         <label class="form-label">Typeahead</label>
-        <InputStatus Value="model.TypeaheadCustomer" Save="() => SaveAsync(nameof(model.TypeaheadCustomer), model.TypeaheadCustomer?.CustomerName)">
+        <InputStatus Value="model.TypeaheadCustomer"
+                     Save="() => SaveAsync(nameof(model.TypeaheadCustomer), model.TypeaheadCustomer?.CustomerName)">
             <Typeahead SearchMethod="SearchCustomers" @bind-SelectedValue="model.TypeaheadCustomer" Debounce="1" MinimumLength="1"
                        SearchPlaceholderText="Search customer..." ListWidth="100%" SelectedTextExpression="c => c.CustomerName">
                 <ListTemplate>@context.CustomerName</ListTemplate>

@@ -8,17 +8,15 @@
     </DropdownTemplate>
 </Dropdown>
 
-
 <div @oncontextmenu="openMenu" @oncontextmenu:preventDefault>
     Right click me to open context menu..
 </div>
 
-
 @code {
     private Dropdown dropdown;
+
     private void openMenu(MouseEventArgs e)
     {
         dropdown.OpenAsContextMenu(e);
     }
-
 }

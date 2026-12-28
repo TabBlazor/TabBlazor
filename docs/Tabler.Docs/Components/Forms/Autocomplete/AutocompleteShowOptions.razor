@@ -1,16 +1,16 @@
 ﻿@using TabBlazor
 
-<Autocomplete TItem="Customer" 
-              @bind-Value="customerName" 
-              SearchMethod="Search" 
-              OnItemSelected="SelectedCustomer" 
+<Autocomplete TItem="Customer"
+              @bind-Value="customerName"
+              SearchMethod="Search"
+              OnItemSelected="SelectedCustomer"
               ShowOptionOnFocus="true">
     <ResultTemplate>
         @context.CustomerName
     </ResultTemplate>
 </Autocomplete>
 
-Name: @customerName
+<div class="mt-3">Name: @customerName</div>
 
 @code {
     List<Customer> customers = SampleData.GetCustomers();

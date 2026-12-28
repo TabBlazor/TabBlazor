@@ -1,10 +1,9 @@
 // Smoke test of the browser side of native dialogs (UseNativeDialog) on the docs pages: Esc, stacking and focus.
 import { expect, test } from '@playwright/test';
-import { section } from './docs-example.mjs';
+import { openExample as openDocsExample } from './docs-example.mjs';
 
 async function openExample(page, path, title, options = []) {
-    await page.goto(path);
-    const example = section(page, title);
+    const example = await openDocsExample(page, path, title);
     await expect(async () => {
         const native = example.getByLabel('Native dialog');
         await native.check();
@@ -154,9 +153,9 @@ for (const outer of ['<dialog popover="manual">', '<div data-handles-escape>']) 
 }
 
 test('Esc in a Markdown table is handled by the editor only the first time', async ({ page }) => {
-    await page.goto('/docs/forms/markdown-editors');
-    const textarea = section(page, 'Basic').locator('textarea');
-    await expect(section(page, 'Basic').locator('.markdown-editor-toolbar button').first()).toBeEnabled();
+    const example = await openDocsExample(page, '/docs/forms/markdown-editors', 'Basic');
+    const textarea = example.locator('textarea');
+    await expect(example.locator('.markdown-editor-toolbar button').first()).toBeEnabled();
     await page.evaluate(() => {
         window.handled = [];
         window.addEventListener('keydown', event => window.handled.push(event.defaultPrevented));
@@ -185,8 +184,7 @@ test('fixed content such as a toast stays on the screen when a long modal scroll
 });
 
 test('the edit popup of a DataView closes', async ({ page }) => {
-    await page.goto('/docs/data-views');
-    const example = section(page, 'Editing');
+    const example = await openDocsExample(page, '/docs/data-views', 'Editing');
     const popup = example.getByRole('button', { name: 'Popup' });
     await expect(async () => {
         await popup.click();

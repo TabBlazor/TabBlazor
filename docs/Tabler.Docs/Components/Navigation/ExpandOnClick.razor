@@ -1,6 +1,5 @@
 ﻿<h3>Basic</h3>
 
-
 <TabBlazor.Navigation Bordered OnItemClicked="ItemClicked" ExpandOnClick>
     <NavigationItem Title="Peter">
         <MenuIcon>
@@ -11,9 +10,7 @@
             <NavigationItem Title="Anne" />
             <NavigationItem Title="Fredrik" />
         </SubMenu>
-
     </NavigationItem>
-
 
     <NavigationItem Title="Check this out">
         <MenuIcon>
@@ -40,7 +37,7 @@
                 <SubMenu>
                     <NavigationItem Title="Carl" />
                     <NavigationItem Title="Karin">
-                   <SubMenu>
+                        <SubMenu>
                             <NavigationItem Title="Helen">
                                 <MenuIcon>
                                     <Icon class="icon" IconType="@TablerIcons.Alarm" />
@@ -49,34 +46,24 @@
                                 <SubMenu>
                                     <NavigationItem Title="Carl" />
                                     <NavigationItem Title="Karin">
-
-
                                     </NavigationItem>
                                 </SubMenu>
                             </NavigationItem>
-                   </SubMenu>
-                    
+                        </SubMenu>
                     </NavigationItem>
                 </SubMenu>
             </NavigationItem>
-
         </SubMenu>
-
     </NavigationItem>
-
 </TabBlazor.Navigation>
 
 <h3>@message</h3>
 
-
 @code {
     private string message;
-
 
     private void ItemClicked(NavigationItem nav)
     {
         message = "You clicked: " + nav?.Title;
     }
-
-
 }

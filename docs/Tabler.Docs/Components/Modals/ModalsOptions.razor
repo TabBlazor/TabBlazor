@@ -1,61 +1,35 @@
 ﻿@inject IModalService ModalService
 
-<Row>
-    <RowCol Sm="12" Md="6" Lg="4">
-        <label class="form-label">Size</label>
-        <Select Items="EnumHelper.GetList<ModalSize>()" @bind-SelectedValue="@modalOptions.Size" TextExpression="e => e.ToString()"/>
-    </RowCol>
+<ExampleOptions>
+    <label>
+        <span class="form-label">Size</span>
+        <Select Items="EnumHelper.GetList<ModalSize>()" @bind-SelectedValue="modalOptions.Size" TextExpression="e => e.ToString()" />
+    </label>
+    <label>
+        <span class="form-label">Fullscreen</span>
+        <Select Items="EnumHelper.GetList<ModalFullscreen>()" @bind-SelectedValue="modalOptions.Fullscreen" TextExpression="e => e.ToString()" />
+    </label>
+    <label>
+        <span class="form-label">Status</span>
+        <Select Items="EnumHelper.GetNullableList<TablerColor>()" @bind-SelectedValue="modalOptions.StatusColor" TextExpression="e => e.ToString()" Clearable />
+    </label>
+    <label>
+        <span class="form-label">Vertical position</span>
+        <Select Items="EnumHelper.GetList<ModalVerticalPosition>()" @bind-SelectedValue="modalOptions.VerticalPosition" TextExpression="e => e.ToString()" />
+    </label>
+    <Checkbox @bind-Value="blurBackground" Label="Blur background" />
+    <Checkbox @bind-Value="backdrop" Label="Backdrop" />
+    <Checkbox @bind-Value="closeOnClickOutside" Label="Close on click outside" />
+    <Checkbox @bind-Value="closeOnEsc" Label="Close on Esc" />
+    <Checkbox @bind-Value="showHeader" Label="Show Header" />
+    <Checkbox @bind-Value="draggable" Label="Draggable" />
+    <Checkbox @bind-Value="scrollable" Label="Scrollable" />
+    <Checkbox @bind-Value="useNativeDialog" Label="Native dialog" />
+</ExampleOptions>
 
-    <RowCol Sm="12" Md="6" Lg="4">
-        <label class="form-label">Fullscreen</label>
-        <Select Items="EnumHelper.GetList<ModalFullscreen>()" @bind-SelectedValue="@modalOptions.Fullscreen" TextExpression="e => e.ToString()"/>
-    </RowCol>
-
-    <RowCol Sm="12" Md="6" Lg="4">
-        <label class="form-label">Status</label>
-        <Select Items="EnumHelper.GetNullableList<TablerColor>()" @bind-SelectedValue="@modalOptions.StatusColor" TextExpression="e => e.ToString()" Clearable/>
-    </RowCol>
-
-    <RowCol Sm="12" Md="6" Lg="4">
-        <label class="form-label">Vertical position</label>
-        <Select Items="EnumHelper.GetList<ModalVerticalPosition>()" @bind-SelectedValue="@modalOptions.VerticalPosition"/>
-    </RowCol>
-
-    <Row class="mt-2">
-        <RowCol Sm="12" Md="4" Lg="3">
-            <Checkbox @bind-Value="@blurBackground" Label="Blur background"/>
-        </RowCol>
-        <RowCol Sm="12" Md="4" Lg="3">
-            <Checkbox @bind-Value="@backdrop" Label="Backdrop"/>
-        </RowCol>
-        <RowCol Sm="12" Md="4" Lg="3">
-            <Checkbox @bind-Value="@closeOnClickOutside" Label="Close on click outside"/>
-        </RowCol>
-        <RowCol Sm="12" Md="4" Lg="3">
-            <Checkbox @bind-Value="@closeOnEsc" Label="Close on Esc"/>
-        </RowCol>
-        <RowCol Sm="12" Md="4" Lg="3">
-            <Checkbox @bind-Value="@showHeader" Label="Show Header"/>
-        </RowCol>
-        <RowCol Sm="12" Md="4" Lg="3">
-            <Checkbox @bind-Value="@draggable" Label="Draggable"/>
-        </RowCol>
-        <RowCol Sm="12" Md="4" Lg="3">
-            <Checkbox @bind-Value="@scrollable" Label="Scrollable"/>
-        </RowCol>
-        <RowCol Sm="12" Md="4" Lg="3">
-            <Checkbox @bind-Value="@useNativeDialog" Label="Native dialog"/>
-        </RowCol>
-    </Row>
-</Row>
-<Row class="mt-2">
-    <RowCol>
-        <Button @onclick="ShowModal" BackgroundColor="TablerColor.Primary">Show Modal</Button>
-    </RowCol>
-</Row>
+<Button @onclick="ShowModal" BackgroundColor="TablerColor.Primary">Show Modal</Button>
 
 <div>@message</div>
-
 
 @code {
     private string message;
@@ -67,6 +41,7 @@
     private bool draggable;
     private bool scrollable = true;
     private bool useNativeDialog;
+
     private ModalOptions modalOptions = new ModalOptions
     {
         ModalCssClass = "test-class"
@@ -95,5 +70,4 @@
             message = "Modal as ok!";
         }
     }
-
 }

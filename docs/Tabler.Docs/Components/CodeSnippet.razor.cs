@@ -1,10 +1,12 @@
 ﻿using ColorCode;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using TabBlazor.Services;
 using Tabler.Docs.Services;
 
 namespace Tabler.Docs.Components
@@ -12,13 +14,20 @@ namespace Tabler.Docs.Components
     public partial class CodeSnippet : ComponentBase
     {
         [Inject] ICodeSnippetService CodeSnippetService { get; set; }
+        [Inject] private TablerService TablerService { get; set; }
         [CascadingParameter] DocsExample DocsExample { get; set; }
         [Parameter] public string Title { get; set; }
-        [Parameter] public bool SetBackground { get; set; }
+        
+        /// <summary>Lets the example use the full width of the preview. For tables and other wide content.</summary>
+        [Parameter] public bool Wide { get; set; }
+
         public string ClassName { get; set; }
         [Parameter] public Type Component { get; set; }
         [Parameter] public RenderFragment Description { get; set; }
         [Parameter] public bool ShowExample { get; set; } = true;
+
+        /// <summary>Content to show in the preview, instead of <see cref="Component"/>.</summary>
+        [Parameter] public RenderFragment ChildContent { get; set; }
 
         /// <summary>
         /// Code to show as-is, instead of the source of <see cref="Component"/>. For listings that are
@@ -31,18 +40,16 @@ namespace Tabler.Docs.Components
 
         protected string Code;
 
+        private string plainCode;
+        private string copyStatus;
+        private int copyCount;
+        private bool showApi;
+
         /// <summary>
         /// Stable, slugified id for this example, assigned by the parent <see cref="DocsExample"/>.
-        /// Used both as the heading element id and in the deep link to this example.
+        /// Used in the deep link to this example.
         /// </summary>
         public string Anchor { get; internal set; }
-
-        /// <summary>
-        /// True once the code listing has been fetched, i.e. once this example has its final height.
-        /// </summary>
-        internal bool Loaded { get; private set; }
-
-        private string AnchorHref => DocsExample.AnchorHref(this);
 
         protected override async Task OnInitializedAsync()
         {
@@ -52,13 +59,16 @@ namespace Tabler.Docs.Components
 
             if (!string.IsNullOrWhiteSpace(Source))
             {
-                Code = new HtmlClassFormatter().GetHtmlString(Source.Trim(), LanguageFor(SourceLanguage));
+                plainCode = Source.Trim();
+                Code = new HtmlClassFormatter().GetHtmlString(plainCode, LanguageFor(SourceLanguage));
             }
             else if (!string.IsNullOrWhiteSpace(ClassName) && string.IsNullOrEmpty(Code))
             {
                 var formatter = new HtmlClassFormatter();
             
                 var html = await CodeSnippetService.GetCodeSnippet(ClassName);
+                html = Regex.Replace(html, @"<ExampleOptions>.*?</ExampleOptions>\s*", "", RegexOptions.Singleline);
+                plainCode = html.Trim();
                 var cSharp = "";
 
                 var index = html.IndexOf("@code {");
@@ -68,7 +78,7 @@ namespace Tabler.Docs.Components
                     html = html.Substring(0, index);
                 }
 
-                html = html.TrimEnd();
+                html = html.Trim();
 
                 var razorMap = new Dictionary<string, string>();
                 var n = 0;
@@ -88,7 +98,7 @@ namespace Tabler.Docs.Components
 
                 if (!string.IsNullOrWhiteSpace(cSharp))
                 {
-                    code += "<div class='mt-1'>" + formatter.GetHtmlString(cSharp.TrimEnd(), Languages.CSharp) + "</div>";
+                    code += "<div class='mt-3'>" + formatter.GetHtmlString(cSharp.TrimEnd(), Languages.CSharp) + "</div>";
                 }
 
                 code = HighlightRazor(code);
@@ -96,9 +106,6 @@ namespace Tabler.Docs.Components
                 Code = code;
                 
             }
-
-            Loaded = true;
-            DocsExample.NotifySnippetLoaded();
         }
 
         private static ILanguage LanguageFor(string language) => language?.ToLowerInvariant() switch
@@ -108,6 +115,49 @@ namespace Tabler.Docs.Components
             "shell" or "powershell" => Languages.PowerShell,
             _ => Languages.Css
         };
+
+        private string LanguageLabel => string.IsNullOrWhiteSpace(Source) ? "Razor" : SourceLanguage?.ToLowerInvariant() switch
+        {
+            "html" => "HTML",
+            "razor" => "Razor",
+            "csharp" or "cs" => "C#",
+            "shell" or "powershell" => "Shell",
+            _ => "CSS"
+        };
+
+        private static string Pressed(bool pressed) => pressed ? "true" : "false";
+
+        private void SetPhonePreview(bool phone)
+        {
+            DocsExample.PhonePreview = phone;
+        }
+
+        private void ToggleTheme()
+        {
+            DocsExample.InvertedPreview = !DocsExample.InvertedPreview;
+        }
+
+        private async Task CopyCode()
+        {
+            var currentCopy = ++copyCount;
+            try
+            {
+                await TablerService.CopyToClipboard(plainCode);
+                copyStatus = "Copied";
+            }
+            catch (JSException)
+            {
+                copyStatus = "Copy failed";
+            }
+
+            StateHasChanged();
+            await Task.Delay(2000);
+
+            if (currentCopy == copyCount)
+            {
+                copyStatus = null;
+            }
+        }
 
         private string HighlightRazor(string code)
         {
@@ -125,16 +175,5 @@ namespace Tabler.Docs.Components
             return result;
 
         }
-
-        private string ExampleBackground()
-        {
-            return SetBackground ? "example-bg" : "";
-        }
-
-        public void Dispose()
-        {
-            DocsExample.RemoveCodeSnippet(this);
-        }
-
     }
 }

@@ -1,7 +1,6 @@
 ﻿<h3>@icons.Count Icons</h3>
 
 <Row class="mb-3">
-
     <RowCol Auto>
         <div class="form-group">
             <label>Size</label>
@@ -9,50 +8,48 @@
         </div>
     </RowCol>
 
-   <RowCol Auto>
+    <RowCol Auto>
         <div class="form-group">
             <label>Rotate</label>
             <input class="form-control" type="number" step="1" @bind-value="@rotate" />
         </div>
-      </RowCol>
+    </RowCol>
 
     <RowCol Auto>
         <div class="form-group">
             <label>Animation</label>
 
             <Select Items="EnumHelper.GetList<IconAnimation>()" @bind-SelectedValue="animation" TextExpression="e => e.ToString()" />
-
         </div>
     </RowCol>
 
- <RowCol Auto>
+    <RowCol Auto>
         <div class="form-group">
             <label>Color</label>
             <input class="form-control form-control-color" type="color" @bind="@color" @bind:event="oninput" />
         </div>
-     </RowCol>
+    </RowCol>
 
-
-  <RowCol Auto>
+    <RowCol Auto>
         <div class="form-group">
             <label>Search</label>
             <input class="form-control" type="text" placeholder="name, tag or category" value="@searchText" @oninput="Search" />
         </div>
-      </RowCol>
+    </RowCol>
 
-  <RowCol Auto>
+    <RowCol Auto>
         <div class="form-group">
             <label>Category</label>
             <Select Items="categories" @bind-SelectedValue="category" Updated="SearchIcons" TextExpression="e => e" />
         </div>
-      </RowCol>
+    </RowCol>
 
-  <RowCol Auto>
+    <RowCol Auto>
         <div class="form-group">
             <label>Style</label>
             <Select Items="styles" @bind-SelectedValue="style" Updated="SearchIcons" TextExpression="e => e" />
         </div>
-      </RowCol>
+    </RowCol>
 </Row>
 
 <Row>
@@ -61,14 +58,12 @@
     <div class="badge-list">
         @foreach (var provider in supportedProviders)
         {
-            <Badge Size=BadgeSize.Large OnClick="@(() => ToggleFilterProvider(provider))" BackgroundColor="@(filterProviders.Contains(provider) ? TablerColor.Primary : TablerColor.Default)">@provider</Badge>
+            <Badge Size=BadgeSize.Large
+                   OnClick="@(() => ToggleFilterProvider(provider))"
+                   BackgroundColor="@(filterProviders.Contains(provider) ? TablerColor.Primary : TablerColor.Default)">@provider</Badge>
         }
     </div>
-
 </Row>
-
-
-
 
 <div class="row mt-3 mb-3">
     <div class="col-auto">
@@ -94,19 +89,22 @@
 <div class="row mb-3">
     <div style="height:500px;overflow-y:auto">
         <ResizeObserver OnWidthResized=IconContainerResized>
-            <Microsoft.AspNetCore.Components.Web.Virtualization.Virtualize Items="@filteredIcons.Batch(GetRowCount()).ToList()" Context="icons">
+            <Microsoft.AspNetCore.Components.Web.Virtualization.Virtualize Items="@filteredIcons.Batch(GetRowCount()).ToList()"
+                                                                           Context="icons">
                 @foreach (var icon in icons)
                 {
                     <span title="@icon.Tooltip">
                         <label class="me-1 mt-1" style="position:relative">
-                            <input type="checkbox" class="form-selectgroup-input" checked="@IsSelected(icon)" @onchange="@((e) => SelectIcon(icon))">
+                            <input type="checkbox"
+                                   class="form-selectgroup-input"
+                                   checked="@IsSelected(icon)"
+                                   @onchange="@((e) => SelectIcon(icon))">
                             <span class="form-selectgroup-label">
                                 <Icon Size="@size" Animation=animation Rotate=@rotate IconType=icon.IconType Color="@color" />
                             </span>
                         </label>
                     </span>
                 }
-
             </Microsoft.AspNetCore.Components.Web.Virtualization.Virtualize>
         </ResizeObserver>
     </div>

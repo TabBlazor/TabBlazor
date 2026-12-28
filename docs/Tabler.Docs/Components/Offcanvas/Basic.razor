@@ -1,20 +1,19 @@
 ﻿@using Tabler.Docs.Components.Modals;
 @inject IOffcanvasService offcanvasService;
 
-<DataGrid class="mb-3">
-    <DataGridItem Title="Position">
-        <ItemSelect  Items="EnumHelper.GetList<OffcanvasPosition>()" @bind-SelectedValue="options.Position" />
-     </DataGridItem>
- 
- <DataGridItem Title="Backdrop"> 
-        <Checkbox Switch @bind-Value="backdrop" /> </DataGridItem>
-</DataGrid>
-
+<ExampleOptions>
+    <label>
+        <span class="form-label">Position</span>
+        <Select Items="EnumHelper.GetList<OffcanvasPosition>()" @bind-SelectedValue="options.Position" TextExpression="e => e.ToString()" />
+    </label>
+    <Checkbox @bind-Value="backdrop" Label="Backdrop" />
+</ExampleOptions>
 
 <Button OnClick=Open>Open</Button>
 
- @code {
+@code {
     private bool backdrop = true;
+
     private TabBlazor.OffcanvasOptions options = new()
     {
         CloseOnEsc = true,
@@ -23,10 +22,8 @@
 
     private async Task Open()
     {
-
         options.Backdrop = backdrop;
         var component = new RenderComponent<TestOffcanvasContent>().Set(e => e.ReportName, "Report Name");
-       await  offcanvasService.ShowAsync("Title goes here", component, options);
+        await offcanvasService.ShowAsync("Title goes here", component, options);
     }
-
 }

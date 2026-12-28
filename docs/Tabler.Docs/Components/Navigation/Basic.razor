@@ -1,6 +1,5 @@
 ﻿<h3>Basic</h3>
 
-
 <TabBlazor.Navigation Bordered OnItemClicked="ItemClicked">
     <NavigationItem Title="Jocke">
         <MenuIcon>
@@ -52,24 +51,17 @@
                     <NavigationItem Title="Karin" />
                 </SubMenu>
             </NavigationItem>
-
         </SubMenu>
-
     </NavigationItem>
-
 </TabBlazor.Navigation>
 
 <h3>@message</h3>
 
-
 @code {
     private string message;
-
 
     private void ItemClicked(NavigationItem nav)
     {
         message = "You clicked: " + nav?.Title;
     }
-
-
 }

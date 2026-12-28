@@ -13,6 +13,5 @@
     private async Task ShowToastManual()
     {
         await ToastService.AddToastAsync(new ToastModel { Title = "Manual remove", SubTitle = "Sub title", Message = "This is a Tabler toast message. Manual remove...", Options = new ToastOptions { Delay = 0 } });
-
     }
 }

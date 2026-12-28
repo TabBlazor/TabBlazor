@@ -1,8 +1,9 @@
 ﻿@using System.Globalization
+
 <ItemSelect Label="Set Culture"
             SearchMethod="SearchCulture"
             Items="@cultures"
-            SelectedTextExpression="e=>e.EnglishName"
+            SelectedTextExpression="e => e.EnglishName"
             @bind-SelectedValue=" culture"
             Changed="CultureChanged"
             MaxListHeight="300px">
@@ -32,6 +33,4 @@
     {
         CultureInfo.DefaultThreadCurrentCulture = culture;
     }
-
 }
-

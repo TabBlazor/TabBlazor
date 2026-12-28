@@ -1,51 +1,55 @@
-﻿<div class="row justify-content-center">
-
-    <RowCol class="order-lg-last order-md-first order-sm-first order-first mb-4" Lg="3" Md="12" Sm="12">
-        <div class="sticky-top">
-            @if (ComponentType != null)
+﻿<div class="docs-workbench">
+    <div class="docs-list">
+        <div class="docs-intro">
+            <PagePretitle>@Pretitle</PagePretitle>
+            <PageMainTitle>@Title</PageMainTitle>
+            @if (Description != null)
             {
-                <Row>
-                    <RowCol Auto>
-                        <a href="https://github.com/joadan/Blazor-Tabler" class="btn btn-white btn-block mb-2"
-                           target="_blank" rel="noreferrer">
-                            <Icon IconType="@TablerIcons.Brand_github"/>
-                            Browse source code
-                        </a>
-                    </RowCol>
-                    <RowCol Auto>
-                        <Button BackgroundColor=TablerColor.White class="p-2  btn-icon mb-2"
-                                OnClick="OpenComponentModal">
-                            <Icon IconType="@TablerIcons.Code" class="me-2"/>
-                            Component API
-                        </Button>
-                    </RowCol>
-                </Row>
+                <div class="docs-text text-secondary mt-2">@Description</div>
             }
-
-            <h5 class="subheader">On this page</h5>
-            <ul class="list-unstyled">
+        </div>
+        <nav class="docs-examples" aria-label="Examples">
+            <ul class="list-unstyled" @ref="exampleList">
                 @foreach (var codeSnippet in CodeSnippets)
                 {
-                    <li class="toc-entry toc-h2">
-                        <a href="@AnchorHref(codeSnippet)" @onclick="@(() => ScrollToAnchor(codeSnippet.Anchor))"
-                           @onclick:preventDefault="false">@codeSnippet.Title</a>
+                    <li class="nav-item">
+                        <a href="@ExampleHref(codeSnippet)" class="nav-link @(codeSnippet == Selected ? "active" : null)"
+                           aria-current="@(codeSnippet == Selected ? "true" : null)">@codeSnippet.Title</a>
                     </li>
                 }
             </ul>
-        </div>
-    </RowCol>
-    <RowCol class="order-lg-first order-md-last order-sm-last order-last" Lg="9" Md="12" Sm="12">
-        <div class="d-flex">
-            <h3 class="h1 m-0">@Title</h3>
-        </div>
-        @if (Description != null)
+        </nav>
+    </div>
+
+    <div class="docs-main" id="docs-main">
+        <CascadingValue Value="@(this)">
+            @ChildContent
+        </CascadingValue>
+
+        @if (CodeSnippets.Count > 1 && Selected != null)
         {
-            <div class="fst-italic fs-5">@Description</div>
+            var index = CodeSnippets.IndexOf(Selected);
+            <nav class="docs-pager" aria-label="Previous and next example">
+                <span>
+                    @if (index > 0)
+                    {
+                        <a href="@ExampleHref(CodeSnippets[index - 1])" rel="prev">
+                            <Icon class="icon" IconType="@TablerIcons.Chevron_left"/>
+                            <span>@CodeSnippets[index - 1].Title</span>
+                        </a>
+                    }
+                </span>
+                <span class="text-secondary small">@(index + 1) of @CodeSnippets.Count</span>
+                <span>
+                    @if (index < CodeSnippets.Count - 1)
+                    {
+                        <a href="@ExampleHref(CodeSnippets[index + 1])" rel="next">
+                            <span>@CodeSnippets[index + 1].Title</span>
+                            <Icon class="icon" IconType="@TablerIcons.Chevron_right"/>
+                        </a>
+                    }
+                </span>
+            </nav>
         }
-        <div class="mt-2">
-            <CascadingValue Value="@(this)">
-                @ChildContent
-            </CascadingValue>
-        </div>
-    </RowCol>
+    </div>
 </div>

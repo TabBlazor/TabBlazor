@@ -1,24 +1,13 @@
 @inject IModalService ModalService
 
-<Row>
-    <RowCol Sm="12" Md="6" Lg="3">
-        <Checkbox @bind-Value="@closeOnClickOutside" Label="Close on click outside"/>
-    </RowCol>
-    <RowCol Sm="12" Md="6" Lg="3">
-        <Checkbox @bind-Value="@closeOnEsc" Label="Close on Esc"/>
-    </RowCol>
-    <RowCol Sm="12" Md="6" Lg="3">
-        <Checkbox @bind-Value="@backdrop" Label="Backdrop"/>
-    </RowCol>
-    <RowCol Sm="12" Md="6" Lg="3">
-        <Checkbox @bind-Value="@useNativeDialog" Label="Native dialog"/>
-    </RowCol>
-</Row>
-<Row class="mt-2">
-    <RowCol>
-        <Button @onclick="ShowModal" BackgroundColor="TablerColor.Primary">Show modal</Button>
-    </RowCol>
-</Row>
+<ExampleOptions>
+    <Checkbox @bind-Value="closeOnClickOutside" Label="Close on click outside" />
+    <Checkbox @bind-Value="closeOnEsc" Label="Close on Esc" />
+    <Checkbox @bind-Value="backdrop" Label="Backdrop" />
+    <Checkbox @bind-Value="useNativeDialog" Label="Native dialog" />
+</ExampleOptions>
+
+<Button @onclick="ShowModal" BackgroundColor="TablerColor.Primary">Show modal</Button>
 
 @code {
     private bool closeOnClickOutside = true;

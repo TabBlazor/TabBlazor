@@ -1,21 +1,13 @@
-﻿<Row>
-    <RowCol Auto>
-        <Checkbox Label="Disabled" @bind-Value="disabled" />
-    </RowCol>
-    <RowCol Auto>
-        <Checkbox Label="ShowCheckBoxes" @bind-Value="showCheckboxes" />
-    </RowCol>
-    <RowCol Auto>
-        <Checkbox Label="Clearable" @bind-Value="clearable" />
-    </RowCol>
-    <RowCol Auto>
-        <Checkbox Label="Remove Selected" @bind-Value="removeSelectedFromList" />
-    </RowCol>
-</Row>
+﻿<ExampleOptions>
+    <Checkbox @bind-Value="disabled" Label="Disabled" />
+    <Checkbox @bind-Value="showCheckboxes" Label="Show checkboxes" />
+    <Checkbox @bind-Value="clearable" Label="Clearable" />
+    <Checkbox @bind-Value="removeSelectedFromList" Label="Remove selected from list" />
+</ExampleOptions>
 
-<ItemSelect Items="customers" SelectedTextExpression="e=> e.CustomerName" @bind-SelectedValues="selectedCustomers" Clearable="clearable"
-                    ShowCheckBoxes="showCheckboxes" NoSelectedText="*Select Customers*" Disabled="disabled" RemoveSelectedFromList="removeSelectedFromList"
-                    MaxSelectableItems="4" SearchMethod="SearchCustomer" SearchPlaceholderText="Search..." MultiSelect>
+<ItemSelect Items="customers" SelectedTextExpression="e => e.CustomerName" @bind-SelectedValues="selectedCustomers" Clearable="clearable"
+            ShowCheckBoxes="showCheckboxes" NoSelectedText="*Select Customers*" Disabled="disabled" RemoveSelectedFromList="removeSelectedFromList"
+            MaxSelectableItems="4" SearchMethod="SearchCustomer" SearchPlaceholderText="Search..." MultiSelect>
     <ListTemplate>
         @context.CustomerName
     </ListTemplate>
@@ -28,8 +20,7 @@
     <div>@selectedCustomer.CustomerName</div>
 }
 
-
-@code{
+@code {
     List<Customer> customers = Data.SampleData.GetCustomers();
     List<Customer> selectedCustomers = new List<Customer>();
     bool disabled;

@@ -1,6 +1,11 @@
 ﻿@using TabBlazor
 
-<Autocomplete TItem="Order" @bind-Value="customerName" SearchMethod="Search" OnItemSelected="SelectedCustomer" GroupBy="order => order.Country"  ShowOptionOnFocus="true">
+<Autocomplete TItem="Order"
+              @bind-Value="customerName"
+              SearchMethod="Search"
+              OnItemSelected="SelectedCustomer"
+              GroupBy="order => order.Country"
+              ShowOptionOnFocus="true">
     <ResultTemplate>
         Order Customer (@context.OrderId):  @context.Customer.CustomerName
     </ResultTemplate>
@@ -10,16 +15,16 @@
     <GroupingHeaderTemplate>
         @if (context.ToString() == "Spain")
         {
-            <Flag Size="FlagSize.XSmall" FlagType="Flags.Spain" class="pe-1"/> @context.ToString()
+            <Flag Size="FlagSize.XSmall" FlagType="Flags.Spain" class="pe-1" /> @context.ToString()
         }
         else
         {
-            @context.ToString()    
+            @context.ToString()
         }
     </GroupingHeaderTemplate>
 </Autocomplete>
 
-Name: @customerName
+<div class="mt-3">Name: @customerName</div>
 
 @code {
     List<Order> orders = SampleData.GetOrders();

@@ -1,16 +1,18 @@
 ﻿<Row>
     <RowCol Auto>
-        <ItemSelect Items="customers" @bind-SelectedValue="selectedCustomer" SelectedTextExpression="e=>e.CustomerName" OnExpanded="Expanded">
-    <ListTemplate>
-        @context.CustomerName
-    </ListTemplate>
-</ItemSelect>
+        <ItemSelect Items="customers"
+                    @bind-SelectedValue="selectedCustomer"
+                    SelectedTextExpression="e => e.CustomerName"
+                    OnExpanded="Expanded">
+            <ListTemplate>
+                @context.CustomerName
+            </ListTemplate>
+        </ItemSelect>
     </RowCol>
     <RowCol Auto>
         @message
     </RowCol>
 </Row>
-
 
 @code {
     List<Customer> customers = Data.SampleData.GetCustomers();
@@ -21,5 +23,4 @@
     {
         message = $"Expanded: {expanded}";
     }
-
 }

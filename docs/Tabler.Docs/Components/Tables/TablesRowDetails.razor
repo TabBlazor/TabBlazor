@@ -1,33 +1,37 @@
 ﻿@using TabBlazor.Components
 @using TabBlazor
 
-<Table Item="Order" Items="orders" PageSize="10" Hover @ref="table" AddItemFactory="AddItem" ShowDetails="@(e => true)" >
+<Table Item="Order" Items="orders" PageSize="10" Hover @ref="table" AddItemFactory="AddItem" ShowDetails="@(e => true)">
     <HeaderTemplate>
         <strong>Orders</strong>
     </HeaderTemplate>
 
     <ChildContent>
-        <Column Item="Order" Property="e=>e.Customer.CustomerName" Title="Customer" Sortable Searchable Groupable>
+        <Column Item="Order" Property="e => e.Customer.CustomerName" Title="Customer" Sortable Searchable Groupable>
             <EditorTemplate>
                 <input type="text" class="form-control" @bind-value="@context.Customer.CustomerName" />
             </EditorTemplate>
         </Column>
-        <Column Item="Order" Property="e=>e.Country" Title="Country" Sortable Searchable Groupable>
+        <Column Item="Order" Property="e => e.Country" Title="Country" Sortable Searchable Groupable>
             <EditorTemplate>
                 <input type="text" class="form-control" @bind-value="@context.Country" />
             </EditorTemplate>
         </Column>
-        <Column Item="Order" Property="e=>e.OrderType" Title="Order type" Sortable Searchable Groupable>
+        <Column Item="Order" Property="e => e.OrderType" Title="Order type" Sortable Searchable Groupable>
             <EditorTemplate>
-                <Select Items="EnumHelper.GetList<OrderType>()" @bind-SelectedValue="@context.OrderType" TextExpression="e=> e.ToString()" ValueExpression="e=> e" Clearable />
+                <Select Items="EnumHelper.GetList<OrderType>()"
+                        @bind-SelectedValue="@context.OrderType"
+                        TextExpression="e => e.ToString()"
+                        ValueExpression="e => e"
+                        Clearable />
             </EditorTemplate>
         </Column>
 
-        <Column Item="Order"  Title="" ActionColumn Width="130px">
+        <Column Item="Order" Title="" ActionColumn Width="130px">
             <Template>
-                    <span @onclick="(() => table.EditItem(context))" @onclick:stopPropagation>
-                        <span class="clickable-text">Edit</span>
-                    </span>
+                <span @onclick="(() => table.EditItem(context))" @onclick:stopPropagation>
+                    <span class="clickable-text">Edit</span>
+                </span>
             </Template>
             <EditorTemplate>
                 <span @onclick="(() => table.CloseEdit())" @onclick:stopPropagation>
@@ -52,9 +56,6 @@
         </Card>
     </DetailsTemplate>
 </Table>
-
-
-
 
 @code {
     [Inject] TabBlazor.Services.TablerService TablerService { get; set; }

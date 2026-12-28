@@ -27,7 +27,7 @@ namespace Tabler.Docs
                    options.AllowHtml(html => sanitizer.Sanitize(html));
                    options.ExtensionModules.Add("./_content/Tabler.Docs/js/rich-text-callout.js");
                })
-               .AddSingleton<AppService>()
+               .AddScoped<AppService>()
                .AddDocsOrders();
         }
 

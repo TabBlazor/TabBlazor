@@ -41,6 +41,7 @@
     record Row(string Id) { public string CustomerName { get; set; } }
 
     List<Customer> customers = SampleData.GetCustomers();
+
     List<Row> rows = new()
     {
         new Row("ORD-1042"),

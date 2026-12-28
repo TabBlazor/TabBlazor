@@ -1,30 +1,94 @@
-﻿<section class="mb-5">
-    <h4 class="h2 mb-2 docs-heading" id="@Anchor">
-        @Title
-        @* Hidden from assistive technology, and not in the tab order: it would otherwise land in the heading's
-           accessible name ("Basic Link to Basic"). The "On this page" list links to every example accessibly. *@
-        <a class="docs-anchor" href="@AnchorHref" title="Link to this example" aria-hidden="true" tabindex="-1"
-           @onclick="@(() => DocsExample.ScrollToAnchor(Anchor))" @onclick:preventDefault="false">#</a>
-    </h4>
+﻿@using Microsoft.AspNetCore.Components.Sections
+@using Tabler.Docs.Components.TypeBrowsers
 
-    @if (Description != null)
-    {
-        <div class="mb-3">@Description</div>
-    }
+@if (DocsExample.Selected == this)
+{
+    var hasStage = ChildContent != null || (ShowExample && Component != null);
 
-    @if (ShowExample && Component != null)
-    {
-        <div class="mb-3 @ExampleBackground()">
-            @if (Component != null)
+    <section class="docs-section" aria-label="@Title">
+        <div class="docs-bar">
+            <div class="me-auto">
+                <h2>@Title</h2>
+                @if (Description != null)
+                {
+                    <div class="docs-text text-secondary">@Description</div>
+                }
+            </div>
+            @if (hasStage)
             {
-                <DynamicComponent Type="Component"/>
+                <div class="docs-tools">
+                    <button type="button" class="btn btn-ghost btn-icon docs-width" aria-label="Full width" title="Full width"
+                            aria-pressed="@Pressed(!DocsExample.PhonePreview)" @onclick="() => SetPhonePreview(false)">
+                        <Icon class="icon" IconType="@TablerIcons.Device_desktop"/>
+                    </button>
+                    <button type="button" class="btn btn-ghost btn-icon docs-width" aria-label="Phone width" title="Phone width"
+                            aria-pressed="@Pressed(DocsExample.PhonePreview)" @onclick="() => SetPhonePreview(true)">
+                        <Icon class="icon" IconType="@TablerIcons.Device_mobile"/>
+                    </button>
+                    <button type="button" class="btn btn-ghost btn-icon" aria-label="Dark preview" title="Dark preview"
+                            aria-pressed="@Pressed(DocsExample.DarkPreview)" @onclick="ToggleTheme">
+                        <Icon class="icon" IconType="@TablerIcons.Moon"/>
+                    </button>
+                </div>
             }
         </div>
-    }
 
-    <div class="card-code">
-        <figure class="highlight markdown">
-            @((MarkupString)@Code)
-        </figure>
-    </div>
-</section>
+        @if (hasStage)
+        {
+            var theme = DocsExample.DarkPreview ? "dark" : "light";
+            <div class="docs-stage @(Wide ? "docs-stage-wide" : null) @(DocsExample.PhonePreview ? "docs-stage-phone" : null)"
+                 data-bs-theme="@theme" style="color-scheme: @theme">
+                <div>
+                    @if (ChildContent != null)
+                    {
+                        @ChildContent
+                    }
+                    else
+                    {
+                        <CascadingValue Value="this" IsFixed>
+                            <DynamicComponent Type="Component"/>
+                        </CascadingValue>
+                    }
+                </div>
+            </div>
+            <SectionOutlet SectionId="this"/>
+        }
+
+        <div class="docs-dock">
+            <div class="docs-dock-bar">
+                @if (DocsExample.ComponentType == null)
+                {
+                    <span class="docs-tab active me-auto">@LanguageLabel</span>
+                }
+                else
+                {
+                    <button type="button" class="docs-tab @(showApi ? null : "active")" aria-pressed="@Pressed(!showApi)"
+                            @onclick="() => showApi = false">@LanguageLabel</button>
+                    <button type="button" class="docs-tab @(showApi ? "active" : null)" aria-pressed="@Pressed(showApi)"
+                            @onclick="() => showApi = true">Component API</button>
+                    <a href="https://github.com/joadan/Blazor-Tabler" class="docs-tab me-auto" target="_blank" rel="noreferrer">Source</a>
+                }
+                <span class="small text-secondary" role="status">@copyStatus</span>
+                @if (!showApi)
+                {
+                    <button type="button" class="btn btn-sm btn-ghost" aria-label="@($"Copy {Title} code")" @onclick="CopyCode">
+                        <Icon class="icon" IconType="@TablerIcons.Copy"/>
+                        Copy
+                    </button>
+                }
+            </div>
+            @if (showApi)
+            {
+                <div class="docs-api">
+                    <TypeBrowser Type="DocsExample.ComponentType"/>
+                </div>
+            }
+            else
+            {
+                <figure class="highlight">
+                    @((MarkupString)@Code)
+                </figure>
+            }
+        </div>
+    </section>
+}

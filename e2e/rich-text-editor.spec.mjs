@@ -1,13 +1,16 @@
 // Smoke test of RichTextEditor's browser side (TipTap glue) on the docs page: typing and value sync, a toolbar
 // command, paste with a data: image (uploaded, never stored inline), mentions, and a clean dispose.
 import { expect, test } from '@playwright/test';
-import { section } from './docs-example.mjs';
+import { openExample } from './docs-example.mjs';
 
 const page_ = '/docs/forms/rich-text-editors';
 
 /** The editor in the docs example with the given title. */
-function example(page, title) {
-    return section(page, title).locator('.rich-text-editor').first();
+async function example(page, title) {
+    const editor = (await openExample(page, page_, title)).locator('.rich-text-editor').first();
+    // Interactive once TipTap has mounted.
+    await expect(editor.locator('.ProseMirror')).toBeVisible();
+    return editor;
 }
 
 test.beforeEach(async ({ page }) => {
@@ -19,9 +22,6 @@ test.beforeEach(async ({ page }) => {
         }
     });
     page.errors = errors;
-    await page.goto(page_);
-    // Interactive once TipTap has mounted.
-    await expect(page.locator('.rich-text-editor .ProseMirror').first()).toBeVisible();
 });
 
 test.afterEach(async ({ page }) => {
@@ -29,7 +29,7 @@ test.afterEach(async ({ page }) => {
 });
 
 test('typing reaches .NET after the debounce', async ({ page }) => {
-    const editor = example(page, 'Basic');
+    const editor = await example(page, 'Basic');
     const prose = editor.locator('.ProseMirror');
     await prose.click();
     await page.keyboard.press('ControlOrMeta+End');
@@ -41,7 +41,7 @@ test('typing reaches .NET after the debounce', async ({ page }) => {
 });
 
 test('toolbar bolds the selection and shows the button pressed', async ({ page }) => {
-    const editor = example(page, 'Basic');
+    const editor = await example(page, 'Basic');
     const prose = editor.locator('.ProseMirror');
     await prose.click();
     await page.keyboard.press('ControlOrMeta+End');
@@ -58,7 +58,7 @@ test('toolbar bolds the selection and shows the button pressed', async ({ page }
 });
 
 test('a pasted data: image is uploaded instead of stored inline', async ({ page }) => {
-    const editor = example(page, 'Images and files');
+    const editor = await example(page, 'Images and files');
     const prose = editor.locator('.ProseMirror');
     await prose.click();
     await page.keyboard.press('ControlOrMeta+End');
@@ -78,8 +78,7 @@ test('a pasted data: image is uploaded instead of stored inline', async ({ page 
 });
 
 test('mentions search .NET and store the id', async ({ page }) => {
-    const card = section(page, 'Mentions');
-    const editor = card.locator('.rich-text-editor').first();
+    const editor = await example(page, 'Mentions');
     const prose = editor.locator('.ProseMirror');
     await prose.click();
     await page.keyboard.press('ControlOrMeta+End');
@@ -90,11 +89,11 @@ test('mentions search .NET and store the id', async ({ page }) => {
     await page.keyboard.press('Enter');
 
     await expect(prose.locator('span[data-type="mention"][data-id="1"]')).toBeVisible();
-    await expect(card.getByText(/Mentioned ids: 2, 1/)).toBeVisible();
+    await expect(page.getByText(/Mentioned ids: 2, 1/)).toBeVisible();
 });
 
 test('markdown value loads as rich text and saves as markdown', async ({ page }) => {
-    const editor = example(page, 'Markdown value');
+    const editor = await example(page, 'Markdown value');
     const prose = editor.locator('.ProseMirror');
     await expect(prose.locator('table')).toBeVisible();
     await expect(prose.locator('li[data-checked="true"]')).toHaveCount(1);
@@ -110,7 +109,7 @@ test('markdown value loads as rich text and saves as markdown', async ({ page })
 });
 
 test('markdown escapes block markers that start a paragraph, so it loads back as a paragraph (#315)', async ({ page }) => {
-    const prose = example(page, 'Markdown value').locator('.ProseMirror');
+    const prose = (await example(page, 'Markdown value')).locator('.ProseMirror');
     const roundTrip = await prose.evaluate(element => {
         const editor = element.editor;
         const save = content => {
@@ -157,6 +156,7 @@ test('markdown escapes block markers that start a paragraph, so it loads back as
 });
 
 test('leaving the page disposes the editors cleanly', async ({ page }) => {
+    await example(page, 'Basic');
     // Client-side navigation, so the components are disposed rather than the page unloaded.
     await page.evaluate(() => window.Blazor.navigateTo('/docs/forms/markdown-editors'));
     await expect(page.locator('.markdown-editor').first()).toBeVisible();
