@@ -53,6 +53,10 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Restore workloads
+        if: steps.diff.outputs.changed == 'true'
+        run: sudo dotnet workload restore
+
       - name: Build
         if: steps.diff.outputs.changed == 'true'
         run: dotnet build TabBlazor.slnx --configuration Release
